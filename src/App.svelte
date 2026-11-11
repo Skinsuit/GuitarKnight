@@ -1,0 +1,46 @@
+<script>
+  import { load, save } from './store.js';
+  import ProfilePicker from './ProfilePicker.svelte';
+  import Metronome from './Metronome.svelte';
+  import Tuner from './Tuner.svelte';
+
+  let profiles = $state(load() ?? [
+    { id: 1, name: 'Player 1', color: '#e4572e', minutes: 0 },
+    { id: 2, name: 'Player 2', color: '#2e86ab', minutes: 0 }
+  ]);
+  let current = $state(null);
+  let tab = $state('tuner');
+
+  $effect(() => save($state.snapshot(profiles)));
+
+  function addMinute() { current.minutes += 1; }
+</script>
+
+<main>
+  {#if current}
+    <header>
+      <button class="back" onclick={() => (current = null)}>← Switch player</button>
+      <span class="who" style="background:{current.color}">{current.name}</span>
+    </header>
+    <nav>
+      <button class:sel={tab === 'tuner'} onclick={() => (tab = 'tuner')}>🎚️ Tuner</button>
+      <button class:sel={tab === 'rhythm'} onclick={() => (tab = 'rhythm')}>🥁 Rhythm</button>
+    </nav>
+    {#if tab === 'tuner'}<Tuner />{:else}<Metronome onminute={addMinute} />{/if}
+    <p class="stat">Practice time: <b>{current.minutes}</b> min</p>
+  {:else}
+    <ProfilePicker bind:profiles onpick={(p) => (current = p)} />
+  {/if}
+</main>
+
+<style>
+  :global(body) { margin:0; font-family: system-ui, sans-serif; background:#14161c; color:#f3f1ea; }
+  main { max-width: 900px; margin: 0 auto; padding: 24px; min-height: 100vh; box-sizing: border-box; }
+  header { display:flex; justify-content:space-between; align-items:center; margin-bottom: 24px; }
+  .back { background:none; border:1px solid #444; color:inherit; padding:12px 18px; border-radius:12px; font-size:1rem; }
+  .who { padding:10px 18px; border-radius:999px; font-weight:700; }
+  nav { display:flex; justify-content:center; gap:10px; margin-bottom:24px; }
+  nav button { padding:12px 22px; border-radius:14px; border:2px solid #2c303b; background:none; color:inherit; font-size:1.1rem; }
+  nav button.sel { border-color:#f2c14e; background:#f2c14e22; }
+  .stat { text-align:center; opacity:.8; font-size:1.1rem; }
+</style>

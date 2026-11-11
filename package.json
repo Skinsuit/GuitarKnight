@@ -1,0 +1,1 @@
+{"name":"guitarknight","private":true,"type":"module","scripts":{"dev":"vite","build":"vite build"},"devDependencies":{"@sveltejs/vite-plugin-svelte":"^5","svelte":"^5","vite":"^6","vite-plugin-singlefile":"^2"},"dependencies":{"pitchy":"^4.1.0"}}
