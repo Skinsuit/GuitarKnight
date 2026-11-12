@@ -1,26 +1,33 @@
 import { chord } from './chords.js';
 import * as snd from './sounds.js';
 
-// Plays a song chart: 8 eighth-note steps per 4/4 bar.
-// Calls onStep({ section, bar, step, chord, countIn }) in time with the audio.
+// Plays a song: 2 eighth-note steps per beat, 3 or 4 beats per bar.
+// A bar can hold one chord or several (split evenly across the bar).
+// Calls onStep({ countIn, step, beat, section, bar, chord, nextChord }) in time with the audio.
 export class SongPlayer {
   constructor(song, opts) {
     this.song = song;
     this.opts = opts; // { getTempo, getMix, getLoop, onStep, onEnd }
-    this.ctx = null;
+    this.steps = song.timeSig * 2;
+    this.cache = {};
   }
 
-  // Flatten the song (or one looped section) into a list of bars.
+  ch(name) { return (this.cache[name] ??= chord(name)); }
+
   bars() {
     const loop = this.opts.getLoop();
-    const sections = loop == null ? this.song.sections : [this.song.sections[loop]];
+    const idx = loop == null ? this.song.sections.map((_, i) => i) : [loop];
     const out = [];
-    sections.forEach((s) => {
-      const si = this.song.sections.indexOf(s);
-      for (let r = 0; r < (s.repeat ?? 1); r++)
-        s.bars.forEach((c, b) => out.push({ section: si, bar: b, chord: chord(c) }));
+    idx.forEach((si) => {
+      const s = this.song.sections[si];
+      for (let r = 0; r < s.repeat; r++)
+        s.bars.forEach((names, b) => out.push({ section: si, bar: b, chords: names.map((n) => this.ch(n)) }));
     });
     return out;
+  }
+
+  chordAt(bar, step) {
+    return bar.chords[Math.floor((step * bar.chords.length) / this.steps)];
   }
 
   start() {
@@ -29,53 +36,67 @@ export class SongPlayer {
     this.master = this.ctx.createGain(); this.master.gain.value = 0.8;
     this.master.connect(this.ctx.destination);
     this.list = this.bars();
-    this.barIdx = -1;          // -1 = count-in bar
+    this.barIdx = -1; // count-in bar
     this.step = 0;
     this.next = this.ctx.currentTime + 0.15;
+    this.stopped = false;
     this.timer = setInterval(() => this.tick(), 25);
   }
 
   stop() {
+    this.stopped = true;
     clearInterval(this.timer);
     try { this.master?.disconnect(); } catch {}
   }
 
   tick() {
-    const { ctx } = this;
+    const { ctx, steps } = this;
     const stepDur = 60 / this.opts.getTempo() / 2;
+    const three = this.song.timeSig === 3;
     while (this.next < ctx.currentTime + 0.12) {
       const t = this.next, s = this.step, countIn = this.barIdx < 0;
       const mix = this.opts.getMix();
       const bar = countIn ? null : this.list[this.barIdx];
-      const beatStart = s % 2 === 0;
+      const onBeat = s % 2 === 0;
+      const c = bar && this.chordAt(bar, s);
 
       if (countIn) {
-        if (beatStart) snd.click(ctx, this.master, t, s === 0);
+        if (onBeat) snd.click(ctx, this.master, t, s === 0);
       } else {
         if (mix.drums) {
-          if (s === 0 || s === 4) snd.kick(ctx, this.master, t);
-          if (s === 2 || s === 6) snd.snare(ctx, this.master, t);
-          snd.hat(ctx, this.master, t, s === 7);
+          if (s === 0 || (!three && s === 4)) snd.kick(ctx, this.master, t);
+          if (three ? s === 2 || s === 4 : s === 2 || s === 6) snd.snare(ctx, this.master, t);
+          snd.hat(ctx, this.master, t, s === steps - 1);
         }
-        if (mix.bass && beatStart) snd.bass(ctx, this.master, t, bar.chord.bass, stepDur * 1.8);
+        if (mix.bass && onBeat) {
+          const note = three && s !== 0 ? c.bass + 7 : c.bass; // waltz: root, then fifth
+          snd.bass(ctx, this.master, t, note, stepDur * 1.8);
+        }
         const dir = this.song.strum[s];
-        if (mix.guitar && dir) snd.strum(ctx, this.master, t, bar.chord.midi, dir);
-        if (mix.click && beatStart) snd.click(ctx, this.master, t, s === 0);
+        if (mix.guitar && dir) snd.strum(ctx, this.master, t, c.midi, dir);
+        if (mix.click && onBeat) snd.click(ctx, this.master, t, s === 0);
       }
 
-      const info = { countIn, step: s, beat: Math.floor(s / 2),
-        section: bar?.section, bar: bar?.bar, chord: bar?.chord,
-        nextChord: this.list[this.barIdx + 1]?.chord ?? (this.opts.getLoop() != null ? this.list[0].chord : null) };
+      const nextBar = this.list[this.barIdx + 1] ?? (this.opts.getLoop() != null ? this.list[0] : null);
+      const info = {
+        countIn, step: s, beat: Math.floor(s / 2),
+        section: bar?.section, bar: bar?.bar, chord: c,
+        nextChord: bar && s < steps / 2 && bar.chords.length > 1 ? bar.chords.at(-1) : nextBar?.chords[0] ?? null
+      };
       const delay = Math.max(0, (t - ctx.currentTime) * 1000);
-      setTimeout(() => this.opts.onStep(info), delay);
+      setTimeout(() => { if (!this.stopped) this.opts.onStep(info); }, delay);
 
       this.next += stepDur;
-      this.step = (s + 1) % 8;
+      this.step = (s + 1) % steps;
       if (this.step === 0) {
         this.barIdx++;
         if (this.barIdx >= this.list.length) {
           if (this.opts.getLoop() != null) { this.list = this.bars(); this.barIdx = 0; }
-          else { setTimeout(() => this.opts.onEnd(), delay + stepDur * 1000); this.stop(); return; }
+          else {
+            clearInterval(this.timer);
+            setTimeout(() => { this.stop(); this.opts.onEnd(); }, delay + stepDur * 1000);
+            return;
+          }
         }
       }
     }
