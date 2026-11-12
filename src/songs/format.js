@@ -13,18 +13,48 @@
 // Each chord is one bar. [G D] puts two chords in one bar. "|" is optional.
 import { isChord } from '../audio/chords.js';
 
+// Strum patterns: one slot per eighth note.
+// D = down, U = up, M = palm-muted down, X = "chuck" (percussive muted slap), '' = miss the strings.
 export const STRUMS = {
   4: {
     'All downs': ['D', '', 'D', '', 'D', '', 'D', ''],
+    'Half time': ['D', '', '', '', 'D', '', '', ''],
     'Folk': ['D', '', 'D', 'U', 'D', '', 'D', 'U'],
     'D-DU-UDU': ['D', '', 'D', 'U', '', 'U', 'D', 'U'],
-    'Down-up': ['D', 'U', 'D', 'U', 'D', 'U', 'D', 'U']
+    'Down-up': ['D', 'U', 'D', 'U', 'D', 'U', 'D', 'U'],
+    'Eighth downs': ['D', 'D', 'D', 'D', 'D', 'D', 'D', 'D'],
+    'Offbeat': ['', 'U', '', 'U', '', 'U', '', 'U'],
+    'Chuck': ['D', '', 'X', 'U', '', 'U', 'X', 'U'],
+    'Palm-mute chug': ['M', 'M', 'M', 'M', 'M', 'M', 'M', 'M'],
+    'Rock accent': ['D', 'M', 'M', 'D', 'M', 'M', 'D', 'M'],
+    'Shuffle': ['D', 'U', 'D', 'U', 'D', 'U', 'D', 'U']
   },
   3: {
     'Waltz': ['D', '', 'D', '', 'D', ''],
-    'Waltz DU': ['D', '', 'D', 'U', 'D', 'U']
+    'Waltz DU': ['D', '', 'D', 'U', 'D', 'U'],
+    '3/4 Down-up': ['D', 'U', 'D', 'U', 'D', 'U'],
+    'Waltz chuck': ['D', '', 'X', '', 'X', '']
   }
 };
+
+export const STRUM_INFO = {
+  'All downs': { level: 1, tip: 'One steady down-strum per beat. Start here.' },
+  'Half time': { level: 1, tip: 'Strum on beats 1 and 3 and let it ring. Slow ballads.' },
+  'Folk': { level: 2, tip: 'Down, down-up, down, down-up. Campfire classic.' },
+  'D-DU-UDU': { level: 3, tip: '"Old faithful" pop strum. Keep your hand moving; miss the strings on beat 3.' },
+  'Down-up': { level: 2, tip: 'Every eighth note: down on the beat, up on the "and".' },
+  'Eighth downs': { level: 2, tip: 'All downstrokes, twice per beat. Driving rock and punk.' },
+  'Offbeat': { level: 3, tip: 'Only the "ands" — reggae and ska. Your hand still moves down on the beat, just above the strings.' },
+  'Chuck': { level: 4, tip: 'X = slap the strings with your palm for a drum-like "chk" on 2 and 4.' },
+  'Palm-mute chug': { level: 3, tip: 'Rest your picking-hand edge on the strings by the bridge and chug. Metal riff feel.' },
+  'Rock accent': { level: 4, tip: 'Muted chugs with open accents — lift your palm on the big strums.' },
+  'Shuffle': { level: 3, swing: true, tip: 'Long-short, long-short. Blues and swing feel.' },
+  'Waltz': { level: 1, tip: 'Three downs per bar: ONE two three.' },
+  'Waltz DU': { level: 2, tip: 'Down, down, down-up... wait, down, down-up, down-up!' },
+  '3/4 Down-up': { level: 2, tip: 'Down-up on every beat, three beats per bar.' },
+  'Waltz chuck': { level: 3, tip: 'Bass strum on 1, palm slaps on 2 and 3. Oom-pah-pah.' }
+};
+
 
 // Melody line, written under its section with "~":
 //   Verse: C F C G
@@ -70,6 +100,7 @@ export function normalizeSong(raw) {
 
   let strum = raw.strum;
   let strumName = typeof strum === 'string' ? strum : 'Custom';
+  if (typeof strum === 'string' && !STRUMS[beats]?.[strum]) errors.push(`Unknown strum "${strum}" for ${beats}/4. Try: ${Object.keys(STRUMS[beats] ?? STRUMS[4]).join(', ')}.`);
   if (typeof strum === 'string') strum = STRUMS[beats]?.[strum];
   if (!strum) strum = Object.values(STRUMS[beats] ?? STRUMS[4])[beats === 3 ? 0 : 1], strumName = beats === 3 ? 'Waltz' : 'Folk';
   if (strum.length !== beats * 2) errors.push(`Strum pattern needs ${beats * 2} slots for ${beats}/4.`);
@@ -92,7 +123,7 @@ export function normalizeSong(raw) {
     id: raw.id ?? slug(`${title}-${raw.artist ?? ''}`),
     title, artist: String(raw.artist ?? '').trim(), key: String(raw.key ?? '').trim(),
     tempo, practiceTempo: Math.round(Number(raw.practice ?? raw.practiceTempo ?? Math.max(50, tempo - 20))),
-    timeSig: beats, strum, strumName,
+    timeSig: beats, strum, strumName, swing: !!STRUM_INFO[strumName]?.swing,
     tags: Array.isArray(raw.tags) ? raw.tags : String(raw.tags ?? '').split(',').map((t) => t.trim()).filter(Boolean),
     notes: String(raw.notes ?? ''),
     sections
@@ -192,7 +223,7 @@ Rules:
 - Each chord name is one bar. Put two chords in one bar like [G D].
 - Use only standard chord names (C, Am, G7, F#m, Bb, Dsus is NOT allowed — simplify to D).
 - Section names: Intro, Verse, Pre-chorus, Chorus, Bridge, Outro, etc. Add "x2" after a name to repeat it.
-- strum must be one of: All downs, Folk, D-DU-UDU, Down-up (for 4/4) or Waltz, Waltz DU (for 3/4).
+- strum must be one of: ${Object.keys(STRUMS[4]).join(', ')} (for 4/4) or ${Object.keys(STRUMS[3]).join(', ')} (for 3/4). Pick the one that best fits the song's feel.
 - Do NOT include any lyrics.
 - Only if the song is in the public domain (traditional, or published before 1929), add the melody on a line starting with "~" under each section: one bar per "|" matching the chord bars, notes like C4 E4 G4:2 (":2" = 2 beats, default 1 beat, ":0.5" = half a beat, "r" = rest). Each bar's lengths must add up to the beats per bar. For any other song, leave the melody out.
 - Reply with only the chart inside one code block, nothing else.

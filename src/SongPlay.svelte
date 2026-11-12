@@ -3,6 +3,7 @@
   import { chord as getChord } from './audio/chords.js';
   import { SongPlayer } from './audio/player.js';
   import ChordDiagram from './ChordDiagram.svelte';
+  import { glyph } from './strumGlyph.js';
 
   let { song, onback, onedit } = $props();
   let tempo = $state(song.practiceTempo);
@@ -56,10 +57,10 @@
     <div class="side">
       <p class="lbl">Next</p>
       <div class="next">{pos?.nextChord ? label(pos.nextChord.name) : '—'}</div>
-      <p class="lbl">Strum · {song.timeSig}/4</p>
+      <p class="lbl">{song.strumName} · {song.timeSig}/4{song.swing ? ' · swing' : ''}</p>
       <div class="strum">
         {#each song.strum as d, i}
-          <span class:on={playing && !pos?.countIn && pos?.step === i} class:rest={!d}>{d === 'D' ? '↓' : d === 'U' ? '↑' : '·'}</span>
+          <span class:on={playing && !pos?.countIn && pos?.step === i} class:rest={!d}>{glyph(d)}</span>
         {/each}
       </div>
       <div class="beats">

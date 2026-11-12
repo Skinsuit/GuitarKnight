@@ -44,17 +44,26 @@ export function bass(ctx, out, t, midi, dur) {
   o.connect(lp).connect(g).connect(out); o.start(t); o.stop(t + dur + 0.05);
 }
 
-// Strummed chord: downstrokes low→high, upstrokes hit the top strings high→low, softer.
+// Strummed chord. dir: D = down (low→high), U = up (top strings, softer),
+// M = palm-muted down (low strings, short), X = chuck (percussive muted slap).
 export function strum(ctx, out, t, midiNotes, dir = 'D') {
-  const notes = dir === 'D' ? midiNotes : [...midiNotes].reverse().slice(0, 4);
-  const vol = dir === 'D' ? 0.1 : 0.065;
+  if (dir === 'X') {
+    const n = noise(ctx), bp = ctx.createBiquadFilter(), g = env(ctx, t, 0.35, 0.06);
+    bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = 0.8;
+    n.connect(bp).connect(g).connect(out); n.start(t); n.stop(t + 0.08);
+    return;
+  }
+  const muted = dir === 'M';
+  const notes = dir === 'U' ? [...midiNotes].reverse().slice(0, 4) : muted ? midiNotes.slice(0, 3) : midiNotes;
+  const vol = dir === 'U' ? 0.065 : muted ? 0.13 : 0.1;
+  const decay = muted ? 0.13 : 1.0;
   const lp = ctx.createBiquadFilter();
-  lp.type = 'lowpass'; lp.frequency.value = 2400; lp.connect(out);
+  lp.type = 'lowpass'; lp.frequency.value = muted ? 900 : 2400; lp.connect(out);
   notes.forEach((m, i) => {
-    const st = t + i * 0.012;
-    const o = ctx.createOscillator(), g = env(ctx, st, vol, 1.0);
+    const st = t + i * (muted ? 0.006 : 0.012);
+    const o = ctx.createOscillator(), g = env(ctx, st, vol, decay);
     o.type = 'sawtooth'; o.frequency.value = midiToHz(m);
-    o.connect(g).connect(lp); o.start(st); o.stop(st + 1.05);
+    o.connect(g).connect(lp); o.start(st); o.stop(st + decay + 0.05);
   });
 }
 

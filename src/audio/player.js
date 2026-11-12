@@ -53,10 +53,13 @@ export class SongPlayer {
 
   tick() {
     const { ctx, steps } = this;
-    const stepDur = 60 / this.opts.getTempo() / 2;
+    const beat = 60 / this.opts.getTempo();
+    const durOf = (st) => (this.song.swing ? (st % 2 === 0 ? beat * 2 / 3 : beat / 3) : beat / 2);
+    let stepDur = durOf(this.step);
     const three = this.song.timeSig === 3;
     while (this.next < ctx.currentTime + 0.12) {
       const t = this.next, s = this.step, countIn = this.barIdx < 0;
+      stepDur = durOf(s);
       const mix = this.opts.getMix();
       const bar = countIn ? null : this.list[this.barIdx];
       const onBeat = s % 2 === 0;
@@ -72,12 +75,12 @@ export class SongPlayer {
         }
         if (mix.bass && onBeat) {
           const note = three && s !== 0 ? c.bass + 7 : c.bass; // waltz: root, then fifth
-          snd.bass(ctx, this.master, t, note, stepDur * 1.8);
+          snd.bass(ctx, this.master, t, note, beat * 0.9);
         }
         const dir = this.song.strum[s];
         if (mix.guitar && dir) snd.strum(ctx, this.master, t, c.midi, dir);
         if (mix.melody)
-          bar.melody.forEach((n) => { if (n.midi !== null && n.start * 2 === s) snd.lead(ctx, this.master, t, n.midi, n.beats * 2 * stepDur); });
+          bar.melody.forEach((n) => { if (n.midi !== null && n.start * 2 === s) snd.lead(ctx, this.master, t, n.midi, n.beats * beat); });
         if (mix.click && onBeat) snd.click(ctx, this.master, t, s === 0);
       }
 
