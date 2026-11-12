@@ -28,7 +28,7 @@
     {#if result.song}
       <p class="ok">✓ Looks good — {result.song.sections.length} sections, {result.song.timeSig}/4, {result.song.strumName}</p>
       {#each result.song.sections as s}
-        <div class="sec"><b>{s.name}{s.repeat > 1 ? ` ×${s.repeat}` : ''}</b>
+        <div class="sec"><b>{s.name}{s.repeat > 1 ? ` ×${s.repeat}` : ''}{s.melody ? ' ♪' : ''}</b>
           <div class="bars">{#each s.bars as b}<span>{b.join(' ')}</span>{/each}</div></div>
       {/each}
     {:else}
@@ -44,7 +44,8 @@
         <li><code>time:</code> 4/4 or 3/4. <code>tempo:</code> the real speed, <code>practice:</code> the starting speed.</li>
         <li><code>strum:</code> {Object.keys(STRUMS[4]).join(', ')} (4/4) or {Object.keys(STRUMS[3]).join(', ')} (3/4).</li>
         <li>Any chord works (Bb, F#m, C#m7…) — the app draws barre shapes when needed.</li>
-        <li><code>#</code> starts a comment.</li>
+        <li><code>~ C4 E4 G4:2 | …</code> under a section adds its melody: one bar per <code>|</code>, <code>:2</code> = 2 beats, <code>:0.5</code> = half a beat, <code>r</code> = rest. Public-domain songs only.</li>
+        <li><code>#</code> after a space starts a comment.</li>
       </ul>
     </details>
   </div>

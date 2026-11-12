@@ -8,7 +8,8 @@
   let tempo = $state(song.practiceTempo);
   let loop = $state(null);        // section index, or null = whole song
   let byEar = $state(false);      // hide chord names
-  let mix = $state({ drums: true, bass: true, guitar: true, click: false });
+  const hasMelody = song.sections.some((x) => x.melody);
+  let mix = $state({ drums: true, bass: true, guitar: true, melody: hasMelody, click: false });
   let playing = $state(false);
   let pos = $state(null);         // latest step info from the player
   let player;
@@ -91,8 +92,10 @@
     </div>
 
     <div class="toggles">
-      {#each [['drums', '🥁 Drums'], ['bass', '🎸 Bass'], ['guitar', '🎶 Strums'], ['click', '⏱ Click']] as [k, t]}
-        <button class:sel={mix[k]} onclick={() => (mix[k] = !mix[k])}>{t}</button>
+      {#each [['melody', '🎼 Melody'], ['drums', '🥁 Drums'], ['bass', '🎸 Bass'], ['guitar', '🎶 Strums'], ['click', '⏱ Click']] as [k, t]}
+        {#if k !== 'melody' || hasMelody}
+          <button class:sel={mix[k]} onclick={() => (mix[k] = !mix[k])}>{t}</button>
+        {/if}
       {/each}
       <button class:sel={byEar} onclick={() => (byEar = !byEar)}>👂 By ear</button>
     </div>

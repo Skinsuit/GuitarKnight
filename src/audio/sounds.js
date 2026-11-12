@@ -63,3 +63,21 @@ export function click(ctx, out, t, accent) {
   o.frequency.value = accent ? 1500 : 1000;
   o.connect(g).connect(out); o.start(t); o.stop(t + 0.06);
 }
+
+// Melody voice: soft flute-like tone with a little vibrato, sitting above the band.
+export function lead(ctx, out, t, midi, dur) {
+  const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+  const lfo = ctx.createOscillator(), lfoGain = ctx.createGain();
+  o.type = 'triangle'; o2.type = 'sine';
+  o.frequency.value = midiToHz(midi); o2.frequency.value = midiToHz(midi + 12);
+  lfo.frequency.value = 5.5; lfoGain.gain.value = 3;
+  lfo.connect(lfoGain); lfoGain.connect(o.frequency);
+  const end = t + Math.max(0.08, dur * 0.92);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(0.26, t + 0.02);
+  g.gain.setValueAtTime(0.22, end - 0.04);
+  g.gain.linearRampToValueAtTime(0, end);
+  const g2 = ctx.createGain(); g2.gain.value = 0.15;
+  o.connect(g); o2.connect(g2).connect(g); g.connect(out);
+  [o, o2, lfo].forEach((x) => { x.start(t); x.stop(end + 0.02); });
+}

@@ -58,7 +58,7 @@
   <div class="list">
     {#each shown as s (s.id + (s.mine ? '-m' : ''))}
       <button class="song" onclick={() => (view = { name: 'play', song: s })}>
-        <b>{s.title}{#if s.mine}<em>mine</em>{/if}</b>
+        <b>{s.title}{#if s.sections.some((x) => x.melody)}<em class="mel">♪ melody</em>{/if}{#if s.mine}<em>mine</em>{/if}</b>
         <span>{s.artist}</span>
         <span class="meta">{s.key} · {s.timeSig}/4 · {s.tempo} BPM · {[...new Set(s.sections.flatMap((x) => x.bars.flat()))].join(' ')}</span>
       </button>
@@ -82,5 +82,6 @@
   .song span { opacity:.65; font-size:.9rem; }
   .song .meta { opacity:.45; font-size:.8rem; }
   em { font-style:normal; font-size:.7rem; background:#2e86ab; padding:2px 8px; border-radius:999px; margin-left:8px; vertical-align:middle; }
+  em.mel { background:#3bb273; }
   .empty { opacity:.6; }
 </style>

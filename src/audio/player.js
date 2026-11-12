@@ -1,4 +1,5 @@
 import { chord } from './chords.js';
+import { parseMelody } from '../songs/format.js';
 import * as snd from './sounds.js';
 
 // Plays a song: 2 eighth-note steps per beat, 3 or 4 beats per bar.
@@ -20,8 +21,9 @@ export class SongPlayer {
     const out = [];
     idx.forEach((si) => {
       const s = this.song.sections[si];
+      const mel = s.melody ? parseMelody(s.melody, this.song.timeSig, s.name, s.bars.length).bars : [];
       for (let r = 0; r < s.repeat; r++)
-        s.bars.forEach((names, b) => out.push({ section: si, bar: b, chords: names.map((n) => this.ch(n)) }));
+        s.bars.forEach((names, b) => out.push({ section: si, bar: b, chords: names.map((n) => this.ch(n)), melody: mel[b] ?? [] }));
     });
     return out;
   }
@@ -74,6 +76,8 @@ export class SongPlayer {
         }
         const dir = this.song.strum[s];
         if (mix.guitar && dir) snd.strum(ctx, this.master, t, c.midi, dir);
+        if (mix.melody)
+          bar.melody.forEach((n) => { if (n.midi !== null && n.start * 2 === s) snd.lead(ctx, this.master, t, n.midi, n.beats * 2 * stepDur); });
         if (mix.click && onBeat) snd.click(ctx, this.master, t, s === 0);
       }
 

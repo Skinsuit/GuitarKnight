@@ -11,10 +11,49 @@ tempo: 90
 practice: 70
 time: 4/4
 strum: All downs
-tags: kids, first songs
-A: C C F C | F C G C
-B x2: C F C G
-A: C C F C | F C G C`,
+tags: kids, first songs, melody
+A: C [F C] [F C] [G C]
+~ C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2
+B: [C F] [C G] [C F] [C G]
+~ G4 G4 F4 F4 | E4 E4 D4:2 | G4 G4 F4 F4 | E4 E4 D4:2
+A: C [F C] [F C] [G C]
+~ C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2`,
+
+`title: Mary Had a Little Lamb
+artist: Sarah Josepha Hale (1830) / Traditional melody
+key: C
+tempo: 100
+practice: 75
+time: 4/4
+strum: All downs
+tags: kids, first songs, melody
+Verse x2: C C G C | C C G C
+~ E4 D4 C4 D4 | E4 E4 E4:2 | D4 D4 D4:2 | E4 G4 G4:2 | E4 D4 C4 D4 | E4 E4 E4 E4 | D4 D4 E4 D4 | C4:4`,
+
+`title: Are You Sleeping (Frère Jacques)
+artist: Traditional (French, 18th century)
+key: C
+tempo: 100
+practice: 75
+time: 4/4
+strum: All downs
+tags: kids, first songs, melody
+notes: A round — once it's easy, one person starts and the next joins 2 bars later.
+Verse x2: C C C C | C C C C
+~ C4 D4 E4 C4 | C4 D4 E4 C4 | E4 F4 G4:2 | E4 F4 G4:2 | G4:0.5 A4:0.5 G4:0.5 F4:0.5 E4 C4 | G4:0.5 A4:0.5 G4:0.5 F4:0.5 E4 C4 | C4 G3 C4:2 | C4 G3 C4:2`,
+
+`title: Jingle Bells
+artist: James Lord Pierpont (1857)
+key: C
+tempo: 110
+practice: 80
+time: 4/4
+strum: Folk
+tags: kids, holiday, melody
+Chorus: C C C C | F C D7 G
+~ E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:0.5 | E4:4 | F4 F4 F4:1.5 F4:0.5 | F4 E4 E4 E4:0.5 E4:0.5 | E4 D4 D4 E4 | D4:2 G4:2
+Chorus ending: C C C C | F C G C
+~ E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:0.5 | E4:4 | F4 F4 F4:1.5 F4:0.5 | F4 E4 E4 E4:0.5 E4:0.5 | G4 G4 F4 D4 | C4:4`,
 
 `title: Ode to Joy
 artist: Ludwig van Beethoven (1824)
@@ -23,10 +62,15 @@ tempo: 100
 practice: 75
 time: 4/4
 strum: All downs
-tags: classical, first songs
-A x2: C C G G | C C [G C] C
-B: G G C C | G G C G
-A: C C G G | C C [G C] C`,
+tags: classical, first songs, melody
+A: C G C [C G]
+~ E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | E4:1.5 D4:0.5 D4:2
+A2: C G C [G C]
+~ E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | D4:1.5 C4:0.5 C4:2
+B: [G C] [G C] [G C] [C G]
+~ D4 D4 E4 C4 | D4 E4:0.5 F4:0.5 E4 C4 | D4 E4:0.5 F4:0.5 E4 D4 | C4 D4 G3:2
+A2: C G C [G C]
+~ E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | D4:1.5 C4:0.5 C4:2`,
 
 `title: Skip to My Lou
 artist: Traditional (American)
@@ -66,8 +110,10 @@ tempo: 80
 practice: 65
 time: 3/4
 strum: Waltz
-tags: hymn
-Verse x2: G G C G | G G D D | G G C G | G D G G`,
+tags: hymn, melody
+notes: The first bar is a pickup ("A-") before the song really starts.
+Verse x2: G G G C G G G D G G C G G D G
+~ r:2 D4 | G4:2 B4:0.5 G4:0.5 | B4:2 A4 | G4:2 E4 | D4:2 D4 | G4:2 B4:0.5 G4:0.5 | B4:2 A4 | D5:2 B4 | D5:2 B4:0.5 G4:0.5 | B4:2 A4 | G4:2 E4 | D4:2 D4 | G4:2 B4:0.5 G4:0.5 | B4:2 A4 | G4:3`,
 
 `title: Home on the Range
 artist: Brewster Higley & Daniel Kelley (1872)
@@ -213,9 +259,11 @@ tempo: 120
 practice: 85
 time: 4/4
 strum: Down-up
-tags: shanty, minor, kids
-Verse: Dm Dm C C | Dm Dm [C Dm] Dm
-Chorus: Dm Dm C C | Dm Dm [C Dm] Dm`,
+tags: shanty, minor, kids, melody
+Verse: Dm Dm C C | Dm Dm C Dm
+~ A4 A4:0.5 A4:0.5 A4 A4:0.5 A4:0.5 | A4 D4 F4 A4 | G4 G4:0.5 G4:0.5 G4 G4:0.5 G4:0.5 | G4 C4 E4 G4 | A4 A4:0.5 A4:0.5 A4 A4:0.5 A4:0.5 | A4 B4 C5 D5 | C5 A4 G4 E4 | D4:2 D4:2
+Chorus: Dm Dm C C | Dm Dm C Dm
+~ A4:2 A4:2 | A4 D4 F4 A4 | G4:2 G4:2 | G4 C4 E4 G4 | A4:2 A4:2 | A4 B4 C5 D5 | C5 A4 G4 E4 | D4:2 D4:2`,
 
 `title: Wabash Cannonball
 artist: J. A. Roff (1882)

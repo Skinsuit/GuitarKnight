@@ -26,6 +26,34 @@ export const STRUMS = {
   }
 };
 
+// Melody line, written under its section with "~":
+//   Verse: C F C G
+//   ~ C4 E4 G4 E4 | F4:2 A4:2 | G4 E4 C4:2 | D4:4
+// One bar per "|" (must match the chord bars). Note = name+octave, ":n" = length in beats
+// (default 1, halves allowed), "r" = rest.
+const NOTE_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+export function parseMelody(text, beatsPerBar, sectionName, barCount) {
+  const errors = [];
+  const bars = text.split('|').map((b) => b.trim()).filter((b, i, a) => b || i < a.length - 1);
+  if (bars.length !== barCount) errors.push(`${sectionName}: melody has ${bars.length} bars but the chords have ${barCount}.`);
+  const parsed = bars.map((bar, bi) => {
+    let total = 0;
+    const notes = bar.split(/\s+/).filter(Boolean).map((tok) => {
+      const m = /^(r|([A-G])([#b]?)(\d))(?::(\d+(?:\.5)?))?$/i.exec(tok);
+      if (!m) { errors.push(`${sectionName}, bar ${bi + 1}: can't read note "${tok}".`); return null; }
+      const beats = m[5] ? Number(m[5]) : 1;
+      const midi = m[1].toLowerCase() === 'r' ? null
+        : 12 * (Number(m[4]) + 1) + NOTE_PC[m[2].toUpperCase()] + (m[3] === '#' ? 1 : m[3] === 'b' ? -1 : 0);
+      const n = { midi, start: total, beats };
+      total += beats;
+      return n;
+    }).filter(Boolean);
+    if (Math.abs(total - beatsPerBar) > 1e-6) errors.push(`${sectionName}, bar ${bi + 1}: melody adds up to ${total} beats, needs ${beatsPerBar}.`);
+    return notes;
+  });
+  return { bars: parsed, errors };
+}
+
 const META = ['title', 'artist', 'key', 'tempo', 'practice', 'time', 'strum', 'tags', 'notes'];
 
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -50,7 +78,12 @@ export function normalizeSong(raw) {
     const bars = (s.bars ?? []).map((b) => (Array.isArray(b) ? b : [b]).map(String));
     bars.flat().forEach((c) => { if (!isChord(c)) errors.push(`Unknown chord "${c}" in ${s.name ?? `section ${i + 1}`}.`); });
     if (!bars.length) errors.push(`Section "${s.name}" has no bars.`);
-    return { name: String(s.name ?? `Part ${i + 1}`), bars, repeat: Math.max(1, Number(s.repeat ?? 1) || 1) };
+    const out = { name: String(s.name ?? `Part ${i + 1}`), bars, repeat: Math.max(1, Number(s.repeat ?? 1) || 1) };
+    if (s.melody && String(s.melody).trim()) {
+      out.melody = String(s.melody).trim();
+      if ([3, 4].includes(beats)) errors.push(...parseMelody(out.melody, beats, out.name, bars.length).errors);
+    }
+    return out;
   });
   if (!sections.length) errors.push('No sections with chords found.');
 
@@ -77,8 +110,13 @@ function parseBars(str) {
 export function textToSong(text) {
   const raw = { sections: [] };
   text.split(/\r?\n/).forEach((line) => {
-    line = line.replace(/#.*$/, '').trim();
+    line = line.replace(/(^|\s)#.*$/, '').trim();
     if (!line) return;
+    if (line.startsWith('~')) {
+      const last = raw.sections.at(-1);
+      if (last) last.melody = ((last.melody ?? '') + ' | ' + line.slice(1)).replace(/^\s*\|\s*/, '');
+      return;
+    }
     const m = /^([^:]+):\s*(.*)$/.exec(line);
     if (!m) return;
     const key = m[1].trim(), val = m[2].trim();
@@ -103,6 +141,7 @@ export function songToText(s) {
     const groups = [];
     for (let i = 0; i < bars.length; i += 4) groups.push(bars.slice(i, i + 4).join(' '));
     lines.push(`${sec.name}${sec.repeat > 1 ? ` x${sec.repeat}` : ''}: ${groups.join(' | ')}`);
+    if (sec.melody) lines.push(`~ ${sec.melody}`);
   });
   return lines.join('\n');
 }
@@ -155,6 +194,7 @@ Rules:
 - Section names: Intro, Verse, Pre-chorus, Chorus, Bridge, Outro, etc. Add "x2" after a name to repeat it.
 - strum must be one of: All downs, Folk, D-DU-UDU, Down-up (for 4/4) or Waltz, Waltz DU (for 3/4).
 - Do NOT include any lyrics.
+- Only if the song is in the public domain (traditional, or published before 1929), add the melody on a line starting with "~" under each section: one bar per "|" matching the chord bars, notes like C4 E4 G4:2 (":2" = 2 beats, default 1 beat, ":0.5" = half a beat, "r" = rest). Each bar's lengths must add up to the beats per bar. For any other song, leave the melody out.
 - Reply with only the chart inside one code block, nothing else.
 
 Format example:
@@ -171,5 +211,6 @@ notes: Original key is A; transposed to G.
 Intro: G D Em C
 Verse x2: G D Em C | G D C C
 Chorus: C G D Em | C G [D C] D
+~ E4 D4 C4 D4 | E4 E4 E4:2 | D4 D4 E4 F#4 | G4:4 | E4:2 G4:2 | D4:4 | C4 D4 E4 C4 | D4:4
 \`\`\``;
 }
