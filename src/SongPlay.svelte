@@ -4,6 +4,8 @@
   import { SongPlayer } from './audio/player.js';
   import ChordDiagram from './ChordDiagram.svelte';
   import { glyph } from './strumGlyph.js';
+  import Staff from './Staff.svelte';
+  import { parseMelody } from './songs/format.js';
 
   let { song, onback, onedit } = $props();
   let tempo = $state(song.practiceTempo);
@@ -14,7 +16,26 @@
   let playing = $state(false);
   let pos = $state(null);         // latest step info from the player
   let player;
+  let mode = $state('chords');    // chords | melody | duet
 
+  // Who plays what: in melody mode the player plays the tune; in duet mode both parts are human.
+  function setMode(m) {
+    mode = m;
+    if (m === 'chords') Object.assign(mix, { guitar: true, melody: hasMelody });
+    if (m === 'melody') Object.assign(mix, { guitar: true, melody: false });
+    if (m === 'duet') Object.assign(mix, { guitar: false, melody: false });
+  }
+  const sheetSection = $derived(pos?.section ?? loop ?? Math.max(0, song.sections.findIndex((x) => x.melody)));
+  const sheet = $derived.by(() => {
+    const sec = song.sections[sheetSection];
+    if (!sec?.melody) return null;
+    return {
+      name: sec.name,
+      bars: parseMelody(sec.melody, song.timeSig, sec.name, sec.bars.length).bars,
+      labels: sec.bars.map((b) => (byEar ? '' : b.join(' ')))
+    };
+  });
+  const sheetPos = $derived(pos && !pos.countIn && pos.section === sheetSection ? { bar: pos.bar, step: pos.step } : null);
 
   function play() {
     player = new SongPlayer(song, {
@@ -44,6 +65,15 @@
   </div>
   {#if song.notes}<p class="notes">{song.notes}</p>{/if}
 
+  {#if hasMelody}
+    <div class="modes">
+      <button class:sel={mode === 'chords'} onclick={() => setMode('chords')}>🎸 Chords</button>
+      <button class:sel={mode === 'melody'} onclick={() => setMode('melody')}>🎼 Play the melody</button>
+      <button class:sel={mode === 'duet'} onclick={() => setMode('duet')}>👥 Duet</button>
+    </div>
+  {/if}
+
+  {#snippet chordPanel()}
   <div class="stage">
     <div class="now">
       {#if pos?.countIn}
@@ -68,6 +98,33 @@
       </div>
     </div>
   </div>
+
+  {/snippet}
+
+  {#snippet sheetPanel(perRow)}
+    {#if pos?.countIn}
+      <div class="countrow"><span class="count small">{pos.beat + 1}</span> Get ready…</div>
+    {/if}
+    {#if sheet}
+      <p class="lbl sheetlbl">{sheet.name} — melody</p>
+      <Staff bars={sheet.bars} beatsPerBar={song.timeSig} barsPerRow={perRow} labels={sheet.labels} current={sheetPos} />
+    {:else}
+      <p class="nomel">No melody written for this section — strum along!</p>
+    {/if}
+  {/snippet}
+
+  {#if mode === 'chords'}
+    {@render chordPanel()}
+  {:else if mode === 'melody'}
+    <div class="melwrap">{@render sheetPanel(4)}</div>
+    <p class="hint">You play the tune. Tap 🎼 Melody below to hear it first.</p>
+  {:else}
+    <div class="duet">
+      <div class="part"><h3>🎸 Player 1 — chords</h3>{@render chordPanel()}</div>
+      <div class="part"><h3>🎼 Player 2 — melody</h3>{@render sheetPanel(2)}</div>
+    </div>
+    <p class="hint">Swap parts each time through! The band plays drums and bass; you two play the rest.</p>
+  {/if}
 
   <div class="sections">
     {#each song.sections as s, i}
@@ -107,6 +164,20 @@
 
 <style>
   h2 { margin: 8px 0; }
+  .modes { display:flex; gap:8px; justify-content:center; margin:12px 0 4px; flex-wrap:wrap; }
+  .modes button { padding:10px 16px; border-radius:12px; border:2px solid #2c303b; background:none; color:inherit; font-size:1rem; }
+  .modes button.sel { border-color:#f2c14e; background:#f2c14e22; }
+  .melwrap { margin:16px 0; }
+  .sheetlbl { text-align:left; }
+  .nomel { opacity:.7; text-align:center; padding:20px; }
+  .hint { text-align:center; opacity:.6; font-size:.9rem; }
+  .countrow { display:flex; align-items:center; gap:12px; justify-content:center; font-size:1.2rem; }
+  .count.small { font-size:3rem; }
+  .duet { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:16px 0; }
+  @media (max-width: 800px) { .duet { grid-template-columns:1fr; } }
+  .part { background:#1f222b; border-radius:16px; padding:12px; }
+  .part h3 { margin:4px 0 8px; font-size:1rem; opacity:.8; }
+  .part :global(.stage) { margin:8px 0; }
   .notes { opacity:.75; font-size:.95rem; background:#1f222b; padding:10px 14px; border-radius:12px; }
   .meta { opacity:.6; }
   h2 small { opacity:.6; font-weight:400; font-size:1rem; }

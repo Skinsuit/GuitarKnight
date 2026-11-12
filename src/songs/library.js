@@ -55,6 +55,39 @@ Chorus: C C C C | F C D7 G
 Chorus ending: C C C C | F C G C
 ~ E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:0.5 | E4:4 | F4 F4 F4:1.5 F4:0.5 | F4 E4 E4 E4:0.5 E4:0.5 | G4 G4 F4 D4 | C4:4`,
 
+`title: Old MacDonald Had a Farm
+artist: Traditional
+key: G
+tempo: 110
+practice: 80
+time: 4/4
+strum: Folk
+tags: kids, first songs, melody
+Verse x2: G [C G] [G D] G | G [C G] [G D] G
+~ G4 G4 G4 D4 | E4 E4 D4:2 | B4 B4 A4 A4 | G4:3 D4 | G4 G4 G4 D4 | E4 E4 D4:2 | B4 B4 A4 A4 | G4:4`,
+
+`title: London Bridge Is Falling Down
+artist: Traditional (English)
+key: C
+tempo: 100
+practice: 75
+time: 4/4
+strum: All downs
+tags: kids, first songs, melody
+Verse x2: C C G7 C | C C G C
+~ G4:1.5 A4:0.5 G4 F4 | E4 F4 G4:2 | D4 E4 F4:2 | E4 F4 G4:2 | G4:1.5 A4:0.5 G4 F4 | E4 F4 G4:2 | D4:2 G4:2 | E4 C4:3`,
+
+`title: Yankee Doodle
+artist: Traditional (American, 18th century)
+key: C
+tempo: 110
+practice: 80
+time: 4/4
+strum: Down-up
+tags: kids, folk, melody
+Verse x2: C [C G] C [C G] | C [F C] G C
+~ C4 C4 D4 E4 | C4 E4 D4 G3 | C4 C4 D4 E4 | C4:2 B3:2 | C4 C4 D4 E4 | F4 E4 D4 C4 | B3 G3 A3 B3 | C4:2 C4:2`,
+
 `title: Ode to Joy
 artist: Ludwig van Beethoven (1824)
 key: C
@@ -173,9 +206,12 @@ tempo: 85
 practice: 65
 time: 4/4
 strum: Folk
-tags: folk
-Verse: G D G C | G D [Em C] [D G]
-Chorus: G D G C | G D [Em C] [D G]`,
+tags: folk, melody
+notes: The first bar is a pickup ("Should...").
+Verse: G G D G C G D [Em D] G
+~ r:3 D4 | G4:1.5 G4:0.5 G4 B4 | A4:1.5 G4:0.5 A4 B4 | G4:1.5 G4:0.5 B4 D5 | E5:3 E5 | D5:1.5 B4:0.5 B4 G4 | A4:1.5 G4:0.5 A4 B4 | G4:1.5 E4:0.5 E4 D4 | G4:3 E5
+Chorus: G D G C G D [Em D] G
+~ D5:1.5 B4:0.5 B4 G4 | A4:1.5 G4:0.5 A4 B4 | G4:1.5 G4:0.5 B4 D5 | E5:3 E5 | D5:1.5 B4:0.5 B4 G4 | A4:1.5 G4:0.5 A4 B4 | G4:1.5 E4:0.5 E4 D4 | G4:4`,
 
 `title: Simple Gifts
 artist: Joseph Brackett (1848)
@@ -238,9 +274,12 @@ tempo: 90
 practice: 70
 time: 3/4
 strum: Waltz
-tags: classical, minor
-Verse: Am Am G G | Am Am E E | Am Am G G | Am E Am Am
-Chorus: C C G G | Am Am E E | C C G G | Am E Am Am`,
+tags: classical, minor, melody
+notes: The first bar is a pickup. Watch for G# — it's on the G string, 1st fret.
+Verse: Am Am C G Em Am E E E Am C G Em Am E Am Am
+~ r:2 A4 | C5:2 D5 | E5:1.5 F5:0.5 E5 | D5:2 B4 | G4:1.5 A4:0.5 B4 | C5:2 A4 | A4:1.5 G#4:0.5 A4 | B4:2 G#4 | E4:2 A4 | C5:2 D5 | E5:1.5 F5:0.5 E5 | D5:2 B4 | G4:1.5 A4:0.5 B4 | C5:1.5 B4:0.5 A4 | G#4:1.5 F#4:0.5 G#4 | A4:3 | A4:3
+Chorus: C G G Em Am E E E C G G Em Am E Am Am
+~ G5:3 | G5:1.5 F#5:0.5 E5 | D5:2 B4 | G4:1.5 A4:0.5 B4 | C5:2 A4 | A4:1.5 G#4:0.5 A4 | B4:2 G#4 | E4:3 | G5:3 | G5:1.5 F#5:0.5 E5 | D5:2 B4 | G4:1.5 A4:0.5 B4 | C5:1.5 B4:0.5 A4 | G#4:1.5 F#4:0.5 G#4 | A4:3 | A4:3`,
 
 `title: Scarborough Fair
 artist: Traditional (English)

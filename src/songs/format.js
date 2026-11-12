@@ -75,6 +75,7 @@ export function parseMelody(text, beatsPerBar, sectionName, barCount) {
       const midi = m[1].toLowerCase() === 'r' ? null
         : 12 * (Number(m[4]) + 1) + NOTE_PC[m[2].toUpperCase()] + (m[3] === '#' ? 1 : m[3] === 'b' ? -1 : 0);
       const n = { midi, start: total, beats };
+      if (midi !== null) Object.assign(n, { letter: m[2].toUpperCase(), acc: m[3], oct: Number(m[4]) });
       total += beats;
       return n;
     }).filter(Boolean);
@@ -225,7 +226,7 @@ Rules:
 - Section names: Intro, Verse, Pre-chorus, Chorus, Bridge, Outro, etc. Add "x2" after a name to repeat it.
 - strum must be one of: ${Object.keys(STRUMS[4]).join(', ')} (for 4/4) or ${Object.keys(STRUMS[3]).join(', ')} (for 3/4). Pick the one that best fits the song's feel.
 - Do NOT include any lyrics.
-- Only if the song is in the public domain (traditional, or published before 1929), add the melody on a line starting with "~" under each section: one bar per "|" matching the chord bars, notes like C4 E4 G4:2 (":2" = 2 beats, default 1 beat, ":0.5" = half a beat, "r" = rest). Each bar's lengths must add up to the beats per bar. For any other song, leave the melody out.
+- Only if the song is in the public domain (traditional, or published before 1929), add the melody on a line starting with "~" under each section: one bar per "|" matching the chord bars, notes written as in guitar sheet music (C4 = A string fret 3, G4 = open G string, E5 = open high E), like C4 E4 G4:2 (":2" = 2 beats, default 1 beat, ":0.5" = half a beat, "r" = rest). Each bar's lengths must add up to the beats per bar. For any other song, leave the melody out.
 - Reply with only the chart inside one code block, nothing else.
 
 Format example:

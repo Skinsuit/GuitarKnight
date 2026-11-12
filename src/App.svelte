@@ -4,6 +4,7 @@
   import Metronome from './Metronome.svelte';
   import Tuner from './Tuner.svelte';
   import Songs from './Songs.svelte';
+  import Echo from './Echo.svelte';
 
   let profiles = $state(load() ?? [
     { id: 1, name: 'Player 1', color: '#e4572e', minutes: 0 },
@@ -27,8 +28,9 @@
       <button class:sel={tab === 'tuner'} onclick={() => (tab = 'tuner')}>🎚️ Tuner</button>
       <button class:sel={tab === 'rhythm'} onclick={() => (tab = 'rhythm')}>🥁 Rhythm</button>
       <button class:sel={tab === 'songs'} onclick={() => (tab = 'songs')}>🎵 Songs</button>
+      <button class:sel={tab === 'echo'} onclick={() => (tab = 'echo')}>👂 Echo</button>
     </nav>
-    {#if tab === 'tuner'}<Tuner />{:else if tab === 'rhythm'}<Metronome onminute={addMinute} />{:else}<Songs />{/if}
+    {#if tab === 'tuner'}<Tuner />{:else if tab === 'rhythm'}<Metronome onminute={addMinute} />{:else if tab === 'songs'}<Songs />{:else}<Echo />{/if}
     <p class="stat">Practice time: <b>{current.minutes}</b> min</p>
   {:else}
     <ProfilePicker bind:profiles onpick={(p) => (current = p)} />
@@ -41,7 +43,7 @@
   header { display:flex; justify-content:space-between; align-items:center; margin-bottom: 24px; }
   .back { background:none; border:1px solid #444; color:inherit; padding:12px 18px; border-radius:12px; font-size:1rem; }
   .who { padding:10px 18px; border-radius:999px; font-weight:700; }
-  nav { display:flex; justify-content:center; gap:10px; margin-bottom:24px; }
+  nav { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:24px; }
   nav button { padding:12px 22px; border-radius:14px; border:2px solid #2c303b; background:none; color:inherit; font-size:1.1rem; }
   nav button.sel { border-color:#f2c14e; background:#f2c14e22; }
   .stat { text-align:center; opacity:.8; font-size:1.1rem; }
