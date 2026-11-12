@@ -14,7 +14,8 @@
 import { isChord } from '../audio/chords.js';
 
 // Strum patterns: one slot per eighth note.
-// D = down, U = up, M = palm-muted down, X = "chuck" (percussive muted slap), '' = miss the strings.
+// D = down, U = up, M = palm-muted down, X = "chuck" (percussive muted slap), '' = miss the strings,
+// B = pick the chord's bass note, 1–6 = pick that string (1 = high E).
 export const STRUMS = {
   4: {
     'All downs': ['D', '', 'D', '', 'D', '', 'D', ''],
@@ -27,13 +28,15 @@ export const STRUMS = {
     'Chuck': ['D', '', 'X', 'U', '', 'U', 'X', 'U'],
     'Palm-mute chug': ['M', 'M', 'M', 'M', 'M', 'M', 'M', 'M'],
     'Rock accent': ['D', 'M', 'M', 'D', 'M', 'M', 'D', 'M'],
-    'Shuffle': ['D', 'U', 'D', 'U', 'D', 'U', 'D', 'U']
+    'Shuffle': ['D', 'U', 'D', 'U', 'D', 'U', 'D', 'U'],
+    'Arpeggio': ['B', '3', '2', '3', '1', '3', '2', '3']
   },
   3: {
     'Waltz': ['D', '', 'D', '', 'D', ''],
     'Waltz DU': ['D', '', 'D', 'U', 'D', 'U'],
     '3/4 Down-up': ['D', 'U', 'D', 'U', 'D', 'U'],
-    'Waltz chuck': ['D', '', 'X', '', 'X', '']
+    'Waltz chuck': ['D', '', 'X', '', 'X', ''],
+    'Arpeggio 3/4': ['B', '3', '2', '1', '2', '3']
   }
 };
 
@@ -52,6 +55,8 @@ export const STRUM_INFO = {
   'Waltz': { level: 1, tip: 'Three downs per bar: ONE two three.' },
   'Waltz DU': { level: 2, tip: 'Down, down, down-up... wait, down, down-up, down-up!' },
   '3/4 Down-up': { level: 2, tip: 'Down-up on every beat, three beats per bar.' },
+  'Arpeggio': { level: 3, tip: 'Pick one string at a time: B = the chord\'s bass note, then strings 3, 2, 1. Let every note ring.' },
+  'Arpeggio 3/4': { level: 3, tip: 'Bass note, then strings 3-2-1-2-3. The classic "Rising Sun" picking. Let it ring!' },
   'Waltz chuck': { level: 3, tip: 'Bass strum on 1, palm slaps on 2 and 3. Oom-pah-pah.' }
 };
 

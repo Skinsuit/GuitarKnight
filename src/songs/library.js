@@ -262,9 +262,9 @@ key: Am
 tempo: 75
 practice: 60
 time: 3/4
-strum: Waltz DU
+strum: Arpeggio 3/4
 tags: folk, minor
-notes: Traditional. Strum slowly and let each chord ring; later try arpeggios (picking one string at a time).
+notes: Traditional. Pick it: bass note, then strings 3-2-1-2-3. Let every note ring. (Prefer strumming? Edit a copy and set strum: Waltz DU.)
 Verse x2: Am C D F | Am C E E | Am C D F | Am E Am E`,
 
 `title: Greensleeves
@@ -313,6 +313,44 @@ time: 4/4
 strum: D-DU-UDU
 tags: bluegrass, folk
 Verse x2: G G C C | D D G G | G G C C | D D G G`,
+
+`title: Knight Riff
+artist: GuitarKnight original
+key: E
+tempo: 120
+practice: 80
+time: 4/4
+strum: Palm-mute chug
+tags: rock, original
+notes: Power chords! Two fingers, low strings only. Rest your palm by the bridge for the chug.
+Riff x2: E5 E5 G5 A5 | E5 E5 [G5 A5] E5
+Chorus: A5 A5 G5 G5 | A5 A5 [G5 A5] E5
+Riff: E5 E5 G5 A5 | E5 E5 [G5 A5] E5`,
+
+`title: Twelve-Bar Shuffle
+artist: GuitarKnight original
+key: A
+tempo: 100
+practice: 75
+time: 4/4
+strum: Shuffle
+tags: blues, original
+notes: The 12-bar blues: 4 bars of A7, 2 of D7, 2 of A7, then E7 D7 A7 E7. Thousands of songs use this map!
+Blues x3: A7 A7 A7 A7 | D7 D7 A7 A7 | E7 D7 A7 E7`,
+
+`title: Castle Climb
+artist: GuitarKnight original
+key: C
+tempo: 100
+practice: 65
+time: 4/4
+strum: D-DU-UDU
+tags: rock, original, barre
+notes: Barre chord workout. Try F as a full barre (1st fret) once the small F is easy.
+Verse x2: Am F C G | Am F G G
+Chorus: F G Em Am | F G C C
+Bridge: Dm Bm Em Am | F F G G
+Chorus: F G Em Am | F G C C`,
 
 `title: Demons
 artist: Imagine Dragons

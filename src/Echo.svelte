@@ -18,7 +18,8 @@
     { name: 'Song phrases', desc: 'Two bars from songs you know', songs: true }
   ];
 
-  let level = $state(0);
+  let { presetLevel = 0, goal = 0, onperfect } = $props();
+  let level = $state(presetLevel);
   let answerMode = $state('mic');   // mic | tap
   let phase = $state('ready');      // ready | listening-app | your-turn | result
   let phrase = $state(null);        // { bars, beatsPerBar, notes:[midi], title? }
@@ -122,7 +123,7 @@
     phase = 'result';
     const perfect = phrase.notes.every((_, i) => correct(i));
     score.rounds++;
-    if (perfect) { score.perfect++; score.streak++; score.best = Math.max(score.best, score.streak); }
+    if (perfect) { score.perfect++; score.streak++; score.best = Math.max(score.best, score.streak); onperfect?.(score.perfect); }
     else score.streak = 0;
   }
 
@@ -197,6 +198,7 @@
     {/if}
   </div>
 
+  {#if goal}<p class="goal">Goal: {Math.min(score.perfect, goal)} / {goal} perfect rounds {score.perfect >= goal ? '✅' : ''}</p>{/if}
   <p class="score">Perfect: {score.perfect}/{score.rounds} · Streak: {score.streak} · Best streak: {score.best}</p>
 </section>
 
@@ -227,4 +229,5 @@
   .sheet { width:min(620px, 100%); }
   .you { opacity:.7; margin:0; }
   .score { opacity:.6; }
+  .goal { font-weight:800; color:#f2c14e; margin:0; }
 </style>

@@ -15,6 +15,8 @@ const SHAPES = {
 
 // Movable barre shapes (offset by the barre fret)
 const E_SHAPE = { maj: [0, 2, 2, 1, 0, 0], min: [0, 2, 2, 0, 0, 0], 7: [0, 2, 0, 1, 0, 0], m7: [0, 2, 0, 0, 0, 0] };
+const POWER = { E: [0, 2, 2, null, null, null], A: [null, 0, 2, 2, null, null] };
+const OPEN_POWER = { E5: [0, 2, 2, null, null, null], A5: [null, 0, 2, 2, null, null], D5: [null, null, 0, 2, 3, null] };
 const A_SHAPE = { maj: [null, 0, 2, 2, 2, 0], min: [null, 0, 2, 2, 1, 0], 7: [null, 0, 2, 0, 2, 0], m7: [null, 0, 2, 0, 1, 0] };
 
 // "F#m7/C#" -> { root:'F#', pc:6, quality:'m7', short:'F#m7' }
@@ -23,6 +25,7 @@ export function parseChordName(name) {
   if (!m) return null;
   const [, letter, acc, rest] = m;
   const pc = (PC[letter] + (acc === '#' ? 1 : acc === 'b' ? -1 : 0) + 12) % 12;
+  if (rest === '5') return { root: letter + acc, pc, quality: 'pow', short: letter + acc + '5' };
   const isMaj7 = /^maj|^M/.test(rest);
   const minor = !isMaj7 && /^(m|min|-)/.test(rest);
   const seven = /7/.test(rest) && !isMaj7;
@@ -36,7 +39,11 @@ export function isChord(name) { return parseChordName(name) !== null; }
 export function chord(name) {
   const p = parseChordName(name);
   if (!p) throw new Error(`Unknown chord "${name}"`);
-  let frets = SHAPES[p.short] ?? SHAPES[p.root + (p.quality === 'min' || p.quality === 'm7' ? 'm' : '')];
+  let frets = p.quality === 'pow' ? OPEN_POWER[p.short] : SHAPES[p.short] ?? SHAPES[p.root + (p.quality === 'min' || p.quality === 'm7' ? 'm' : '')];
+  if (!frets && p.quality === 'pow') {
+    const eFret = (p.pc - 4 + 12) % 12, aFret = (p.pc - 9 + 12) % 12;
+    frets = (eFret <= aFret ? POWER.E.map((f) => (f === null ? null : f + eFret)) : POWER.A.map((f) => (f === null ? null : f + aFret)));
+  }
   if (!frets) {
     const eFret = (p.pc - 4 + 12) % 12, aFret = (p.pc - 9 + 12) % 12;
     const [shape, fret] = eFret <= aFret ? [E_SHAPE[p.quality], eFret] : [A_SHAPE[p.quality], aFret];
@@ -46,6 +53,7 @@ export function chord(name) {
     name: String(name).trim(),
     frets,
     midi: frets.map((f, i) => (f === null ? null : OPEN[i] + f)).filter((n) => n !== null),
+    strings: frets.map((f, i) => (f === null ? null : OPEN[i] + f)), // low E → high E
     bass: 36 + ((p.pc - 0 + 12) % 12) // C2..B2
   };
 }

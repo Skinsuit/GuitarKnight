@@ -4,14 +4,15 @@
   import { chord } from './audio/chords.js';
   import * as snd from './audio/sounds.js';
   import { glyph } from './strumGlyph.js';
-  let { onminute } = $props();
+  let { onminute, preset = {} } = $props();
 
-  let timeSig = $state(4);
-  let pattern = $state('All downs');
-  let bpm = $state(80);
+  let timeSig = $state(preset.timeSig ?? 4);
+  let pattern = $state(preset.pattern ?? 'All downs');
+  let bpm = $state(preset.bpm ?? 80);
   let playing = $state(false);
   let hearStrums = $state(true);
-  let chordName = $state('Em');
+  let chordName = $state(preset.chord ?? 'Em');
+  const CHORDS = [...new Set(['Em', 'Am', 'C', 'G', 'D', 'E', 'A', 'Dm', 'F', 'E5', 'A5', preset.chord].filter(Boolean))];
   let beat = $state(-1);
   let slot = $state(-1);
 
@@ -32,7 +33,7 @@
       const dur = swing ? (s % 2 === 0 ? beatDur * 2 / 3 : beatDur / 3) : beatDur / 2;
       const isBeat = s % 2 === 0;
       if (isBeat) snd.click(ctx, out, nextTime, s === 0);
-      if (hearStrums && slots[s]) snd.strum(ctx, out, nextTime, chord(chordName).midi, slots[s]);
+      if (hearStrums && slots[s]) snd.strum(ctx, out, nextTime, chord(chordName).midi, slots[s], chord(chordName).strings);
       const delay = Math.max(0, (nextTime - ctx.currentTime) * 1000);
       setTimeout(() => { if (playing) { slot = s; if (isBeat) beat = s / 2; } }, delay);
       nextTime += dur; step++; elapsed += dur;
@@ -96,11 +97,11 @@
       <span>Hear the strums {hearStrums ? '(on)' : '(off — your turn!)'}</span>
     </label>
     <select bind:value={chordName} aria-label="Chord to strum">
-      {#each ['Em', 'Am', 'C', 'G', 'D', 'E', 'A'] as c}<option>{c}</option>{/each}
+      {#each CHORDS as c}<option>{c}</option>{/each}
     </select>
   </div>
 
-  <p class="legend">↓ down · ↑ up · ⇣ palm-muted · ✕ chuck (palm slap) · · miss the strings</p>
+  <p class="legend">↓ down · ↑ up · ⇣ palm-muted · ✕ chuck (palm slap) · · miss the strings · B bass note · 1–6 pick that string</p>
 
   <button class="go" class:stop={playing} onclick={playing ? stop : start}>{playing ? 'Stop' : 'Start'}</button>
 </section>

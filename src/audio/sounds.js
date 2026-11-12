@@ -46,7 +46,16 @@ export function bass(ctx, out, t, midi, dur) {
 
 // Strummed chord. dir: D = down (low→high), U = up (top strings, softer),
 // M = palm-muted down (low strings, short), X = chuck (percussive muted slap).
-export function strum(ctx, out, t, midiNotes, dir = 'D') {
+export function strum(ctx, out, t, midiNotes, dir = 'D', strings = null) {
+  if (dir === 'B' || /^[1-6]$/.test(dir)) {
+    const m = dir === 'B' ? midiNotes[0] : strings?.[6 - Number(dir)];
+    if (m == null) return;
+    const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = env(ctx, t, 0.16, 1.3);
+    o.type = 'sawtooth'; o.frequency.value = midiToHz(m);
+    lp.type = 'lowpass'; lp.frequency.value = 1800;
+    o.connect(lp).connect(g).connect(out); o.start(t); o.stop(t + 1.35);
+    return;
+  }
   if (dir === 'X') {
     const n = noise(ctx), bp = ctx.createBiquadFilter(), g = env(ctx, t, 0.35, 0.06);
     bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = 0.8;

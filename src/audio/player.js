@@ -78,7 +78,7 @@ export class SongPlayer {
           snd.bass(ctx, this.master, t, note, beat * 0.9);
         }
         const dir = this.song.strum[s];
-        if (mix.guitar && dir) snd.strum(ctx, this.master, t, c.midi, dir);
+        if (mix.guitar && dir) snd.strum(ctx, this.master, t, c.midi, dir, c.strings);
         if (mix.melody)
           bar.melody.forEach((n) => { if (n.midi !== null && n.start * 2 === s) snd.lead(ctx, this.master, t, n.midi, n.beats * beat); });
         if (mix.click && onBeat) snd.click(ctx, this.master, t, s === 0);

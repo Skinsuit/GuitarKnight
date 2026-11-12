@@ -1,0 +1,97 @@
+<script>
+  // Chord-change drill: switch between chords on the beat, with a click.
+  import { onDestroy } from 'svelte';
+  import { chord } from './audio/chords.js';
+  import * as snd from './audio/sounds.js';
+  import ChordDiagram from './ChordDiagram.svelte';
+
+  let { chords = ['G', 'C'], bpm: startBpm = 60, beats: startBeats = 4 } = $props();
+  let bpm = $state(startBpm);
+  let beatsPer = $state(startBeats);
+  let hear = $state(true);
+  let playing = $state(false);
+  let idx = $state(0);
+  let beat = $state(-1);
+  let changes = $state(0);
+  let seconds = $state(0);
+
+  let ctx, out, timer, next, count, startedAt;
+  const shapes = $derived(chords.map((c) => chord(c)));
+
+  function tick() {
+    const beatDur = 60 / bpm;
+    while (next < ctx.currentTime + 0.1) {
+      const b = count % beatsPer;
+      const which = Math.floor(count / beatsPer) % chords.length;
+      snd.click(ctx, out, next, b === 0);
+      if (hear && b === 0) snd.strum(ctx, out, next, shapes[which].midi, 'D');
+      const d = Math.max(0, (next - ctx.currentTime) * 1000);
+      const isChange = b === 0 && count > 0;
+      setTimeout(() => { if (!playing) return; beat = b; idx = which; if (isChange) changes++; seconds = (performance.now() - startedAt) / 1000; }, d);
+      next += beatDur; count++;
+    }
+  }
+  function start() {
+    ctx ??= new (window.AudioContext || window.webkitAudioContext)();
+    ctx.resume();
+    out = ctx.createGain(); out.connect(ctx.destination);
+    next = ctx.currentTime + 0.15; count = 0; changes = 0; startedAt = performance.now() + 150;
+    timer = setInterval(tick, 25); playing = true;
+  }
+  function stop() { clearInterval(timer); try { out?.disconnect(); } catch {} playing = false; beat = -1; }
+  onDestroy(stop);
+</script>
+
+<section>
+  <div class="pair">
+    {#each shapes as c, i}
+      <div class="card" class:on={idx === i && playing}>
+        <div class="name">{c.name}</div>
+        <ChordDiagram chord={c} size={110} />
+      </div>
+    {/each}
+  </div>
+  <div class="beats">
+    {#each Array(beatsPer) as _, b}<span class:on={beat === b}>{b + 1}</span>{/each}
+  </div>
+  <p class="stat">{changes} changes{seconds > 5 ? ` · ${Math.round((changes / seconds) * 60)} per minute` : ''}</p>
+
+  <div class="row">
+    <div class="tempo">
+      <button onclick={() => (bpm = Math.max(30, bpm - 5))}>−</button>
+      <div><b>{bpm}</b><small>BPM</small></div>
+      <button onclick={() => (bpm = Math.min(180, bpm + 5))}>+</button>
+    </div>
+    <div class="per">
+      Switch every
+      {#each [4, 2, 1] as n}<button class:sel={beatsPer === n} onclick={() => (beatsPer = n)}>{n}</button>{/each}
+      beats
+    </div>
+    <label><input type="checkbox" bind:checked={hear} /> Hear the chord</label>
+  </div>
+  <p class="tip">Change on beat 1 — lift all fingers together and land them as one shape. Look ahead to the next chord!</p>
+  <button class="go" class:stop={playing} onclick={playing ? stop : start}>{playing ? 'Stop' : 'Start'}</button>
+</section>
+
+<style>
+  section { display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .pair { display:flex; gap:20px; }
+  .card { background:#1f222b; border-radius:18px; padding:12px 16px; display:flex; flex-direction:column; align-items:center; border:3px solid transparent; opacity:.6; transition:all .1s; }
+  .card.on { border-color:#f2c14e; opacity:1; transform:scale(1.05); }
+  .name { font-size:2.6rem; font-weight:900; color:#f2c14e; }
+  .beats { display:flex; gap:8px; }
+  .beats span { width:40px; height:40px; border-radius:50%; background:#2c303b; display:grid; place-items:center; font-weight:800; }
+  .beats span.on { background:#e4572e; }
+  .stat { margin:0; font-weight:700; }
+  .row { display:flex; gap:20px; flex-wrap:wrap; justify-content:center; align-items:center; }
+  .tempo { display:flex; align-items:center; gap:12px; }
+  .tempo div { display:flex; flex-direction:column; align-items:center; font-size:2rem; line-height:1; }
+  .tempo small { font-size:.75rem; opacity:.6; }
+  .tempo button { width:48px; height:48px; border-radius:50%; font-size:1.6rem; border:none; background:#2c303b; color:inherit; }
+  .per { display:flex; gap:6px; align-items:center; }
+  .per button { width:38px; height:38px; border-radius:10px; border:2px solid #2c303b; background:none; color:inherit; font-weight:800; }
+  .per button.sel { border-color:#f2c14e; color:#f2c14e; }
+  .tip { opacity:.7; text-align:center; max-width:520px; margin:0; }
+  .go { font-size:1.4rem; font-weight:800; padding:14px 50px; border-radius:18px; border:none; background:#3bb273; color:#fff; }
+  .go.stop { background:#e4572e; }
+</style>

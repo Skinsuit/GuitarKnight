@@ -7,9 +7,9 @@
   import Staff from './Staff.svelte';
   import { parseMelody } from './songs/format.js';
 
-  let { song, onback, onedit } = $props();
-  let tempo = $state(song.practiceTempo);
-  let loop = $state(null);        // section index, or null = whole song
+  let { song, onback, onedit, initialMode = 'chords', initialTempo, initialLoop = null } = $props();
+  let tempo = $state(initialTempo ?? song.practiceTempo);
+  let loop = $state(initialLoop);        // section index, or null = whole song
   let byEar = $state(false);      // hide chord names
   const hasMelody = song.sections.some((x) => x.melody);
   let mix = $state({ drums: true, bass: true, guitar: true, melody: hasMelody, click: false });
@@ -25,6 +25,7 @@
     if (m === 'melody') Object.assign(mix, { guitar: true, melody: false });
     if (m === 'duet') Object.assign(mix, { guitar: false, melody: false });
   }
+  if (initialMode !== 'chords' && hasMelody) setMode(initialMode);
   const sheetSection = $derived(pos?.section ?? loop ?? Math.max(0, song.sections.findIndex((x) => x.melody)));
   const sheet = $derived.by(() => {
     const sec = song.sections[sheetSection];
@@ -59,9 +60,9 @@
 
 
   <div class="top">
-    <button class="ghost" onclick={() => { stop(); onback(); }}>← Songs</button>
+    {#if onback}<button class="ghost" onclick={() => { stop(); onback(); }}>← Songs</button>{/if}
     <h2>{song.title} <small>{song.artist}</small></h2>
-    <button class="ghost" onclick={() => { stop(); onedit(); }}>✏️ Edit</button>
+    {#if onedit}<button class="ghost" onclick={() => { stop(); onedit(); }}>✏️ Edit</button>{/if}
   </div>
   {#if song.notes}<p class="notes">{song.notes}</p>{/if}
 

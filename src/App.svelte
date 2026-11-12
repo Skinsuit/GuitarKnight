@@ -5,13 +5,14 @@
   import Tuner from './Tuner.svelte';
   import Songs from './Songs.svelte';
   import Echo from './Echo.svelte';
+  import Quest from './Quest.svelte';
 
   let profiles = $state(load() ?? [
     { id: 1, name: 'Player 1', color: '#e4572e', minutes: 0 },
     { id: 2, name: 'Player 2', color: '#2e86ab', minutes: 0 }
   ]);
   let current = $state(null);
-  let tab = $state('tuner');
+  let tab = $state('quest');
 
   $effect(() => save($state.snapshot(profiles)));
 
@@ -25,12 +26,13 @@
       <span class="who" style="background:{current.color}">{current.name}</span>
     </header>
     <nav>
+      <button class:sel={tab === 'quest'} onclick={() => (tab = 'quest')}>🗺️ Quest</button>
       <button class:sel={tab === 'tuner'} onclick={() => (tab = 'tuner')}>🎚️ Tuner</button>
       <button class:sel={tab === 'rhythm'} onclick={() => (tab = 'rhythm')}>🥁 Rhythm</button>
       <button class:sel={tab === 'songs'} onclick={() => (tab = 'songs')}>🎵 Songs</button>
       <button class:sel={tab === 'echo'} onclick={() => (tab = 'echo')}>👂 Echo</button>
     </nav>
-    {#if tab === 'tuner'}<Tuner />{:else if tab === 'rhythm'}<Metronome onminute={addMinute} />{:else if tab === 'songs'}<Songs />{:else}<Echo />{/if}
+    {#if tab === 'quest'}{#key current.id}<Quest profile={current} />{/key}{:else if tab === 'tuner'}<Tuner />{:else if tab === 'rhythm'}<Metronome onminute={addMinute} />{:else if tab === 'songs'}<Songs />{:else}<Echo />{/if}
     <p class="stat">Practice time: <b>{current.minutes}</b> min</p>
   {:else}
     <ProfilePicker bind:profiles onpick={(p) => (current = p)} />
