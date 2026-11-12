@@ -3,6 +3,7 @@
   import ProfilePicker from './ProfilePicker.svelte';
   import Metronome from './Metronome.svelte';
   import Tuner from './Tuner.svelte';
+  import Songs from './Songs.svelte';
 
   let profiles = $state(load() ?? [
     { id: 1, name: 'Player 1', color: '#e4572e', minutes: 0 },
@@ -25,8 +26,9 @@
     <nav>
       <button class:sel={tab === 'tuner'} onclick={() => (tab = 'tuner')}>🎚️ Tuner</button>
       <button class:sel={tab === 'rhythm'} onclick={() => (tab = 'rhythm')}>🥁 Rhythm</button>
+      <button class:sel={tab === 'songs'} onclick={() => (tab = 'songs')}>🎵 Songs</button>
     </nav>
-    {#if tab === 'tuner'}<Tuner />{:else}<Metronome onminute={addMinute} />{/if}
+    {#if tab === 'tuner'}<Tuner />{:else if tab === 'rhythm'}<Metronome onminute={addMinute} />{:else}<Songs />{/if}
     <p class="stat">Practice time: <b>{current.minutes}</b> min</p>
   {:else}
     <ProfilePicker bind:profiles onpick={(p) => (current = p)} />
