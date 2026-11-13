@@ -1,7 +1,9 @@
 name: Deploy to GitHub Pages
+# Manual only for now. When GitHub Pages is enabled (Settings -> Pages -> Source: GitHub Actions),
+# uncomment the push trigger to deploy automatically on every push to main.
 on:
-  push:
-    branches: [main]
+  # push:
+  #   branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
