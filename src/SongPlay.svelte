@@ -1,22 +1,27 @@
 <script>
   import { onDestroy } from 'svelte';
-  import { chord as getChord } from './audio/chords.js';
+  import { chord as getChord, isBarreChord } from './audio/chords.js';
   import { SongPlayer } from './audio/player.js';
   import ChordDiagram from './ChordDiagram.svelte';
+  import BarreSwitch from './BarreSwitch.svelte';
+  import { barreStage } from './prefs.svelte.js';
   import { glyph } from './strumGlyph.js';
   import Staff from './Staff.svelte';
-  import { parseMelody } from './songs/format.js';
+  import { parseMelody, arrangement, levelCount, stars } from './songs/format.js';
 
-  let { song, onback, onedit, initialMode = 'chords', initialTempo, initialLoop = null } = $props();
-  let tempo = $state(initialTempo ?? song.practiceTempo);
+  let { song: base, onback, onedit, onlearn, initialMode = 'chords', initialTempo, initialLoop = null, initialLevel = 0 } = $props();
+  let level = $state(Math.min(initialLevel, levelCount(base) - 1));   // 0 = basic, 1+ = harder arrangements
+  const song = $derived(arrangement(base, level));
+  let tempo = $state(initialTempo ?? arrangement(base, level).practiceTempo);
   let loop = $state(initialLoop);        // section index, or null = whole song
   let byEar = $state(false);      // hide chord names
-  const hasMelody = song.sections.some((x) => x.melody);
-  let mix = $state({ drums: true, bass: true, guitar: true, melody: hasMelody, click: false });
+  const hasMelody = $derived(song.sections.some((x) => x.melody));
+  let mix = $state({ drums: true, bass: true, guitar: true, melody: base.sections.some((x) => x.melody), click: false });
   let playing = $state(false);
   let pos = $state(null);         // latest step info from the player
   let player;
   let mode = $state('chords');    // chords | melody | duet
+  const hasBarre = $derived(song.sections.some((x) => x.bars.flat().some(isBarreChord)));
 
   // Who plays what: in melody mode the player plays the tune; in duet mode both parts are human.
   function setMode(m) {
@@ -25,7 +30,13 @@
     if (m === 'melody') Object.assign(mix, { guitar: true, melody: false });
     if (m === 'duet') Object.assign(mix, { guitar: false, melody: false });
   }
-  if (initialMode !== 'chords' && hasMelody) setMode(initialMode);
+  if (initialMode !== 'chords' && base.sections.some((x) => x.melody)) setMode(initialMode);
+  function setLevel(n) {
+    stop();
+    level = n;
+    if (loop != null && loop >= song.sections.length) loop = null;
+    if (!hasMelody && mode !== 'chords') setMode('chords');
+  }
   const sheetSection = $derived(pos?.section ?? loop ?? Math.max(0, song.sections.findIndex((x) => x.melody)));
   const sheet = $derived.by(() => {
     const sec = song.sections[sheetSection];
@@ -33,7 +44,7 @@
     return {
       name: sec.name,
       bars: parseMelody(sec.melody, song.timeSig, sec.name, sec.bars.length).bars,
-      labels: sec.bars.map((b) => (byEar ? '' : b.join(' ')))
+      labels: sec.bars.map((b) => (byEar ? '' : b.map(shown).join(' ')))
     };
   });
   const sheetPos = $derived(pos && !pos.countIn && pos.section === sheetSection ? { bar: pos.bar, step: pos.step } : null);
@@ -43,6 +54,7 @@
       getTempo: () => tempo,
       getMix: () => mix,
       getLoop: () => loop,
+      getBarre: barreStage,
       onStep: (info) => (pos = info),
       onEnd: () => { playing = false; pos = null; }
     });
@@ -53,17 +65,29 @@
   function toggleLoop(i) { loop = loop === i ? null : i; if (playing) { stop(); play(); } }
   onDestroy(stop);
 
-  const current = $derived(pos?.chord ?? getChord(song.sections[loop ?? 0].bars[0][0]));
+  const waiting = $derived(getChord(song.sections[loop ?? 0].bars[0][0], barreStage()));
+  const current = $derived(pos?.chord ?? waiting);
+  const shown = (name) => name.replace(/:(easy|mini|full)$/, '');
   const barLabel = (b) => b.map(label).join(' ');
-  const label = (name) => (byEar ? '?' : name);
+  const label = (name) => (byEar ? '?' : shown(name));
 </script>
 
 
   <div class="top">
     {#if onback}<button class="ghost" onclick={() => { stop(); onback(); }}>← Songs</button>{/if}
     <h2>{song.title} <small>{song.artist}</small></h2>
+    {#if onlearn}<button class="ghost learn" onclick={() => { stop(); onlearn(level); }}>🎯 Learn it</button>{/if}
     {#if onedit}<button class="ghost" onclick={() => { stop(); onedit(); }}>✏️ Edit</button>{/if}
   </div>
+  {#if levelCount(base) > 1}
+    <div class="levels">
+      {#each Array(levelCount(base)).keys() as n}
+        <button class:sel={level === n} onclick={() => setLevel(n)}>
+          <b>{stars(n)}</b> {arrangement(base, n).levelName}
+        </button>
+      {/each}
+    </div>
+  {/if}
   {#if song.notes}<p class="notes">{song.notes}</p>{/if}
 
   {#if hasMelody}
@@ -158,6 +182,7 @@
       {/each}
       <button class:sel={byEar} onclick={() => (byEar = !byEar)}>👂 By ear</button>
     </div>
+    {#if hasBarre}<BarreSwitch />{/if}
 
     <button class="go" class:stop={playing} onclick={playing ? stop : play}>{playing ? 'Stop' : '▶ Play'}</button>
   </div>
@@ -165,6 +190,11 @@
 
 <style>
   h2 { margin: 8px 0; }
+  .levels { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 4px; }
+  .levels button { padding:8px 14px; border-radius:999px; border:2px solid #2c303b; background:none; color:inherit; font-size:.95rem; }
+  .levels button b { color:#f2c14e; letter-spacing:1px; }
+  .levels button.sel { border-color:#f2c14e; background:#f2c14e22; }
+  .learn { border-color:#3bb273; color:#3bb273; font-weight:700; }
   .modes { display:flex; gap:8px; justify-content:center; margin:12px 0 4px; flex-wrap:wrap; }
   .modes button { padding:10px 16px; border-radius:12px; border:2px solid #2c303b; background:none; color:inherit; font-size:1rem; }
   .modes button.sel { border-color:#f2c14e; background:#f2c14e22; }

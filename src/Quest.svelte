@@ -1,5 +1,7 @@
 <script>
-  import { UNITS, ALL_LESSONS } from './curriculum.js';
+  import { UNITS, ALL_LESSONS, STAGES } from './curriculum.js';
+  import { buildReview, finishReview } from './review.js';
+  import BarreSwitch from './BarreSwitch.svelte';
   import { BUILDS, PARTS_PER_BUILD, emptyProgress, awardPart, chooseBuild } from './rewards/builds.js';
   import BuildView from './rewards/BuildView.svelte';
   import Lesson from './Lesson.svelte';
@@ -8,12 +10,18 @@
   if (!profile.progress) profile.progress = emptyProgress();
   const P = $derived(profile.progress);
 
-  let view = $state({ name: 'map' });   // map | lesson | test | reward | pick
+  let view = $state({ name: 'map' });   // map | lesson | test | review | reward | pick
   let openUnit = $state(null);
 
   const status = (id) => P.lessons[id];
   const unitDone = (u) => u.lessons.filter((l) => status(l.id) === 'done').length;
-  const next = $derived(ALL_LESSONS.find((l) => !status(l.id)));
+  // Up next: the first untouched lesson after the furthest one the player has reached, so lessons
+  // added to earlier units later on don't drag anyone backwards. (They stay open on the map.)
+  const next = $derived.by(() => {
+    const reached = ALL_LESSONS.findLastIndex((l) => status(l.id));
+    return ALL_LESSONS.find((l, i) => i > reached && !status(l.id)) ?? ALL_LESSONS.find((l) => !status(l.id));
+  });
+  const review = $derived(buildReview(P, UNITS));
   const totalDone = $derived(ALL_LESSONS.filter((l) => status(l.id) === 'done').length);
 
   $effect.pre(() => { if (openUnit === null) openUnit = (next?.unit ?? UNITS[0]).id; });
@@ -37,6 +45,10 @@
     if (P.lessons[lesson.id] !== 'done') P.lessons[lesson.id] = 'skipped';
     view = { name: 'map' };
   }
+  function finishReview_(keys) {
+    const first = finishReview(P, keys);
+    view = { name: 'reward', title: 'Warm-up done!', ...(first ? giveParts(1) : { parts: 0, finished: [] }), note: first ? '' : 'One warm-up part a day — come back tomorrow for another!' };
+  }
   function finishTest(unit) {
     const newly = unit.lessons.filter((l) => P.lessons[l.id] !== 'done');
     newly.forEach((l) => (P.lessons[l.id] = 'done'));
@@ -53,13 +65,16 @@
   {@const u = view.unit}
   <Lesson title="🏆 {u.title} — test" subtitle="Pass it to complete the whole unit" steps={u.test} isTest
     onfinish={() => finishTest(u)} onexit={() => (view = { name: 'map' })} />
+{:else if view.name === 'review'}
+  <Lesson title="🔁 Warm-up review" subtitle="Flashbacks from lessons you've finished" steps={view.steps}
+    onfinish={() => finishReview_(view.keys)} onexit={() => (view = { name: 'map' })} />
 {:else if view.name === 'reward'}
   <div class="reward">
     <h2>{view.test ? '🏆' : '🎉'} {view.title}</h2>
     {#if view.parts > 0}
       <p class="big">+{view.parts} {view.parts === 1 ? 'part' : 'parts'}!</p>
     {:else}
-      <p>Already done before — great practice!</p>
+      <p>{view.note || 'Already done before — great practice!'}</p>
     {/if}
     {#each view.finished as k}
       <div class="done-build">
@@ -107,6 +122,10 @@
       {:else}
         <p class="big">Quest complete! 🏰 You're a GuitarKnight.</p>
       {/if}
+      {#if review}
+        <button class="warm" onclick={() => (view = { name: 'review', ...review })}>🔁 Warm-up review <small>{review.steps.length} flashbacks from lessons you've finished</small></button>
+      {/if}
+      <div class="sw"><BarreSwitch /></div>
     </div>
   </div>
 
@@ -123,6 +142,9 @@
 
   <div class="units">
     {#each UNITS as u, ui}
+      {#if u.stage !== UNITS[ui - 1]?.stage}
+        <div class="stage"><b>{STAGES[u.stage].emoji} {STAGES[u.stage].title}</b><small>{STAGES[u.stage].about}</small></div>
+      {/if}
       <div class="unit" class:open={openUnit === u.id}>
         <button class="uhead" onclick={() => (openUnit = openUnit === u.id ? '' : u.id)}>
           <span class="em">{u.emoji}</span>
@@ -135,7 +157,7 @@
               {@const st = status(l.id)}
               <div class="lesson" class:done={st === 'done'} class:skipped={st === 'skipped'}>
                 <span class="mark">{st === 'done' ? '✓' : st === 'skipped' ? '⏭' : li + 1}</span>
-                <span class="lt">{l.title}<small>{l.steps.length} steps</small></span>
+                <span class="lt">{l.title}<small>{l.quest ? '🎯 built from this song\'s own chord changes · ' : ''}{l.steps.length} steps</small></span>
                 <button class="play" onclick={() => (view = { name: 'lesson', lesson: { ...l, unit: u } })}>{st === 'done' ? 'Again' : 'Start'}</button>
                 {#if !st}<button class="skip" onclick={() => skipLesson(l)} title="Skip this lesson">Skip</button>{/if}
               </div>
@@ -164,6 +186,11 @@
   .lbl { opacity:.6; text-transform:uppercase; font-size:.75rem; letter-spacing:.1em; }
   .go { font-size:1.3rem; font-weight:800; padding:14px 26px; border-radius:16px; border:none; background:#3bb273; color:#fff; display:flex; flex-direction:column; align-items:flex-start; }
   .go small { font-weight:400; opacity:.8; font-size:.85rem; }
+  .warm { margin-top:10px; background:#2e86ab33; border:2px solid #2e86ab; color:inherit; padding:10px 16px; border-radius:14px; font-weight:800; font-size:1rem; display:flex; flex-direction:column; align-items:flex-start; }
+  .warm small { font-weight:400; opacity:.75; }
+  .sw { margin-top:10px; }
+  .stage { display:flex; flex-direction:column; margin:10px 4px 0; font-size:1.15rem; }
+  .stage small { opacity:.6; font-size:.85rem; }
   .units { display:flex; flex-direction:column; gap:10px; margin-top:16px; }
   .unit { background:#1f222b; border-radius:16px; overflow:hidden; }
   .uhead { width:100%; display:flex; align-items:center; gap:12px; background:none; border:none; color:inherit; padding:14px; text-align:left; }

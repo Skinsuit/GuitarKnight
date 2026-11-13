@@ -6,14 +6,15 @@
   import ChangeDrill from './ChangeDrill.svelte';
   import Echo from './Echo.svelte';
   import SongPlay from './SongPlay.svelte';
+  import BarreGym from './BarreGym.svelte';
 
-  let { title, subtitle, steps, isTest = false, onfinish, onskip, onexit } = $props();
+  let { title, subtitle, steps, isTest = false, backLabel = 'Quest', onfinish, onskip, onexit } = $props();
   let i = $state(0);
   let done = $state(steps.map(() => false));
   let echoReached = $state(false);
 
   const step = $derived(steps[i]);
-  const song = $derived(step.type === 'song' ? library.find((s) => s.title === step.song) : null);
+  const song = $derived(step.type === 'song' ? step.songObj ?? library.find((s) => s.title === step.song) : null);
   const allDone = $derived(done.every(Boolean));
 
   function nail() {
@@ -27,7 +28,7 @@
 </script>
 
 <div class="top">
-  <button class="ghost" onclick={onexit}>← Quest</button>
+  <button class="ghost" onclick={onexit}>← {backLabel}</button>
   <div class="ttl"><small>{subtitle}</small><h2>{title}</h2></div>
   {#if onskip}<button class="ghost" onclick={onskip}>{isTest ? 'Give up' : 'Skip lesson ⏭'}</button>{/if}
 </div>
@@ -54,7 +55,9 @@
     {:else if step.type === 'echo'}
       <Echo presetLevel={step.level} goal={step.goal} onperfect={(n) => { if (n >= step.goal) echoReached = true; }} />
     {:else if step.type === 'song' && song}
-      <SongPlay {song} initialMode={step.mode} initialTempo={step.bpm} initialLoop={step.loop ?? null} />
+      <SongPlay {song} initialMode={step.mode} initialTempo={step.bpm} initialLoop={step.loop ?? null} initialLevel={step.level ?? 0} />
+    {:else if step.type === 'gym'}
+      <BarreGym fret={step.fret} strings={step.strings} squeezes={step.squeezes} hold={step.hold} />
     {:else}
       <p>Song “{step.song}” not found.</p>
     {/if}

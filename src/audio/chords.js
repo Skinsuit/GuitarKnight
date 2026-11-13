@@ -1,61 +1,158 @@
 // Chord voicings, low E string to high E. null = muted string.
 const OPEN = [40, 45, 50, 55, 59, 64]; // E2 A2 D3 G3 B3 E4
 const PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const X = null;
 
-// Friendly open shapes (preferred when available)
+// Friendly open shapes (preferred when available). Keys are canonical names, see parseChordName.
 const SHAPES = {
-  C: [null, 3, 2, 0, 1, 0], C7: [null, 3, 2, 3, 1, 0],
-  D: [null, null, 0, 2, 3, 2], Dm: [null, null, 0, 2, 3, 1], D7: [null, null, 0, 2, 1, 2],
-  E: [0, 2, 2, 1, 0, 0], Em: [0, 2, 2, 0, 0, 0], E7: [0, 2, 0, 1, 0, 0], Em7: [0, 2, 0, 0, 0, 0],
-  F: [null, null, 3, 2, 1, 1],
-  G: [3, 2, 0, 0, 0, 3], G7: [3, 2, 0, 0, 0, 1],
-  A: [null, 0, 2, 2, 2, 0], Am: [null, 0, 2, 2, 1, 0], A7: [null, 0, 2, 0, 2, 0], Am7: [null, 0, 2, 0, 1, 0],
-  B7: [null, 2, 1, 2, 0, 2], Bm: [null, 2, 4, 4, 3, 2]
+  C: [X, 3, 2, 0, 1, 0], C7: [X, 3, 2, 3, 1, 0], Cmaj7: [X, 3, 2, 0, 0, 0], Cadd9: [X, 3, 2, 0, 3, 3],
+  Csus2: [X, 3, 0, 0, 1, X], Csus4: [X, 3, 3, 0, 1, X], C6: [X, 3, 2, 2, 1, 0],
+  D: [X, X, 0, 2, 3, 2], Dm: [X, X, 0, 2, 3, 1], D7: [X, X, 0, 2, 1, 2], Dm7: [X, X, 0, 2, 1, 1], Dmaj7: [X, X, 0, 2, 2, 2],
+  Dsus2: [X, X, 0, 2, 3, 0], Dsus4: [X, X, 0, 2, 3, 3], D7sus4: [X, X, 0, 2, 1, 3], D6: [X, X, 0, 2, 0, 2],
+  E: [0, 2, 2, 1, 0, 0], Em: [0, 2, 2, 0, 0, 0], E7: [0, 2, 0, 1, 0, 0], Em7: [0, 2, 2, 0, 3, 3], Emaj7: [0, 2, 1, 1, 0, 0],
+  Esus4: [0, 2, 2, 2, 0, 0], E7sus4: [0, 2, 0, 2, 0, 0], E6: [0, 2, 2, 1, 2, 0],
+  Fmaj7: [X, X, 3, 2, 1, 0], Fsus2: [X, X, 3, 0, 1, 1], Fadd9: [X, X, 3, 2, 1, 3], F6: [X, X, 3, 2, 3, 1],
+  G: [3, 2, 0, 0, 0, 3], G7: [3, 2, 0, 0, 0, 1], Gmaj7: [3, 2, 0, 0, 0, 2], G6: [3, 2, 0, 0, 0, 0],
+  Gsus4: [3, X, 0, 0, 1, 3], G7sus4: [3, X, 0, 0, 1, 1], Gsus2: [3, X, 0, 2, 3, 3], Gadd9: [3, X, 0, 2, 0, 3],
+  A: [X, 0, 2, 2, 2, 0], Am: [X, 0, 2, 2, 1, 0], A7: [X, 0, 2, 0, 2, 0], Am7: [X, 0, 2, 0, 1, 0], Amaj7: [X, 0, 2, 1, 2, 0],
+  Asus2: [X, 0, 2, 2, 0, 0], Asus4: [X, 0, 2, 2, 3, 0], A7sus4: [X, 0, 2, 0, 3, 0], A6: [X, 0, 2, 2, 2, 2], Aadd9: [X, 0, 2, 4, 2, 0],
+  B7: [X, 2, 1, 2, 0, 2], Bm7: [X, 2, 0, 2, 0, 2],
+  // Slash chords: the note after the "/" goes in the bass.
+  'C/G': [3, 3, 2, 0, 1, 0], 'C/E': [0, 3, 2, 0, 1, 0], 'C/B': [X, 2, 2, 0, 1, 0],
+  'D/F#': [2, X, 0, 2, 3, 2], 'D/A': [X, 0, 0, 2, 3, 2], 'Dm/C': [X, 3, 0, 2, 3, 1],
+  'G/B': [X, 2, 0, 0, 0, 3], 'G/D': [X, X, 0, 0, 0, 3], 'G/F#': [2, X, 0, 0, 0, 3],
+  'Am/G': [3, X, 2, 2, 1, 0], 'Am/E': [0, 0, 2, 2, 1, 0], 'Am7/G': [3, X, 2, 0, 1, 0],
+  'A/C#': [X, 4, 2, 2, 2, X], 'F/C': [X, 3, 3, 2, 1, 1], 'Em/D': [X, X, 0, 4, 5, 3], 'E/G#': [4, X, 2, 4, 5, X]
 };
 
 // Movable barre shapes (offset by the barre fret)
-const E_SHAPE = { maj: [0, 2, 2, 1, 0, 0], min: [0, 2, 2, 0, 0, 0], 7: [0, 2, 0, 1, 0, 0], m7: [0, 2, 0, 0, 0, 0] };
-const POWER = { E: [0, 2, 2, null, null, null], A: [null, 0, 2, 2, null, null] };
-const OPEN_POWER = { E5: [0, 2, 2, null, null, null], A5: [null, 0, 2, 2, null, null], D5: [null, null, 0, 2, 3, null] };
-const A_SHAPE = { maj: [null, 0, 2, 2, 2, 0], min: [null, 0, 2, 2, 1, 0], 7: [null, 0, 2, 0, 2, 0], m7: [null, 0, 2, 0, 1, 0] };
+const E_SHAPE = {
+  maj: [0, 2, 2, 1, 0, 0], min: [0, 2, 2, 0, 0, 0], 7: [0, 2, 0, 1, 0, 0], m7: [0, 2, 0, 0, 0, 0], maj7: [0, 2, 1, 1, 0, 0],
+  sus4: [0, 2, 2, 2, 0, 0], '7sus4': [0, 2, 0, 2, 0, 0], dim: [0, 1, 2, 0, X, X], aug: [0, 3, 2, 1, 1, 0]
+};
+const A_SHAPE = {
+  maj: [X, 0, 2, 2, 2, 0], min: [X, 0, 2, 2, 1, 0], 7: [X, 0, 2, 0, 2, 0], m7: [X, 0, 2, 0, 1, 0], maj7: [X, 0, 2, 1, 2, 0],
+  sus2: [X, 0, 2, 2, 0, 0], sus4: [X, 0, 2, 2, 3, 0], '7sus4': [X, 0, 2, 0, 3, 0], 6: [X, 0, 2, 2, 2, 2],
+  dim: [X, 0, 1, 2, 1, X], aug: [X, 0, 3, 2, 2, 1]
+};
+const POWER = { E: [0, 2, 2, X, X, X], A: [X, 0, 2, 2, X, X] };
+const OPEN_POWER = { E5: [0, 2, 2, X, X, X], A5: [X, 0, 2, 2, X, X], D5: [X, X, 0, 2, 3, X] };
 
-// "F#m7/C#" -> { root:'F#', pc:6, quality:'m7', short:'F#m7' }
+// Barre chords come in three sizes, so finger strength can grow gradually:
+//   easy = a no-barre stand-in where one exists (F → Fmaj7 shape, Bm → Bm7 shape, B → B7 shape)
+//   mini = just the top four strings of the barre shape
+//   full = the whole barre
+// The player's "barre stage" (0, 1, 2) picks the size; "F:full" in a chord name forces one.
+export const BARRE_STAGES = ['easy', 'mini', 'full'];
+export const BARRE_LABEL = { easy: 'easy shape', mini: 'small shape', full: 'full barre' };
+const EASY = { F: SHAPES.Fmaj7, Bm: SHAPES.Bm7, B: SHAPES.B7 };
+
+const SUFFIX = { maj: '', min: 'm', 7: '7', m7: 'm7', maj7: 'maj7', sus2: 'sus2', sus4: 'sus4', '7sus4': '7sus4', add9: 'add9', 6: '6', dim: 'dim', aug: 'aug' };
+
+function qualityOf(rest) {
+  if (/^(maj|M|Δ)(7|9|11|13)/.test(rest)) return 'maj7';
+  if (/^(dim|°|o$)|^m7b5/.test(rest)) return 'dim';
+  if (/^(aug|\+)/.test(rest)) return 'aug';
+  if (/^(m|min|-)(?!aj)/.test(rest)) return /^(m|min|-)(7|9|11|13)/.test(rest) ? 'm7' : 'min';
+  if (/^(7|9|11|13)sus/.test(rest)) return '7sus4';
+  if (/^sus2/.test(rest)) return 'sus2';
+  if (/^sus/.test(rest)) return 'sus4';
+  if (/^(add9|add2|2$)/.test(rest)) return 'add9';
+  if (/^6/.test(rest)) return '6';
+  if (/^(7|9|11|13)/.test(rest)) return '7';
+  return 'maj';
+}
+
+const notePc = (letter, acc) => (PC[letter] + (acc === '#' ? 1 : acc === 'b' ? -1 : 0) + 12) % 12;
+
+// "F#m7/C#" -> { root:'F#', pc:6, quality:'m7', short:'F#m7', bass:'C#', bassPc:1 }
+// A ":easy" / ":mini" / ":full" ending picks a barre size (see above).
 export function parseChordName(name) {
-  const m = /^([A-G])([#b]?)([^/\s]*)(\/[A-G][#b]?)?$/.exec(String(name).trim());
+  const m = /^([A-G])([#b]?)([^/\s:]*)(?:\/([A-G])([#b]?))?(?::(easy|mini|full))?$/.exec(String(name).trim());
   if (!m) return null;
-  const [, letter, acc, rest] = m;
-  const pc = (PC[letter] + (acc === '#' ? 1 : acc === 'b' ? -1 : 0) + 12) % 12;
-  if (rest === '5') return { root: letter + acc, pc, quality: 'pow', short: letter + acc + '5' };
-  const isMaj7 = /^maj|^M/.test(rest);
-  const minor = !isMaj7 && /^(m|min|-)/.test(rest);
-  const seven = /7/.test(rest) && !isMaj7;
-  const quality = minor ? (seven ? 'm7' : 'min') : seven ? '7' : 'maj';
-  const suffix = { maj: '', min: 'm', 7: '7', m7: 'm7' }[quality];
-  return { root: letter + acc, pc, quality, short: letter + acc + suffix };
+  const [, letter, acc, rest, bLetter, bAcc = '', voicing = null] = m;
+  const pc = notePc(letter, acc);
+  const root = letter + acc;
+  const bass = bLetter ? bLetter + bAcc : null;
+  const bassPc = bLetter ? notePc(bLetter, bAcc) : pc;
+  const display = String(name).trim().replace(/:(easy|mini|full)$/, '');
+  if (rest === '5') return { root, pc, quality: 'pow', short: root + '5', bass, bassPc, voicing, display };
+  const quality = qualityOf(rest);
+  return { root, pc, quality, short: root + SUFFIX[quality], bass, bassPc, voicing, display };
 }
 
 export function isChord(name) { return parseChordName(name) !== null; }
 
-export function chord(name) {
+const shift = (shape, fret) => shape.map((f) => (f === null ? null : f + fret));
+
+// The lowest movable shape for this chord at or above minFret.
+function movable(pc, quality, minFret) {
+  return [[E_SHAPE, 4], [A_SHAPE, 9]]
+    .map(([shapes, open]) => ({ shape: shapes[quality], fret: (pc - open + 12) % 12 }))
+    .filter((o) => o.shape && o.fret >= minFret)
+    .sort((a, b) => a.fret - b.fret)[0];
+}
+
+// Where one finger lies across several strings: { fret, from, to } (string indexes, low E = 0).
+function findBarre(frets) {
+  const played = frets.filter((f) => f !== null);
+  if (!played.length || played.includes(0)) return null;
+  const fret = Math.min(...played);
+  const at = frets.map((f, i) => (f === fret ? i : -1)).filter((i) => i >= 0);
+  return at.length >= 2 ? { fret, from: at[0], to: at.at(-1) } : null;
+}
+
+// stage: the player's barre stage (0 easy, 1 mini, 2 full). Only matters for barre chords.
+export function chord(name, stage = 1) {
   const p = parseChordName(name);
   if (!p) throw new Error(`Unknown chord "${name}"`);
-  let frets = p.quality === 'pow' ? OPEN_POWER[p.short] : SHAPES[p.short] ?? SHAPES[p.root + (p.quality === 'min' || p.quality === 'm7' ? 'm' : '')];
-  if (!frets && p.quality === 'pow') {
-    const eFret = (p.pc - 4 + 12) % 12, aFret = (p.pc - 9 + 12) % 12;
-    frets = (eFret <= aFret ? POWER.E.map((f) => (f === null ? null : f + eFret)) : POWER.A.map((f) => (f === null ? null : f + aFret)));
+  let frets = null, voicing = null;
+
+  if (p.quality === 'pow') {
+    frets = OPEN_POWER[p.short];
+    if (!frets) {
+      const eFret = (p.pc - 4 + 12) % 12, aFret = (p.pc - 9 + 12) % 12;
+      frets = eFret <= aFret ? shift(POWER.E, eFret) : shift(POWER.A, aFret);
+    }
+  } else {
+    const forced = p.voicing === 'mini' || p.voicing === 'full';
+    if (!forced) frets = (p.bass && SHAPES[`${p.short}/${p.bass}`]) || SHAPES[p.short];
+    if (!frets) {
+      let quality = p.quality, short = p.short;
+      let m = movable(p.pc, quality, forced ? 1 : 0);
+      if (!m) { // no movable shape for this colour: fall back to the plain major/minor chord
+        quality = quality === 'm7' || quality === 'min' || quality === 'dim' ? 'min' : 'maj';
+        short = p.root + SUFFIX[quality];
+        if (!forced) frets = SHAPES[short];
+        if (!frets) m = movable(p.pc, quality, forced ? 1 : 0);
+      }
+      if (!frets && m.fret === 0) frets = m.shape;
+      if (!frets) {
+        const full = shift(m.shape, m.fret);
+        const mini = full.map((f, i) => (i < 2 ? null : f));
+        voicing = p.voicing ?? BARRE_STAGES[stage] ?? 'mini';
+        if (voicing === 'easy' && !EASY[short]) voicing = 'mini';
+        if (voicing === 'mini' && mini.filter((f) => f !== null).length < 3) voicing = 'full';
+        frets = voicing === 'easy' ? EASY[short] : voicing === 'mini' ? mini : full;
+      }
+    }
   }
-  if (!frets) {
-    const eFret = (p.pc - 4 + 12) % 12, aFret = (p.pc - 9 + 12) % 12;
-    const [shape, fret] = eFret <= aFret ? [E_SHAPE[p.quality], eFret] : [A_SHAPE[p.quality], aFret];
-    frets = shape.map((f) => (f === null ? null : f + fret));
-  }
+  const strings = frets.map((f, i) => (f === null ? null : OPEN[i] + f)); // low E → high E
   return {
-    name: String(name).trim(),
+    name: p.display,
     frets,
-    midi: frets.map((f, i) => (f === null ? null : OPEN[i] + f)).filter((n) => n !== null),
-    strings: frets.map((f, i) => (f === null ? null : OPEN[i] + f)), // low E → high E
-    bass: 36 + ((p.pc - 0 + 12) % 12) // C2..B2
+    voicing,                       // 'easy' | 'mini' | 'full' for barre chords, else null
+    barre: findBarre(frets),
+    midi: strings.filter((n) => n !== null),
+    strings,
+    bass: 36 + p.bassPc // C2..B2
   };
+}
+
+// True when the chord changes shape with the player's barre stage.
+export function isBarreChord(name) {
+  const p = parseChordName(name);
+  return !!p && !p.voicing && chord(name, 2).voicing === 'full';
 }
 
 export const midiToHz = (m) => 440 * Math.pow(2, (m - 69) / 12);

@@ -26,7 +26,7 @@
   <textarea bind:value={text} spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
   <div class="side">
     {#if result.song}
-      <p class="ok">✓ Looks good — {result.song.sections.length} sections, {result.song.timeSig}/4, {result.song.strumName}</p>
+      <p class="ok">✓ Looks good — {result.song.sections.length} sections, {result.song.timeSig}/4, {result.song.strumName}{result.song.levels.length ? `, ${result.song.levels.length + 1} levels` : ''}</p>
       {#each result.song.sections as s}
         <div class="sec"><b>{s.name}{s.repeat > 1 ? ` ×${s.repeat}` : ''}{s.melody ? ' ♪' : ''}</b>
           <div class="bars">{#each s.bars as b}<span>{b.join(' ')}</span>{/each}</div></div>
@@ -43,7 +43,8 @@
         <li><code>|</code> is optional, just for readability.</li>
         <li><code>time:</code> 4/4 or 3/4. <code>tempo:</code> the real speed, <code>practice:</code> the starting speed.</li>
         <li><code>strum:</code> {Object.keys(STRUMS[4]).join(', ')} (4/4) or {Object.keys(STRUMS[3]).join(', ')} (3/4).</li>
-        <li>Any chord works (Bb, F#m, C#m7…) — the app draws barre shapes when needed.</li>
+        <li>Any chord works (Bb, F#m, C#m7…) — the app draws barre shapes when needed. Colour chords too: <code>Dsus4</code>, <code>Cadd9</code>, <code>Fmaj7</code>, <code>Am7</code>, and slash chords like <code>D/F#</code>.</li>
+        <li><code>level: Colour chords</code> starts a harder ★★ version of the song. Write its sections again underneath (same names and bar counts keep the melody); it can have its own <code>strum:</code> and <code>notes:</code>.</li>
         <li><code>~ C4 E4 G4:2 | …</code> under a section adds its melody: one bar per <code>|</code>, <code>:2</code> = 2 beats, <code>:0.5</code> = half a beat, <code>r</code> = rest. Notes are written like guitar sheet music: <code>C4</code> is the C below the staff (A string, fret 3), <code>G4</code> is the open G string. Public-domain songs only.</li>
         <li><code>#</code> after a space starts a comment.</li>
       </ul>

@@ -1,7 +1,9 @@
 <script>
   // Chord-change drill: switch between chords on the beat, with a click.
   import { onDestroy } from 'svelte';
-  import { chord } from './audio/chords.js';
+  import { chord, isBarreChord } from './audio/chords.js';
+  import BarreSwitch from './BarreSwitch.svelte';
+  import { barreStage } from './prefs.svelte.js';
   import * as snd from './audio/sounds.js';
   import ChordDiagram from './ChordDiagram.svelte';
 
@@ -16,7 +18,8 @@
   let seconds = $state(0);
 
   let ctx, out, timer, next, count, startedAt;
-  const shapes = $derived(chords.map((c) => chord(c)));
+  const shapes = $derived(chords.map((c) => chord(c, barreStage())));
+  const hasBarre = $derived(chords.some(isBarreChord));
 
   function tick() {
     const beatDur = 60 / bpm;
@@ -43,11 +46,11 @@
 </script>
 
 <section>
-  <div class="pair">
+  <div class="pair" class:many={shapes.length > 3}>
     {#each shapes as c, i}
       <div class="card" class:on={idx === i && playing}>
         <div class="name">{c.name}</div>
-        <ChordDiagram chord={c} size={110} />
+        <ChordDiagram chord={c} size={shapes.length > 3 ? 84 : 110} />
       </div>
     {/each}
   </div>
@@ -64,10 +67,11 @@
     </div>
     <div class="per">
       Switch every
-      {#each [4, 2, 1] as n}<button class:sel={beatsPer === n} onclick={() => (beatsPer = n)}>{n}</button>{/each}
+      {#each [...new Set([startBeats, 4, 2, 1])].sort((a, b) => b - a) as n}<button class:sel={beatsPer === n} onclick={() => (beatsPer = n)}>{n}</button>{/each}
       beats
     </div>
     <label><input type="checkbox" bind:checked={hear} /> Hear the chord</label>
+    {#if hasBarre}<BarreSwitch />{/if}
   </div>
   <p class="tip">Change on beat 1 — lift all fingers together and land them as one shape. Look ahead to the next chord!</p>
   <button class="go" class:stop={playing} onclick={playing ? stop : start}>{playing ? 'Stop' : 'Start'}</button>
@@ -75,7 +79,8 @@
 
 <style>
   section { display:flex; flex-direction:column; align-items:center; gap:14px; }
-  .pair { display:flex; gap:20px; }
+  .pair { display:flex; gap:14px; flex-wrap:wrap; justify-content:center; }
+  .pair.many .card { padding:8px 10px; } .pair.many .name { font-size:1.6rem; }
   .card { background:#1f222b; border-radius:18px; padding:12px 16px; display:flex; flex-direction:column; align-items:center; border:3px solid transparent; opacity:.6; transition:all .1s; }
   .card.on { border-color:#f2c14e; opacity:1; transform:scale(1.05); }
   .name { font-size:2.6rem; font-weight:900; color:#f2c14e; }

@@ -1,6 +1,7 @@
 // Built-in songs. All are public domain (traditional, or published before 1929),
 // written here as simplified strumming outlines in easy keys. Edit freely.
 // "Demons" is the exception: a chord-only practice outline, no lyrics or melody.
+// A "level:" line starts a harder arrangement of the same song (see format.js).
 import { textToSong } from './format.js';
 
 const TEXT = [
@@ -17,7 +18,14 @@ A: C [F C] [F C] [G C]
 B: [C F] [C G] [C F] [C G]
 ~ G4 G4 F4 F4 | E4 E4 D4:2 | G4 G4 F4 F4 | E4 E4 D4:2
 A: C [F C] [F C] [G C]
-~ C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2`,
+~ C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2
+
+level: Colour chords
+strum: Folk
+notes: Dm7 and G7 add a little colour. C/E is a C chord with the open low E string ringing underneath.
+A: C [F C] [Dm7 C] [G7 C]
+B: [C F] [C G7] [C/E F] [C G7]
+A: C [F C] [Dm7 C] [G7 C]`,
 
 `title: Mary Had a Little Lamb
 artist: Sarah Josepha Hale (1830) / Traditional melody
@@ -124,7 +132,13 @@ time: 4/4
 strum: Folk
 tags: folk, campfire
 Verse x2: C C C G | C C [G C] C
-Chorus: F F C G | C C [G C] C`,
+Chorus: F F C G | C C [G C] C
+
+level: Sevenths
+strum: D-DU-UDU
+notes: G7 pulls you back home to C. Fmaj7 is F with the high E string left open.
+Verse x2: C C C G7 | C C [G7 C] C
+Chorus: F Fmaj7 C G7 | C C [G7 C] C`,
 
 `title: When the Saints Go Marching In
 artist: Traditional (spiritual)
@@ -134,7 +148,12 @@ practice: 85
 time: 4/4
 strum: Folk
 tags: folk, spiritual
-Verse x2: C C C C | C C G G | C C7 F F | C G C C`,
+Verse x2: C C C C | C C G G | C C7 F F | C G C C
+
+level: Gospel sevenths
+strum: D-DU-UDU
+notes: The classic gospel move: F turns into F minor before going home to C. Fm is your first little barre — one finger across the top three strings.
+Verse x2: C C C C | C C G G7 | C C7 F Fm | C G7 C C`,
 
 `title: Amazing Grace
 artist: John Newton (1779) / Traditional melody
@@ -146,7 +165,17 @@ strum: Waltz
 tags: hymn, melody
 notes: The first bar is a pickup ("A-") before the song really starts.
 Verse x2: G G G C G G G D G G C G G D G
-~ r:2 D4 | G4:2 B4:0.5 G4:0.5 | B4:2 A4 | G4:2 E4 | D4:2 D4 | G4:2 B4:0.5 G4:0.5 | B4:2 A4 | D5:2 B4 | D5:2 B4:0.5 G4:0.5 | B4:2 A4 | G4:2 E4 | D4:2 D4 | G4:2 B4:0.5 G4:0.5 | B4:2 A4 | G4:3`,
+~ r:2 D4 | G4:2 B4:0.5 G4:0.5 | B4:2 A4 | G4:2 E4 | D4:2 D4 | G4:2 B4:0.5 G4:0.5 | B4:2 A4 | D5:2 B4 | D5:2 B4:0.5 G4:0.5 | B4:2 A4 | G4:2 E4 | D4:2 D4 | G4:2 B4:0.5 G4:0.5 | B4:2 A4 | G4:3
+
+level: Sevenths and a minor
+strum: Waltz DU
+notes: G7 leads into C, Em adds a shadow, D7 leads home to G.
+Verse x2: G G G7 C G G Em D7 G G7 C G Em D7 G
+
+level: Fingerpicked
+strum: Arpeggio 3/4
+notes: Same chords as level 2, but picked one string at a time: bass note, then strings 3-2-1-2-3.
+Verse x2: G G G7 C G G Em D7 G G7 C G Em D7 G`,
 
 `title: Home on the Range
 artist: Brewster Higley & Daniel Kelley (1872)
@@ -167,7 +196,12 @@ practice: 70
 time: 4/4
 strum: Folk
 tags: folk, campfire
-Verse x2: G G G D | D D D G | G G C C | G D G G`,
+Verse x2: G G G D | D D D G | G G C C | G D G G
+
+level: Sus colours
+strum: D-DU-UDU
+notes: Sus chords wobble away from the chord and back again — one finger on, one finger off.
+Verse x2: G Gsus4 G D7 | D Dsus4 D7 G | G G7 C Cadd9 | G D7 G G`,
 
 `title: Down in the Valley
 artist: Traditional (American)
@@ -197,7 +231,12 @@ practice: 65
 time: 4/4
 strum: Folk
 tags: spiritual
-Chorus x2: D G D D | D D A A | D G D D | D A D D`,
+Chorus x2: D G D D | D D A A | D G D D | D A D D
+
+level: Gospel
+strum: D-DU-UDU
+notes: Bm is here! Use whichever size your Barre switch is set to.
+Chorus x2: D G D D | D Bm Em A7 | D G D D | D A7 D D`,
 
 `title: Auld Lang Syne
 artist: Robert Burns (1788) / Traditional melody
@@ -211,7 +250,13 @@ notes: The first bar is a pickup ("Should...").
 Verse: G G D G C G D [Em D] G
 ~ r:3 D4 | G4:1.5 G4:0.5 G4 B4 | A4:1.5 G4:0.5 A4 B4 | G4:1.5 G4:0.5 B4 D5 | E5:3 E5 | D5:1.5 B4:0.5 B4 G4 | A4:1.5 G4:0.5 A4 B4 | G4:1.5 E4:0.5 E4 D4 | G4:3 E5
 Chorus: G D G C G D [Em D] G
-~ D5:1.5 B4:0.5 B4 G4 | A4:1.5 G4:0.5 A4 B4 | G4:1.5 G4:0.5 B4 D5 | E5:3 E5 | D5:1.5 B4:0.5 B4 G4 | A4:1.5 G4:0.5 A4 B4 | G4:1.5 E4:0.5 E4 D4 | G4:4`,
+~ D5:1.5 B4:0.5 B4 G4 | A4:1.5 G4:0.5 A4 B4 | G4:1.5 G4:0.5 B4 D5 | E5:3 E5 | D5:1.5 B4:0.5 B4 G4 | A4:1.5 G4:0.5 A4 B4 | G4:1.5 E4:0.5 E4 D4 | G4:4
+
+level: Walking bass
+strum: Folk
+notes: D/F# is a D chord with F# in the bass (thumb or 1st finger, low E string, 2nd fret). Listen to the bass walk G – F# – E.
+Verse: G G D/F# [G G7] C G D/F# [Em D7] G
+Chorus: G D/F# [G G7] C G D/F# [Em D7] G`,
 
 `title: Simple Gifts
 artist: Joseph Brackett (1848)
@@ -232,7 +277,12 @@ practice: 80
 time: 4/4
 strum: D-DU-UDU
 tags: bluegrass, hymn
-Verse x2: G G C G | G G D D | G G C G | G D G G`,
+Verse x2: G G C G | G G D D | G G C G | G D G G
+
+level: Bluegrass sevenths
+strum: Chuck
+notes: A7 to D7 is a favourite bluegrass turnaround.
+Verse x2: G G7 C G | G Em A7 D7 | G G7 C G | G D7 G G`,
 
 `title: Wildwood Flower
 artist: Joseph Webster & Maud Irving (1860)
@@ -265,7 +315,15 @@ time: 3/4
 strum: Arpeggio 3/4
 tags: folk, minor
 notes: Traditional. Pick it: bass note, then strings 3-2-1-2-3. Let every note ring. (Prefer strumming? Edit a copy and set strum: Waltz DU.)
-Verse x2: Am C D F | Am C E E | Am C D F | Am E Am E`,
+Verse x2: Am C D F | Am C E E | Am C D F | Am E Am E
+
+level: Sevenths
+notes: E7 makes the pull back to A minor even stronger.
+Verse x2: Am C D F | Am C E E7 | Am C D F | Am E7 Am E7
+
+level: The famous bass line
+notes: Slash chords! The bass walks down A – G – F# – F while your picking hand keeps the same pattern.
+Verse x2: Am C/G D/F# F | Am C/G E E7 | Am C/G D/F# F | Am E7 Am E7`,
 
 `title: Greensleeves
 artist: Traditional (English, 16th century)
@@ -279,7 +337,19 @@ notes: The first bar is a pickup. Watch for G# — it's on the G string, 1st fre
 Verse: Am Am C G Em Am E E E Am C G Em Am E Am Am
 ~ r:2 A4 | C5:2 D5 | E5:1.5 F5:0.5 E5 | D5:2 B4 | G4:1.5 A4:0.5 B4 | C5:2 A4 | A4:1.5 G#4:0.5 A4 | B4:2 G#4 | E4:2 A4 | C5:2 D5 | E5:1.5 F5:0.5 E5 | D5:2 B4 | G4:1.5 A4:0.5 B4 | C5:1.5 B4:0.5 A4 | G#4:1.5 F#4:0.5 G#4 | A4:3 | A4:3
 Chorus: C G G Em Am E E E C G G Em Am E Am Am
-~ G5:3 | G5:1.5 F#5:0.5 E5 | D5:2 B4 | G4:1.5 A4:0.5 B4 | C5:2 A4 | A4:1.5 G#4:0.5 A4 | B4:2 G#4 | E4:3 | G5:3 | G5:1.5 F#5:0.5 E5 | D5:2 B4 | G4:1.5 A4:0.5 B4 | C5:1.5 B4:0.5 A4 | G#4:1.5 F#4:0.5 G#4 | A4:3 | A4:3`,
+~ G5:3 | G5:1.5 F#5:0.5 E5 | D5:2 B4 | G4:1.5 A4:0.5 B4 | C5:2 A4 | A4:1.5 G#4:0.5 A4 | B4:2 G#4 | E4:3 | G5:3 | G5:1.5 F#5:0.5 E5 | D5:2 B4 | G4:1.5 A4:0.5 B4 | C5:1.5 B4:0.5 A4 | G#4:1.5 F#4:0.5 G#4 | A4:3 | A4:3
+
+level: F and E7
+strum: Waltz DU
+notes: F slips down to E — the sound of old Spanish and English music.
+Verse: Am Am C G Em Am F E E7 Am C G Em Am E7 Am Am
+Chorus: C G G Em Am F E E7 C G G Em Am E7 Am Am
+
+level: Fingerpicked
+strum: Arpeggio 3/4
+notes: Pick it like a lute: bass note, then strings 3-2-1-2-3. Fmaj7 lets the high E string ring.
+Verse: Am Am C G Em Am Fmaj7 E E7 Am C G Em Am E7 Am Am
+Chorus: C G G Em Am Fmaj7 E E7 C G G Em Am E7 Am Am`,
 
 `title: Scarborough Fair
 artist: Traditional (English)
@@ -289,7 +359,12 @@ practice: 70
 time: 3/4
 strum: Waltz
 tags: folk, minor
-Verse x2: Am Am G Am | C C D Am | C C G G | Am G Am Am`,
+Verse x2: Am Am G Am | C C D Am | C C G G | Am G Am Am
+
+level: Sus colours
+strum: Arpeggio 3/4
+notes: Picked, with sus and maj7 colours: lift or add one finger and let it ring.
+Verse x2: Am Asus2 G Am | C Cmaj7 D Am | C Cmaj7 G G6 | Am G Asus2 Am`,
 
 `title: What Shall We Do with the Drunken Sailor
 artist: Traditional (sea shanty)
@@ -314,6 +389,118 @@ strum: D-DU-UDU
 tags: bluegrass, folk
 Verse x2: G G C C | D D G G | G G C C | D D G G`,
 
+`title: Wayfaring Stranger
+artist: Traditional (American spiritual)
+key: Am
+tempo: 90
+practice: 70
+time: 4/4
+strum: Folk
+tags: folk, spiritual, minor
+Verse: Am Am Am Am | Dm Dm Am Am | Am Am Am Am | Dm E7 Am Am
+Chorus: F F C C | F F E E7 | Am Am Am Am | Dm E7 Am Am
+
+level: Sus colours
+strum: D-DU-UDU
+notes: Esus4 to E7 is a classic "hold your breath... and let go" move.
+Verse: Am Asus2 Am Am | Dm Dm7 Am Am | Am Asus2 Am Am | Dm7 E7 Am Am
+Chorus: Fmaj7 Fmaj7 C C | Fmaj7 Fmaj7 Esus4 E7 | Am Asus2 Am Am | Dm7 E7 Am Am`,
+
+`title: St. James Infirmary Blues
+artist: Traditional (American)
+key: Am
+tempo: 95
+practice: 70
+time: 4/4
+strum: Shuffle
+tags: blues, minor
+notes: A slow, spooky minor blues. Swing the strum: long-short, long-short.
+Verse x2: Am E7 Am Am | Am Dm E7 E7 | Am E7 Am Am | F E7 Am Am
+
+level: Bass walk
+notes: Am/G walks the bass down to F7, a bluesy barre chord (one finger across the top strings at the 1st fret).
+Verse x2: Am E7 Am Am | Am Dm7 E7 E7 | Am E7 Am Am/G | F7 E7 Am Am`,
+
+`title: Canon in D
+artist: Johann Pachelbel (c. 1680)
+key: D
+tempo: 90
+practice: 60
+time: 4/4
+strum: Half time
+tags: classical, barre
+notes: Eight chords that go round and round — a famous loop, and a friendly barre workout: Bm and F#m follow your Barre switch.
+Round x4: D A Bm F#m | G D G A
+
+level: Bass line
+strum: Folk
+notes: Slash chords make the bass walk down step by step: D – C# – B – A – G – F# – G – A.
+Round x4: D A/C# Bm F#m/A | G D/F# G A`,
+
+`title: Drawbridge
+artist: GuitarKnight original
+key: D
+tempo: 100
+practice: 70
+time: 4/4
+strum: Folk
+tags: original, colour chords
+notes: Sus chords! From D: add your pinky (Dsus4), take it off, lift your middle finger (Dsus2). The drawbridge goes up and down.
+Verse x2: D Dsus4 D Dsus2 | A Asus4 A A7
+Chorus: G D A Asus4 | G D [A A7] D
+
+level: Double time
+strum: D-DU-UDU
+notes: Two chords in a bar — the sus chord flicks on and off twice as fast.
+Verse x2: [D Dsus4] [D Dsus2] [D Dsus4] D | [A Asus4] [A Asus2] [A Asus4] A7
+Chorus: G [D Dsus4] A [Asus4 A] | G [D Dsus2] [A7sus4 A7] D`,
+
+`title: Stained Glass
+artist: GuitarKnight original
+key: G
+tempo: 100
+practice: 70
+time: 4/4
+strum: D-DU-UDU
+tags: original, colour chords
+notes: Anchor fingers: the finger on the high E string, 3rd fret, never lifts for the whole song. Everything else moves around it.
+Verse x2: G Cadd9 G Dsus4 | Em7 Cadd9 Dsus4 D
+Chorus: Cadd9 G Dsus4 Em7 | Cadd9 G Dsus4 D
+
+level: With bass walks
+strum: Chuck
+Verse x2: G Cadd9 G/B Dsus4 | Em7 Cadd9 Dsus4 D/F#
+Chorus: Cadd9 G/B Dsus4 Em7 | Cadd9 G/B [Dsus4 D] G`,
+
+`title: Moonlit Moat
+artist: GuitarKnight original
+key: C
+tempo: 80
+practice: 60
+time: 4/4
+strum: Half time
+tags: original, colour chords
+notes: Dreamy seventh chords. Cmaj7 is C with one finger lifted; Fmaj7 is the easy F. Let them ring.
+Verse x2: Cmaj7 Fmaj7 Cmaj7 Fmaj7 | Am7 Dm7 G7 Cmaj7
+Bridge: Fmaj7 Em7 Dm7 G7 | Fmaj7 Em7 Dm7 G7sus4
+
+level: Offbeat sway
+strum: Offbeat
+Verse x2: Cmaj7 Fmaj7 Cmaj7 Fmaj7 | Am7 Dm7 G7sus4 [G7 Cmaj7]
+Bridge: Fmaj7 Em7 Dm7 G7 | Fmaj7 E7 Am7 [Dm7 G7]`,
+
+`title: Moat Walk
+artist: GuitarKnight original
+key: C
+tempo: 100
+practice: 70
+time: 4/4
+strum: Folk
+tags: original, colour chords
+notes: Walking bass! Hold the chord and move just the lowest note: C – B – A – G – F.
+Verse x2: C C/B Am Am/G | F C/E Dm7 G7
+Chorus: F G Em7 Am | Dm7 G7 C [C G/B]`,
+
 `title: Knight Riff
 artist: GuitarKnight original
 key: E
@@ -325,7 +512,14 @@ tags: rock, original
 notes: Power chords! Two fingers, low strings only. Rest your palm by the bridge for the chug.
 Riff x2: E5 E5 G5 A5 | E5 E5 [G5 A5] E5
 Chorus: A5 A5 G5 G5 | A5 A5 [G5 A5] E5
-Riff: E5 E5 G5 A5 | E5 E5 [G5 A5] E5`,
+Riff: E5 E5 G5 A5 | E5 E5 [G5 A5] E5
+
+level: Chromatic climb
+strum: Rock accent
+notes: Moving power chords — the same two-finger shape slides up and down the neck. Great training for barre chords!
+Riff x2: E5 [E5 G5] A5 [A5 Bb5] | E5 [E5 G5] [A5 G5] E5
+Chorus: C5 C5 D5 D5 | C5 C5 [D5 B5] E5
+Riff: E5 [E5 G5] A5 [A5 Bb5] | E5 [E5 G5] [A5 G5] E5`,
 
 `title: Twelve-Bar Shuffle
 artist: GuitarKnight original
@@ -336,7 +530,15 @@ time: 4/4
 strum: Shuffle
 tags: blues, original
 notes: The 12-bar blues: 4 bars of A7, 2 of D7, 2 of A7, then E7 D7 A7 E7. Thousands of songs use this map!
-Blues x3: A7 A7 A7 A7 | D7 D7 A7 A7 | E7 D7 A7 E7`,
+Blues x3: A7 A7 A7 A7 | D7 D7 A7 A7 | E7 D7 A7 E7
+
+level: Quick change
+notes: The "quick change" jumps to D7 in bar 2, and the last two bars are a turnaround.
+Blues x3: A7 D7 A7 A7 | D7 D7 A7 A7 | E7 D7 [A7 D7] [A7 E7]
+
+level: Blues in E
+notes: Same map in the key of E — meet B7, the trickiest open chord.
+Blues x3: E7 A7 E7 E7 | A7 A7 E7 E7 | B7 A7 [E7 A7] [E7 B7]`,
 
 `title: Castle Climb
 artist: GuitarKnight original
@@ -350,7 +552,21 @@ notes: Barre chord workout. Try F as a full barre (1st fret) once the small F is
 Verse x2: Am F C G | Am F G G
 Chorus: F G Em Am | F G C C
 Bridge: Dm Bm Em Am | F F G G
-Chorus: F G Em Am | F G C C`,
+Chorus: F G Em Am | F G C C
+
+level: Colour climb
+notes: Sevenths and sus chords on the same climb.
+Verse x2: Am7 Fmaj7 C G | Am7 Fmaj7 Gsus4 G
+Chorus: Fmaj7 G Em7 Am | Fmaj7 G Csus4 C
+Bridge: Dm7 Bm7 Em7 Am | Fmaj7 Fmaj7 Gsus4 G
+Chorus: Fmaj7 G Em7 Am | Fmaj7 G Csus4 C
+
+level: Barre tower
+notes: Every F, G and Bm is a full barre. Squeeze only as hard as you need, and shake out your hand between tries.
+Verse x2: Am F:full C G:full | Am F:full G:full G:full
+Chorus: F:full G:full Em Am | F:full G:full C C
+Bridge: Dm Bm:full Em Am | F:full F:full G:full G:full
+Chorus: F:full G:full Em Am | F:full G:full C C`,
 
 `title: Demons
 artist: Imagine Dragons
@@ -364,7 +580,15 @@ notes: Simplified chord outline in capo-free shapes. The recording is in E♭ �
 Intro: C G Am F
 Verse x2: C G Am F
 Pre-chorus: C G Am F
-Chorus x2: C G Am F`
+Chorus x2: C G Am F
+
+level: Smooth bass
+strum: Chuck
+notes: G/B keeps the bass walking down C – B – A, and the chuck strum adds a snare-drum snap.
+Intro: C G/B Am F
+Verse x2: C G/B Am F
+Pre-chorus: C G/B Am F
+Chorus x2: Cadd9 G Am7 Fmaj7`
 ];
 
 export const library = TEXT.map((t) => ({ ...textToSong(t), builtIn: true }));

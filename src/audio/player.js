@@ -8,12 +8,15 @@ import * as snd from './sounds.js';
 export class SongPlayer {
   constructor(song, opts) {
     this.song = song;
-    this.opts = opts; // { getTempo, getMix, getLoop, onStep, onEnd }
+    this.opts = opts; // { getTempo, getMix, getLoop, getBarre?, onStep, onEnd }
     this.steps = song.timeSig * 2;
     this.cache = {};
   }
 
-  ch(name) { return (this.cache[name] ??= chord(name)); }
+  ch(name) {
+    const stage = this.opts.getBarre?.() ?? 1;
+    return (this.cache[`${name}@${stage}`] ??= chord(name, stage));
+  }
 
   bars() {
     const loop = this.opts.getLoop();
@@ -23,13 +26,13 @@ export class SongPlayer {
       const s = this.song.sections[si];
       const mel = s.melody ? parseMelody(s.melody, this.song.timeSig, s.name, s.bars.length).bars : [];
       for (let r = 0; r < s.repeat; r++)
-        s.bars.forEach((names, b) => out.push({ section: si, bar: b, chords: names.map((n) => this.ch(n)), melody: mel[b] ?? [] }));
+        s.bars.forEach((names, b) => out.push({ section: si, bar: b, names, melody: mel[b] ?? [] }));
     });
     return out;
   }
 
   chordAt(bar, step) {
-    return bar.chords[Math.floor((step * bar.chords.length) / this.steps)];
+    return this.ch(bar.names[Math.floor((step * bar.names.length) / this.steps)]); // looked up live, so the barre switch works mid-song
   }
 
   start() {
@@ -88,7 +91,7 @@ export class SongPlayer {
       const info = {
         countIn, step: s, beat: Math.floor(s / 2),
         section: bar?.section, bar: bar?.bar, chord: c,
-        nextChord: bar && s < steps / 2 && bar.chords.length > 1 ? bar.chords.at(-1) : nextBar?.chords[0] ?? null
+        nextChord: bar && s < steps / 2 && bar.names.length > 1 ? this.ch(bar.names.at(-1)) : nextBar ? this.ch(nextBar.names[0]) : null
       };
       const delay = Math.max(0, (t - ctx.currentTime) * 1000);
       setTimeout(() => { if (!this.stopped) this.opts.onStep(info); }, delay);
