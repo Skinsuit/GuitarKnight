@@ -35,6 +35,7 @@ Steady down-strums, the open chords you know, and reading notes on the top strin
 ### 1.3 Notes on the top strings
 - Tip — Open strings: The top three strings are G (3rd), B (2nd) and E (1st). On the staff, G sits on the 2nd line, B on the middle line, and high E on the top space.
 - Echo level 1 — 3 perfect rounds
+- Song: Hot Cross Buns (melody) @ 70 — 🎯 Just three notes: B, A and G.
 - Song: Twinkle, Twinkle, Little Star (melody) @ 70 — 🎯 Play the tune with the band.
 
 ### 1.4 Melody meets chords
@@ -46,6 +47,7 @@ Steady down-strums, the open chords you know, and reading notes on the top strin
 - Tip — Song map: Skip to My Lou uses 2 chords: C, G. The strum is Folk. There is 1 chord change to learn. First the changes, then each part on a loop, then the whole song.
 - Chord changes: C ↔ G every 2 beats @ 65 — 🎯 This change comes up 8 times in the song.
 - Strum: Folk on C @ 80 BPM — 🎯 The song's strum, on C. 8 bars without stopping.
+- Song: Skip to My Lou (melody) @ 80 — 🎯 Play the tune, so you know how the song goes.
 - Song: Skip to My Lou (chords) @ 80 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
 - Song: Skip to My Lou (chords) @ 110 — 🎯 Performance time — at the real tempo.
 
@@ -88,6 +90,7 @@ Keep the strumming hand moving like a pendulum. G–C–D changes. Folk songs.
 - Strum: Folk on C @ 80 BPM — 🎯 The song's strum, on C. 8 bars without stopping.
 - Song: Oh! Susanna (chords) @ 65 (loop section 1) — 🎯 Loop the verse until the changes feel easy.
 - Song: Oh! Susanna (chords) @ 65 (loop section 2) — 🎯 Loop the chorus until the changes feel easy.
+- Song: Oh! Susanna (melody) @ 80 — 🎯 Play the tune, so you know how the song goes.
 - Song: Oh! Susanna (chords) @ 80 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
 - Song: Oh! Susanna (chords) @ 110 — 🎯 Performance time — at the real tempo.
 
@@ -113,6 +116,7 @@ Waltzes count to three. Hymns and old folk songs, and reading melodies with shar
 ### 3.3 Melody in three
 - Song: Amazing Grace (melody) @ 70 — 🎯 Watch the pickup note at the start!
 - Echo level 3 — 3 perfect rounds
+- Song: Happy Birthday to You (melody) @ 75 — 🎯 Ready for the next birthday party?
 
 ### 3.4 Greensleeves
 - Chord changes: Am ↔ E every 3 beats @ 70 — 🎯 Same shape, moved over one string!
@@ -121,15 +125,16 @@ Waltzes count to three. Hymns and old folk songs, and reading melodies with shar
 - Song: Greensleeves (melody) @ 70 (loop section 1) — 🎯 Play the verse melody.
 
 ### 3.5 Song quest: Home on the Range
-- Tip — Song map: Home on the Range uses 4 chords: G, C, A7, D. The strum is Waltz DU. There are 4 different chord changes to learn — the trickiest is G ↔ A7. First the changes, then each part on a loop, then the whole song.
-- Chord changes: G ↔ C ↔ A7 ↔ D every 3 beats @ 60 — 🎯 Play every chord in the song, one after another. Check each string rings.
+- Tip — Song map: Home on the Range uses 5 chords: G, C, A7, D, D7. The strum is Waltz DU. There are 6 different chord changes to learn — the trickiest is G ↔ A7. First the changes, then each part on a loop, then the whole song.
+- Chord changes: G ↔ C ↔ A7 ↔ D ↔ D7 every 3 beats @ 60 — 🎯 Play every chord in the song, one after another. Check each string rings.
 - Chord changes: A7 ↔ D every 3 beats @ 60 — 🎯 This change comes up 2 times in the song.
-- Chord changes: D ↔ G every 3 beats @ 60 — 🎯 This change comes up 8 times in the song.
+- Chord changes: D ↔ G every 3 beats @ 60 — 🎯 This change comes up 7 times in the song.
 - Chord changes: G ↔ C every 3 beats @ 60 — 🎯 This change comes up 6 times in the song.
 - Chord changes: G ↔ A7 every 3 beats @ 60 — 🎯 The trickiest change in this song — slow and smooth beats fast and messy.
 - Strum: Waltz DU on G @ 75 BPM (3/4) — 🎯 The song's strum, on G. 8 bars without stopping.
 - Song: Home on the Range (chords) @ 60 (loop section 1) — 🎯 Loop the verse until the changes feel easy.
 - Song: Home on the Range (chords) @ 60 (loop section 2) — 🎯 Loop the chorus until the changes feel easy.
+- Song: Home on the Range (melody) @ 75 — 🎯 Play the tune, so you know how the song goes.
 - Song: Home on the Range (chords) @ 75 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
 - Song: Home on the Range (chords) @ 100 — 🎯 Performance time — at the real tempo.
 
@@ -153,6 +158,7 @@ Minor chords sound sad or spooky. Picking one string at a time (arpeggios).
 - Strum: Arpeggio 3/4 on Am @ 60 BPM (3/4) — 🎯 Even, ringing notes.
 - Strum: Arpeggio 3/4 on E @ 60 BPM (3/4) — 🎯 Bass note is the low E string.
 - Strum: Arpeggio on C @ 70 BPM — 🎯 B 3 2 3 1 3 2 3.
+- Song: Für Elise (melody) @ 55 — 🎯 The low notes are an A minor arpeggio, then an E arpeggio. Go slowly!
 
 ### 4.3 House of the Rising Sun
 - Tip — One finger, two strings: The small F asks one finger to hold down two strings at once. That is a tiny barre! Fingers learn this slowly, a little each day. Before the song, a one-minute finger gym: we start high up the neck, where the strings are softer and the frets are closer together.
@@ -166,13 +172,14 @@ Minor chords sound sad or spooky. Picking one string at a time (arpeggios).
 - Echo level 4 — 2 perfect rounds
 
 ### 4.5 Song quest: Scarborough Fair
-- Tip — Song map: Scarborough Fair uses 4 chords: Am, G, C, D. The strum is Waltz. There are 5 different chord changes to learn — the trickiest is Am ↔ G. First the changes, then each part on a loop, then the whole song.
+- Tip — Song map: Scarborough Fair uses 4 chords: Am, G, C, D. The strum is Waltz. There are 4 different chord changes to learn — the trickiest is Am ↔ G. First the changes, then each part on a loop, then the whole song.
 - Chord changes: Am ↔ G ↔ C ↔ D every 3 beats @ 60 — 🎯 Play every chord in the song, one after another. Check each string rings.
-- Chord changes: Am ↔ C every 3 beats @ 55 — 🎯 This change comes up 4 times in the song.
-- Chord changes: C ↔ D every 3 beats @ 55 — 🎯 This change comes up 2 times in the song.
+- Chord changes: Am ↔ C every 3 beats @ 55 — 🎯 This change comes up 6 times in the song.
+- Chord changes: Am ↔ D every 3 beats @ 55 — 🎯 This change comes up 4 times in the song.
 - Chord changes: C ↔ G every 3 beats @ 55 — 🎯 This change comes up 2 times in the song.
 - Chord changes: Am ↔ G every 3 beats @ 55 — 🎯 The trickiest change in this song — slow and smooth beats fast and messy.
 - Strum: Waltz on Am @ 70 BPM (3/4) — 🎯 The song's strum, on Am. 8 bars without stopping.
+- Song: Scarborough Fair (melody) @ 70 — 🎯 Play the tune, so you know how the song goes.
 - Song: Scarborough Fair (chords) @ 70 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
 - Song: Scarborough Fair (chords) @ 90 — 🎯 Performance time — at the real tempo.
 
@@ -245,6 +252,7 @@ Power chords and palm muting — the sound of rock and metal riffs.
 ### 6.4 Bring your own riff
 - Tip — Rock songs you love: Ask a grown-up to add Enter Sandman or another rock favorite: Songs → Import → Ask an AI. Then come back and play it with the Palm-mute chug or Rock accent strum.
 - Song: Knight Riff (chords) @ 110 — 🎯 Faster!
+- Song: In the Hall of the Mountain King (melody) @ 60 — 🎯 A creepy riff from 1875. Start slow, then speed up a little each time.
 
 ### 6.5 Song quest: Knight Riff ★★
 - Tip — Level up!: Songs with stars have harder levels. Knight Riff ★★ slides the same two-finger power chord all over the neck — your 1st finger leads and the shape follows. That sliding is exactly how barre chords move.
@@ -375,6 +383,7 @@ Dreamy seventh chords, and slash chords that make the bass line walk. Boss songs
 - Chord changes: Am7 ↔ Dm7 every 4 beats @ 60 — 🎯 In Dm7 your 1st finger holds two strings — a tiny barre!
 - Chord changes: Dm7 ↔ G7 every 4 beats @ 60 — 🎯 Keep the 1st finger on the high E string, 1st fret.
 - Strum: Half time on Cmaj7 @ 60 BPM — 🎯 Let every string ring for two beats.
+- Song: Minuet in G (melody) @ 65 — 🎯 Runs up and down the G scale. One half at a time.
 
 ### 9.2 Song quest: Moonlit Moat
 - Tip — Song map: Moonlit Moat uses 7 chords: Cmaj7, Fmaj7, Am7, Dm7, G7, Em7, G7sus4. The strum is Half time. There are 9 different chord changes to learn — the trickiest is Em7 ↔ Dm7. First the changes, then each part on a loop, then the whole song.
@@ -478,6 +487,8 @@ Climb the barre ladder one rung at a time: easy shape, small shape, then full ba
 - Chord changes: G ↔ A every 4 beats @ 50 — 🎯 This change comes up 4 times in the song.
 - Chord changes: F#m ↔ G every 4 beats @ 50 — 🎯 The trickiest change in this song — slow and smooth beats fast and messy.
 - Strum: Half time on D @ 60 BPM — 🎯 The song's strum, on D. 8 bars without stopping.
+- Song: Canon in D (chords) @ 50 (loop section 1) — 🎯 Loop the round 1 until the changes feel easy.
+- Song: Canon in D (melody) @ 60 — 🎯 Play the tune, so you know how the song goes.
 - Song: Canon in D (chords) @ 60 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
 - Song: Canon in D (chords) @ 90 — 🎯 Performance time — at the real tempo.
 
@@ -536,6 +547,7 @@ One finger across all the strings. Unlocks every key — and the big rock songs.
 - Chord changes: A/C# ↔ Bm every 4 beats @ 50 — 🎯 This change comes up 4 times in the song.
 - Chord changes: F#m/A ↔ G every 4 beats @ 50 — 🎯 The trickiest change in this song — slow and smooth beats fast and messy.
 - Strum: Folk on D @ 60 BPM — 🎯 The song's strum, on D. 8 bars without stopping.
+- Song: Canon in D ★★ (chords) @ 50 (loop section 1) — 🎯 Loop the round 1 until the changes feel easy.
 - Song: Canon in D ★★ (chords) @ 60 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
 - Song: Canon in D ★★ (chords) @ 90 — 🎯 Performance time — at the real tempo.
 
@@ -553,16 +565,18 @@ One finger across all the strings. Unlocks every key — and the big rock songs.
 | Song | ★ | ★★ | ★★★ |
 |---|---|---|---|
 | Twinkle, Twinkle, Little Star | Basic — All downs; C F G | Colour chords — Folk; C F Dm7 G7 C/E |  |
+| Silent Night | Basic — Waltz; C G F | Fingerpicked — Arpeggio 3/4; C G G7 C7 F Am |  |
+| We Wish You a Merry Christmas | Basic — Waltz; G C Am D Em | The real carol chords — Waltz DU; G C A7 D B7 Em |  |
 | Oh! Susanna | Basic — Folk; C G F | Sevenths — D-DU-UDU; C G7 F Fmaj7 |  |
 | When the Saints Go Marching In | Basic — Folk; C G C7 F | Gospel sevenths — D-DU-UDU; C G G7 C7 F Fm |  |
 | Amazing Grace | Basic — Waltz; G C D | Sevenths and a minor — Waltz DU; G G7 C Em D7 | Fingerpicked — Arpeggio 3/4; G G7 C Em D7 |
-| Red River Valley | Basic — Folk; G D C | Sus colours — D-DU-UDU; G Gsus4 D7 D Dsus4 G7 C Cadd9 |  |
+| Red River Valley | Basic — Folk; G D C | Sus colours — D-DU-UDU; G D7 Gsus4 Dsus4 G7 C Cadd9 |  |
 | Swing Low, Sweet Chariot | Basic — Folk; D G A | Gospel — D-DU-UDU; D G Bm Em A7 |  |
 | Auld Lang Syne | Basic — Folk; G D C Em | Walking bass — Folk; G D/F# G7 C Em D7 |  |
 | Will the Circle Be Unbroken | Basic — D-DU-UDU; G C D | Bluegrass sevenths — Chuck; G G7 C Em A7 D7 |  |
 | House of the Rising Sun | Basic — Arpeggio 3/4; Am C D F E | Sevenths — Arpeggio 3/4; Am C D F E E7 | The famous bass line — Arpeggio 3/4; Am C/G D/F# F E E7 |
 | Greensleeves | Basic — Waltz; Am C G Em E | F and E7 — Waltz DU; Am C G Em F E E7 | Fingerpicked — Arpeggio 3/4; Am C G Em Fmaj7 E E7 |
-| Scarborough Fair | Basic — Waltz; Am G C D | Sus colours — Arpeggio 3/4; Am Asus2 G C Cmaj7 D G6 |  |
+| Scarborough Fair | Basic — Waltz; Am G C D | Sus colours — Arpeggio 3/4; Am Asus2 G Cmaj7 D C G6 |  |
 | Wayfaring Stranger | Basic — Folk; Am Dm E7 F C E | Sus colours — D-DU-UDU; Am Asus2 Dm Dm7 E7 Fmaj7 C Esus4 |  |
 | St. James Infirmary Blues | Basic — Shuffle; Am E7 Dm F | Bass walk — Shuffle; Am E7 Dm7 Am/G F7 |  |
 | Canon in D | Basic — Half time; D A Bm F#m G | Bass line — Folk; D A/C# Bm F#m/A G D/F# A |  |

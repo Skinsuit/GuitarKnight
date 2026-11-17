@@ -151,6 +151,18 @@
     <p class="hint">Swap parts each time through! The band plays drums and bass; you two play the rest.</p>
   {/if}
 
+  <div class="mix">
+    <div class="toggles">
+      {#each [['melody', '🎼 Melody'], ['drums', '🥁 Drums'], ['bass', '🎸 Bass'], ['guitar', '🎶 Strums'], ['click', '⏱ Click']] as [k, t]}
+        {#if k !== 'melody' || hasMelody}
+          <button class:sel={mix[k]} onclick={() => (mix[k] = !mix[k])}>{t}</button>
+        {/if}
+      {/each}
+      <button class:sel={byEar} onclick={() => (byEar = !byEar)}>👂 By ear</button>
+    </div>
+    {#if hasBarre}<BarreSwitch />{/if}
+  </div>
+
   <div class="sections">
     {#each song.sections as s, i}
       <div class="sec" class:active={pos?.section === i} class:looped={loop === i}>
@@ -173,16 +185,6 @@
       <div><b>{tempo}</b><small>BPM (song: {song.tempo})</small></div>
       <button onclick={() => (tempo = Math.min(160, tempo + 5))}>+</button>
     </div>
-
-    <div class="toggles">
-      {#each [['melody', '🎼 Melody'], ['drums', '🥁 Drums'], ['bass', '🎸 Bass'], ['guitar', '🎶 Strums'], ['click', '⏱ Click']] as [k, t]}
-        {#if k !== 'melody' || hasMelody}
-          <button class:sel={mix[k]} onclick={() => (mix[k] = !mix[k])}>{t}</button>
-        {/if}
-      {/each}
-      <button class:sel={byEar} onclick={() => (byEar = !byEar)}>👂 By ear</button>
-    </div>
-    {#if hasBarre}<BarreSwitch />{/if}
 
     <button class="go" class:stop={playing} onclick={playing ? stop : play}>{playing ? 'Stop' : '▶ Play'}</button>
   </div>
@@ -212,11 +214,12 @@
   .notes { opacity:.75; font-size:.95rem; background:#1f222b; padding:10px 14px; border-radius:12px; }
   .meta { opacity:.6; }
   h2 small { opacity:.6; font-weight:400; font-size:1rem; }
-  .top { display:flex; align-items:center; gap:16px; }
-  .top h2 { flex:1; text-align:left; margin:0; }
+  .top { display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap; }
+  .top h2 { flex:1 1 220px; min-width:0; text-align:left; margin:0; }
+  .top .ghost { white-space:nowrap; }
   .ghost { background:none; border:1px solid #444; color:inherit; padding:10px 16px; border-radius:12px; font-size:1rem; }
   .stage { display:flex; gap:24px; justify-content:center; align-items:center; margin:20px 0; flex-wrap:wrap; }
-  .now { display:flex; align-items:center; gap:16px; min-width:300px; justify-content:center; }
+  .now { display:flex; align-items:center; gap:16px; min-width:min(300px, 100%); justify-content:center; }
   .big { font-size:6rem; font-weight:900; color:#f2c14e; min-width:2.5ch; text-align:center; }
   .count { font-size:6rem; font-weight:900; color:#e4572e; }
   .side { display:flex; flex-direction:column; gap:6px; align-items:center; }
@@ -238,14 +241,16 @@
   .bars { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
   .bars span { flex:1 0 22%; text-align:center; padding:8px 0; border-radius:8px; background:#14161c; font-weight:700; }
   .bars span.hit { background:#f2c14e; color:#14161c; }
-  .controls { display:flex; flex-direction:column; align-items:center; gap:16px; margin-top:22px; }
-  .tempo { display:flex; align-items:center; gap:20px; }
-  .tempo div { display:flex; flex-direction:column; align-items:center; font-size:2.4rem; line-height:1; }
-  .tempo small { font-size:.8rem; opacity:.6; }
-  .tempo button { width:56px; height:56px; border-radius:50%; font-size:1.8rem; border:none; background:#2c303b; color:inherit; }
+  /* Tempo, mix and Play stay pinned to the bottom of the screen, so they are always in reach. */
+  .controls { position:sticky; bottom:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px 18px; margin-top:18px; padding:10px 0 12px; background:#14161c; border-top:1px solid #2c303b; }
+  .tempo { display:flex; align-items:center; gap:12px; }
+  .tempo div { display:flex; flex-direction:column; align-items:center; font-size:2rem; line-height:1; min-width:5.2rem; }
+  .tempo small { font-size:.7rem; opacity:.6; white-space:nowrap; }
+  .tempo button { width:46px; height:46px; border-radius:50%; font-size:1.6rem; border:none; background:#2c303b; color:inherit; }
+  .mix { display:flex; flex-direction:column; align-items:center; gap:10px; margin:6px 0 16px; }
   .toggles { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
-  .toggles button { padding:10px 14px; border-radius:12px; border:2px solid #2c303b; background:none; color:inherit; font-size:1rem; opacity:.6; }
+  .toggles button { padding:8px 12px; border-radius:12px; border:2px solid #2c303b; background:none; color:inherit; font-size:1rem; opacity:.6; }
   .toggles button.sel { border-color:#3bb273; opacity:1; }
-  .go { font-size:1.5rem; font-weight:800; padding:16px 56px; border-radius:20px; border:none; background:#3bb273; color:#fff; }
+  .go { font-size:1.4rem; font-weight:800; padding:12px 44px; border-radius:18px; border:none; background:#3bb273; color:#fff; white-space:nowrap; }
   .go.stop { background:#e4572e; }
 </style>

@@ -11,15 +11,30 @@
     marks = []            // optional per-note colors: [[ '#3bb273' | null ]]
   } = $props();
 
-  const W = 900, LEFT = 46, STAFF_TOP = 44, GAP = 8, TAB_TOP = 118, TAB_GAP = 9, ROW_H = 180;
+  const LEFT = 46, STAFF_TOP = 44, GAP = 8, TAB_TOP = 118, TAB_GAP = 9, ROW_H = 180, MIN_BAR = 165;
+  // The sheet is drawn at the size of its box, with as many bars per row as fit comfortably
+  // (never more than barsPerRow), so notes stay readable on a narrow screen.
+  let boxWidth = $state(920);
+  const W = $derived(Math.max(300, boxWidth - 20));
+  const perRow = $derived(Math.max(1, Math.min(barsPerRow, Math.floor((W - LEFT - 8) / MIN_BAR))));
   const STAFF_BOTTOM = STAFF_TOP + 4 * GAP;
   const LETTERS = 'CDEFGAB';
-  const barW = (W - LEFT - 8) / barsPerRow;
+  const barW = $derived((W - LEFT - 8) / perRow);
 
   const rows = $derived.by(() => {
     const out = [];
-    for (let i = 0; i < bars.length; i += barsPerRow) out.push(bars.slice(i, i + barsPerRow).map((b, k) => ({ notes: b, index: i + k })));
+    for (let i = 0; i < bars.length; i += perRow) out.push(bars.slice(i, i + perRow).map((b, k) => ({ notes: b, index: i + k })));
     return out;
+  });
+
+  // While a song plays, keep the row being played on screen.
+  let rowEls = $state([]);
+  const currentRow = $derived(current ? Math.floor(current.bar / perRow) : -1);
+  $effect(() => {
+    const el = rowEls[currentRow];
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < 60 || r.bottom > window.innerHeight - 110) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
   });
 
   // staff step relative to the bottom line (E4)
@@ -35,9 +50,9 @@
   };
 </script>
 
-<div class="sheet">
-  {#each rows as row}
-    <svg viewBox="0 0 {W} {ROW_H}" preserveAspectRatio="xMinYMin meet">
+<div class="sheet" bind:clientWidth={boxWidth}>
+  {#each rows as row, ri}
+    <svg bind:this={rowEls[ri]} viewBox="0 0 {W} {ROW_H}" preserveAspectRatio="xMinYMin meet">
       <!-- staff lines -->
       {#each [0, 1, 2, 3, 4] as l}
         <line x1="8" x2={LEFT + row.length * barW} y1={STAFF_TOP + l * GAP} y2={STAFF_TOP + l * GAP} class="ln" />

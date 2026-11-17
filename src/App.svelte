@@ -18,9 +18,20 @@
   $effect(() => save($state.snapshot(profiles)));
 
   function addMinute() { current.minutes += 1; }
+
+  // Fit the whole app to the screen. It is laid out for a screen about 480–960 px wide:
+  // bigger screens (tablets in landscape, monitors, TVs) scale everything up, small phones scale it down.
+  let zoom = $state(1);
+  function fit() {
+    const w = window.innerWidth, h = window.innerHeight;
+    zoom = w < 480 ? Math.max(0.6, w / 480) : Math.max(1, Math.min(w / 960, h / 720, 2.5));
+  }
+  fit();
 </script>
 
-<main>
+<svelte:window onresize={fit} />
+
+<main style="zoom:{zoom}; --zoom:{zoom}">
   {#if current}
     <header>
       <button class="back" onclick={() => (current = null)}>← Switch player</button>
@@ -42,7 +53,13 @@
 
 <style>
   :global(body) { margin:0; font-family: system-ui, sans-serif; background:#14161c; color:#f3f1ea; }
-  main { max-width: 900px; margin: 0 auto; padding: 24px; min-height: 100vh; box-sizing: border-box; }
+  main { max-width: 1040px; margin: 0 auto; padding: 24px; min-height: calc(100vh / var(--zoom, 1)); box-sizing: border-box; }
+  @media (max-width: 620px) {
+    main { padding: 12px; }
+    header { margin-bottom: 12px; }
+    nav { gap: 6px; margin-bottom: 14px; }
+    nav button { padding: 8px 10px; font-size: .95rem; border-radius: 12px; }
+  }
   header { display:flex; justify-content:space-between; align-items:center; margin-bottom: 24px; }
   .back { background:none; border:1px solid #444; color:inherit; padding:12px 18px; border-radius:12px; font-size:1rem; }
   .who { padding:10px 18px; border-radius:999px; font-weight:700; }

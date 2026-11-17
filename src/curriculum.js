@@ -62,6 +62,7 @@ export const UNITS = [
       { id: 'u1l3', title: 'Notes on the top strings', steps: [
         { type: 'tip', title: 'Open strings', text: 'The top three strings are G (3rd), B (2nd) and E (1st). On the staff, G sits on the 2nd line, B on the middle line, and high E on the top space.' },
         { type: 'echo', title: 'Echo: open strings', level: 0, goal: 3 },
+        { type: 'song', title: 'Melody: Hot Cross Buns', song: 'Hot Cross Buns', mode: 'melody', bpm: 70, goal: 'Just three notes: B, A and G.' },
         { type: 'song', title: 'Play the melody: Twinkle', song: 'Twinkle, Twinkle, Little Star', mode: 'melody', bpm: 70, goal: 'Play the tune with the band.' }
       ] },
       { id: 'u1l4', title: 'Melody meets chords', steps: [
@@ -128,7 +129,8 @@ export const UNITS = [
       ] },
       { id: 'u3l3', title: 'Melody in three', steps: [
         { type: 'song', title: 'Melody: Amazing Grace', song: 'Amazing Grace', mode: 'melody', bpm: 70, goal: 'Watch the pickup note at the start!' },
-        { type: 'echo', title: 'Echo: two strings', level: 2, goal: 3 }
+        { type: 'echo', title: 'Echo: two strings', level: 2, goal: 3 },
+        { type: 'song', title: 'Melody: Happy Birthday', song: 'Happy Birthday to You', mode: 'melody', bpm: 75, goal: 'Ready for the next birthday party?' }
       ] },
       { id: 'u3l4', title: 'Greensleeves', steps: [
         { type: 'change', title: 'Am ↔ E', chords: ['Am', 'E'], bpm: 70, beats: 3, goal: 'Same shape, moved over one string!' },
@@ -158,7 +160,8 @@ export const UNITS = [
         { type: 'tip', title: 'Picking a chord', text: 'Hold the chord, then pick one string at a time: the bass note (B), then strings 3, 2, 1, 2, 3. Let every note ring into the next.' },
         { type: 'rhythm', title: 'Arpeggio on Am', pattern: 'Arpeggio 3/4', timeSig: 3, bpm: 60, chord: 'Am', goal: 'Even, ringing notes.' },
         { type: 'rhythm', title: 'Arpeggio on E', pattern: 'Arpeggio 3/4', timeSig: 3, bpm: 60, chord: 'E', goal: 'Bass note is the low E string.' },
-        { type: 'rhythm', title: 'Arpeggio in 4/4', pattern: 'Arpeggio', bpm: 70, chord: 'C', goal: 'B 3 2 3 1 3 2 3.' }
+        { type: 'rhythm', title: 'Arpeggio in 4/4', pattern: 'Arpeggio', bpm: 70, chord: 'C', goal: 'B 3 2 3 1 3 2 3.' },
+        { type: 'song', title: 'Melody: Für Elise', song: 'Für Elise', mode: 'melody', bpm: 55, goal: 'The low notes are an A minor arpeggio, then an E arpeggio. Go slowly!' }
       ] },
       { id: 'u4l3', title: 'House of the Rising Sun', steps: [
         { type: 'tip', title: 'One finger, two strings', text: 'The small F asks one finger to hold down two strings at once. That is a tiny barre! Fingers learn this slowly, a little each day. Before the song, a one-minute finger gym: we start high up the neck, where the strings are softer and the frets are closer together.' },
@@ -234,7 +237,8 @@ export const UNITS = [
       ] },
       { id: 'u6l4', title: 'Bring your own riff', steps: [
         { type: 'tip', title: 'Rock songs you love', text: 'Ask a grown-up to add Enter Sandman or another rock favorite: Songs → Import → Ask an AI. Then come back and play it with the Palm-mute chug or Rock accent strum.' },
-        { type: 'song', title: 'Knight Riff at 110', song: 'Knight Riff', mode: 'chords', bpm: 110, goal: 'Faster!' }
+        { type: 'song', title: 'Knight Riff at 110', song: 'Knight Riff', mode: 'chords', bpm: 110, goal: 'Faster!' },
+        { type: 'song', title: 'Melody: Mountain King', song: 'In the Hall of the Mountain King', mode: 'melody', bpm: 60, goal: 'A creepy riff from 1875. Start slow, then speed up a little each time.' }
       ] },
       songQuest('u6l5', 'Knight Riff', 1, [
         { type: 'tip', title: 'Level up!', text: 'Songs with stars have harder levels. Knight Riff ★★ slides the same two-finger power chord all over the neck — your 1st finger leads and the shape follows. That sliding is exactly how barre chords move.' }
@@ -321,7 +325,8 @@ export const UNITS = [
         { type: 'change', title: 'Cmaj7 ↔ Fmaj7', chords: ['Cmaj7', 'Fmaj7'], bpm: 60, beats: 4, goal: 'The whole shape slides over one string.' },
         { type: 'change', title: 'Am7 ↔ Dm7', chords: ['Am7', 'Dm7'], bpm: 60, beats: 4, goal: 'In Dm7 your 1st finger holds two strings — a tiny barre!' },
         { type: 'change', title: 'Dm7 ↔ G7', chords: ['Dm7', 'G7'], bpm: 60, beats: 4, goal: 'Keep the 1st finger on the high E string, 1st fret.' },
-        { type: 'rhythm', title: 'Half time on Cmaj7', pattern: 'Half time', bpm: 60, chord: 'Cmaj7', goal: 'Let every string ring for two beats.' }
+        { type: 'rhythm', title: 'Half time on Cmaj7', pattern: 'Half time', bpm: 60, chord: 'Cmaj7', goal: 'Let every string ring for two beats.' },
+        { type: 'song', title: 'Melody: Minuet in G', song: 'Minuet in G', mode: 'melody', bpm: 65, goal: 'Runs up and down the G scale. One half at a time.' }
       ] },
       songQuest('k2l2', 'Moonlit Moat'),
       { id: 'k2l3', title: 'Walking bass', steps: [

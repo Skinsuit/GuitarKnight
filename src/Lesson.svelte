@@ -72,8 +72,8 @@
 </div>
 
 <style>
-  .top { display:flex; align-items:center; gap:12px; }
-  .ttl { flex:1; } .ttl small { opacity:.6; } h2 { margin:0; }
+  .top { display:flex; align-items:center; gap:8px 12px; flex-wrap:wrap; }
+  .ttl { flex:1 1 200px; } .ttl small { opacity:.6; } h2 { margin:0; }
   .ghost { background:none; border:1px solid #444; color:inherit; padding:10px 14px; border-radius:12px; font-size:.95rem; }
   .stepper { display:flex; gap:6px; flex-wrap:wrap; margin:14px 0; }
   .stepper button { display:flex; align-items:center; gap:8px; background:#1f222b; border:2px solid transparent; color:inherit; border-radius:999px; padding:6px 12px 6px 6px; font-size:.9rem; }
