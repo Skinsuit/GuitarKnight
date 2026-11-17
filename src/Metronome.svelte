@@ -4,6 +4,7 @@
   import { chord } from './audio/chords.js';
   import * as snd from './audio/sounds.js';
   import { glyph } from './strumGlyph.js';
+  import { barreStage } from './prefs.svelte.js';
   let { onminute, preset = {} } = $props();
 
   let timeSig = $state(preset.timeSig ?? 4);
@@ -33,7 +34,7 @@
       const dur = swing ? (s % 2 === 0 ? beatDur * 2 / 3 : beatDur / 3) : beatDur / 2;
       const isBeat = s % 2 === 0;
       if (isBeat) snd.click(ctx, out, nextTime, s === 0);
-      if (hearStrums && slots[s]) snd.strum(ctx, out, nextTime, chord(chordName).midi, slots[s], chord(chordName).strings);
+      if (hearStrums && slots[s]) { const c = chord(chordName, barreStage()); snd.strum(ctx, out, nextTime, c.midi, slots[s], c.strings); }
       const delay = Math.max(0, (nextTime - ctx.currentTime) * 1000);
       setTimeout(() => { if (playing) { slot = s; if (isBeat) beat = s / 2; } }, delay);
       nextTime += dur; step++; elapsed += dur;
@@ -97,7 +98,7 @@
       <span>Hear the strums {hearStrums ? '(on)' : '(off — your turn!)'}</span>
     </label>
     <select bind:value={chordName} aria-label="Chord to strum">
-      {#each CHORDS as c}<option>{c}</option>{/each}
+      {#each CHORDS as c}<option value={c}>{chord(c).name}</option>{/each}
     </select>
   </div>
 

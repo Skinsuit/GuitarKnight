@@ -11,6 +11,15 @@
 //   Verse x2: G G C G | G G D D | G G C G | G D G G
 //
 // Each chord is one bar. [G D] puts two chords in one bar. "|" is optional.
+//
+// Levels: a "level: Name" line starts a harder arrangement of the same song. It can set its
+// own strum / notes / practice tempo and rewrite any sections; whatever it leaves out is
+// inherited from the basic song (a rewritten section with the same name and bar count also
+// keeps the melody):
+//
+//   level: Colour chords
+//   strum: D-DU-UDU
+//   Verse x2: G Gsus4 C G | G G7 D D | G G C Cadd9 | G D7 G G
 import { isChord } from '../audio/chords.js';
 
 // Strum patterns: one slot per eighth note.
@@ -91,8 +100,39 @@ export function parseMelody(text, beatsPerBar, sectionName, barCount) {
 }
 
 const META = ['title', 'artist', 'key', 'tempo', 'practice', 'time', 'strum', 'tags', 'notes'];
+const LEVEL_META = ['strum', 'notes', 'practice'];
 
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const strumNameOf = (pattern, beats, name) => (STRUMS[beats]?.[name]?.join() === pattern.join() ? name
+  : Object.entries(STRUMS[beats] ?? {}).find(([, p]) => p.join() === pattern.join())?.[0]);
+
+function normStrum(strum, beats, errors) {
+  let strumName = typeof strum === 'string' ? strum : 'Custom';
+  if (typeof strum === 'string' && !STRUMS[beats]?.[strum]) errors.push(`Unknown strum "${strum}" for ${beats}/4. Try: ${Object.keys(STRUMS[beats] ?? STRUMS[4]).join(', ')}.`);
+  if (typeof strum === 'string') strum = STRUMS[beats]?.[strum];
+  if (!strum) strum = Object.values(STRUMS[beats] ?? STRUMS[4])[beats === 3 ? 0 : 1], strumName = beats === 3 ? 'Waltz' : 'Folk';
+  if (strum.length !== beats * 2) errors.push(`Strum pattern needs ${beats * 2} slots for ${beats}/4.`);
+  if (strumName === 'Custom') strumName = strumNameOf(strum, beats) ?? 'Custom';
+  return { strum, strumName, swing: !!STRUM_INFO[strumName]?.swing };
+}
+
+// base: the basic song's sections, so a level's rewritten section can keep its melody.
+function normSections(list, beats, errors, where = '', base = []) {
+  return (list ?? []).map((s, i) => {
+    const bars = (s.bars ?? []).map((b) => (Array.isArray(b) ? b : [b]).map(String));
+    const label = where + (s.name ?? `section ${i + 1}`);
+    bars.flat().forEach((c) => { if (!isChord(c)) errors.push(`Unknown chord "${c}" in ${label}.`); });
+    if (!bars.length) errors.push(`Section "${label}" has no bars.`);
+    const out = { name: String(s.name ?? `Part ${i + 1}`), bars, repeat: Math.max(1, Number(s.repeat ?? 1) || 1) };
+    const melody = String(s.melody ?? '').trim()
+      || base.find((b) => b.melody && b.name === out.name && b.bars.length === bars.length)?.melody;
+    if (melody) {
+      out.melody = melody;
+      if ([3, 4].includes(beats)) errors.push(...parseMelody(melody, beats, label, bars.length).errors);
+    }
+    return out;
+  });
+}
 
 // Validate and fill defaults. Throws Error with a list of human-readable problems.
 export function normalizeSong(raw) {
@@ -104,37 +144,41 @@ export function normalizeSong(raw) {
   const tempo = Math.round(Number(raw.tempo ?? 90));
   if (!(tempo >= 40 && tempo <= 220)) errors.push(`Tempo should be 40–220 BPM (got "${raw.tempo}").`);
 
-  let strum = raw.strum;
-  let strumName = typeof strum === 'string' ? strum : 'Custom';
-  if (typeof strum === 'string' && !STRUMS[beats]?.[strum]) errors.push(`Unknown strum "${strum}" for ${beats}/4. Try: ${Object.keys(STRUMS[beats] ?? STRUMS[4]).join(', ')}.`);
-  if (typeof strum === 'string') strum = STRUMS[beats]?.[strum];
-  if (!strum) strum = Object.values(STRUMS[beats] ?? STRUMS[4])[beats === 3 ? 0 : 1], strumName = beats === 3 ? 'Waltz' : 'Folk';
-  if (strum.length !== beats * 2) errors.push(`Strum pattern needs ${beats * 2} slots for ${beats}/4.`);
+  const strum = normStrum(raw.strum, beats, errors);
+  const sections = normSections(raw.sections, beats, errors);
+  if (!sections.length) errors.push('No sections with chords found.');
 
-  const sections = (raw.sections ?? []).map((s, i) => {
-    const bars = (s.bars ?? []).map((b) => (Array.isArray(b) ? b : [b]).map(String));
-    bars.flat().forEach((c) => { if (!isChord(c)) errors.push(`Unknown chord "${c}" in ${s.name ?? `section ${i + 1}`}.`); });
-    if (!bars.length) errors.push(`Section "${s.name}" has no bars.`);
-    const out = { name: String(s.name ?? `Part ${i + 1}`), bars, repeat: Math.max(1, Number(s.repeat ?? 1) || 1) };
-    if (s.melody && String(s.melody).trim()) {
-      out.melody = String(s.melody).trim();
-      if ([3, 4].includes(beats)) errors.push(...parseMelody(out.melody, beats, out.name, bars.length).errors);
-    }
+  const levels = (raw.levels ?? []).map((lv, i) => {
+    const name = String(lv.name ?? '').trim() || `Level ${i + 2}`;
+    const out = { name };
+    if (lv.strum != null && lv.strum !== '') Object.assign(out, normStrum(lv.strum, beats, errors));
+    if (lv.notes) out.notes = String(lv.notes);
+    const practice = Math.round(Number(lv.practice ?? lv.practiceTempo));
+    if (practice > 0) out.practiceTempo = practice;
+    if (lv.sections?.length) out.sections = normSections(lv.sections, beats, errors, `${name} › `, sections);
     return out;
   });
-  if (!sections.length) errors.push('No sections with chords found.');
 
   if (errors.length) { const e = new Error(errors.join('\n')); e.list = errors; throw e; }
   return {
     id: raw.id ?? slug(`${title}-${raw.artist ?? ''}`),
     title, artist: String(raw.artist ?? '').trim(), key: String(raw.key ?? '').trim(),
     tempo, practiceTempo: Math.round(Number(raw.practice ?? raw.practiceTempo ?? Math.max(50, tempo - 20))),
-    timeSig: beats, strum, strumName, swing: !!STRUM_INFO[strumName]?.swing,
+    timeSig: beats, ...strum,
     tags: Array.isArray(raw.tags) ? raw.tags : String(raw.tags ?? '').split(',').map((t) => t.trim()).filter(Boolean),
     notes: String(raw.notes ?? ''),
-    sections
+    sections,
+    levels
   };
 }
+
+// The song as played at one level: 0 = the basic song, 1+ = song.levels[level - 1] laid over it.
+export function arrangement(song, level = 0) {
+  const lv = level > 0 ? song.levels?.[level - 1] : null;
+  return lv ? { ...song, ...lv, level, levelName: lv.name } : { ...song, level: 0, levelName: 'Basic' };
+}
+export const levelCount = (song) => 1 + (song.levels?.length ?? 0);
+export const stars = (level) => '★'.repeat(level + 1);
 
 function parseBars(str) {
   const bars = [];
@@ -145,40 +189,54 @@ function parseBars(str) {
 }
 
 export function textToSong(text) {
-  const raw = { sections: [] };
+  const raw = { sections: [], levels: [] };
+  let cur = raw; // the basic song, or the level being read
   text.split(/\r?\n/).forEach((line) => {
     line = line.replace(/(^|\s)#.*$/, '').trim();
     if (!line) return;
     if (line.startsWith('~')) {
-      const last = raw.sections.at(-1);
+      const last = cur.sections.at(-1);
       if (last) last.melody = ((last.melody ?? '') + ' | ' + line.slice(1)).replace(/^\s*\|\s*/, '');
       return;
     }
     const m = /^([^:]+):\s*(.*)$/.exec(line);
     if (!m) return;
-    const key = m[1].trim(), val = m[2].trim();
-    if (META.includes(key.toLowerCase())) { raw[key.toLowerCase()] = val; return; }
+    const key = m[1].trim(), val = m[2].trim(), k = key.toLowerCase();
+    if (k === 'level') { cur = { name: val, sections: [] }; raw.levels.push(cur); return; }
+    if (META.includes(k)) { (cur !== raw && LEVEL_META.includes(k) ? cur : raw)[k] = val; return; }
     const r = /^(.*?)\s*[x×](\d+)$/i.exec(key);
-    raw.sections.push({ name: r ? r[1] : key, repeat: r ? Number(r[2]) : 1, bars: parseBars(val) });
+    cur.sections.push({ name: r ? r[1] : key, repeat: r ? Number(r[2]) : 1, bars: parseBars(val) });
   });
   return normalizeSong(raw);
 }
 
-export function songToText(s) {
-  const strumName = Object.entries(STRUMS[s.timeSig]).find(([, p]) => p.join() === s.strum.join())?.[0];
-  const lines = [`title: ${s.title}`];
-  if (s.artist) lines.push(`artist: ${s.artist}`);
-  if (s.key) lines.push(`key: ${s.key}`);
-  lines.push(`tempo: ${s.tempo}`, `practice: ${s.practiceTempo}`, `time: ${s.timeSig}/4`, `strum: ${strumName ?? 'Folk'}`);
-  if (s.tags.length) lines.push(`tags: ${s.tags.join(', ')}`);
-  if (s.notes) lines.push(`notes: ${s.notes}`);
-  lines.push('');
-  s.sections.forEach((sec) => {
+function sectionLines(sections, base = []) {
+  const lines = [];
+  sections.forEach((sec) => {
     const bars = sec.bars.map((b) => (b.length > 1 ? `[${b.join(' ')}]` : b[0]));
     const groups = [];
     for (let i = 0; i < bars.length; i += 4) groups.push(bars.slice(i, i + 4).join(' '));
     lines.push(`${sec.name}${sec.repeat > 1 ? ` x${sec.repeat}` : ''}: ${groups.join(' | ')}`);
-    if (sec.melody) lines.push(`~ ${sec.melody}`);
+    const inherited = base.find((b) => b.melody && b.name === sec.name && b.bars.length === sec.bars.length)?.melody;
+    if (sec.melody && sec.melody !== inherited) lines.push(`~ ${sec.melody}`);
+  });
+  return lines;
+}
+
+export function songToText(s) {
+  const lines = [`title: ${s.title}`];
+  if (s.artist) lines.push(`artist: ${s.artist}`);
+  if (s.key) lines.push(`key: ${s.key}`);
+  lines.push(`tempo: ${s.tempo}`, `practice: ${s.practiceTempo}`, `time: ${s.timeSig}/4`, `strum: ${strumNameOf(s.strum, s.timeSig, s.strumName) ?? 'Folk'}`);
+  if (s.tags.length) lines.push(`tags: ${s.tags.join(', ')}`);
+  if (s.notes) lines.push(`notes: ${s.notes}`);
+  lines.push('', ...sectionLines(s.sections));
+  (s.levels ?? []).forEach((lv) => {
+    lines.push('', `level: ${lv.name}`);
+    if (lv.strum) lines.push(`strum: ${strumNameOf(lv.strum, s.timeSig, lv.strumName) ?? 'Folk'}`);
+    if (lv.practiceTempo) lines.push(`practice: ${lv.practiceTempo}`);
+    if (lv.notes) lines.push(`notes: ${lv.notes}`);
+    if (lv.sections) lines.push(...sectionLines(lv.sections, s.sections));
   });
   return lines.join('\n');
 }
@@ -227,7 +285,8 @@ export function aiPrompt(title, artist) {
 Rules:
 - Use capo-free open chord shapes. If the recording's key needs barre chords, transpose to the nearest easy key (C, G, D, A, E, Am, Em, Dm) and say so in "notes".
 - Each chord name is one bar. Put two chords in one bar like [G D].
-- Use only standard chord names (C, Am, G7, F#m, Bb, Dsus is NOT allowed — simplify to D).
+- Use standard chord names. The basic chart should stick to simple ones (C, Am, G7, F#m, Bb).
+- Optionally add ONE harder arrangement after the basic chart: a line "level: <short name>", then the same sections again (same names, same number of bars) with richer chords where the song really uses them — sus2/sus4, add9, maj7, m7, 7sus4 and slash chords like D/F# or G/B are all fine there. It may also have its own "strum:" line.
 - Section names: Intro, Verse, Pre-chorus, Chorus, Bridge, Outro, etc. Add "x2" after a name to repeat it.
 - strum must be one of: ${Object.keys(STRUMS[4]).join(', ')} (for 4/4) or ${Object.keys(STRUMS[3]).join(', ')} (for 3/4). Pick the one that best fits the song's feel.
 - Do NOT include any lyrics.
@@ -249,5 +308,11 @@ Intro: G D Em C
 Verse x2: G D Em C | G D C C
 Chorus: C G D Em | C G [D C] D
 ~ E4 D4 C4 D4 | E4 E4 E4:2 | D4 D4 E4 F#4 | G4:4 | E4:2 G4:2 | D4:4 | C4 D4 E4 C4 | D4:4
+
+level: Colour chords
+strum: D-DU-UDU
+Intro: G D/F# Em7 Cadd9
+Verse x2: G D/F# Em7 Cadd9 | G Dsus4 Cadd9 C
+Chorus: Cadd9 G Dsus4 Em7 | Cadd9 G [D C] D
 \`\`\``;
 }

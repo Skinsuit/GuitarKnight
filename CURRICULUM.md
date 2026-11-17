@@ -1,8 +1,20 @@
 # GuitarKnight Curriculum
 
-_8 units × 4 lessons (10–15 min each) + a unit test. Nothing is locked: any lesson can be skipped, and passing a unit test completes the whole unit. Each finished lesson adds one part to the player's chosen build (robot, airplane, rocket, silly monster; 12 parts each). Skipped lessons earn no part; passing a test awards parts for every lesson it completes._
+_11 units, 58 lessons (10–15 min each), each unit ending in a test. Nothing is locked: any lesson can be skipped, and passing a unit test completes the whole unit. Each finished lesson adds one part to the player's chosen build (robot, airplane, rocket, silly monster; 12 parts each). Skipped lessons earn no part; passing a test awards parts for every lesson it completes._
 
-Source of truth: `src/curriculum.js` in the GuitarKnight repo.
+Three threads run through it:
+
+- **Song quests** — lessons built around one song: the chord changes that song really uses are drilled first (easiest to hardest), then its strum, each part on a loop, and the whole song. The same generator powers **🎯 Learn it** on every song in the Songs tab, including imported ones.
+- **Song levels** — many songs have ★★ / ★★★ arrangements with richer chords (sevenths, sus, add9, slash chords) or picking. The Knight stage returns to songs from the Squire stage at a higher level.
+- **Finger gym & the barre ladder** — barre strength is built a minute at a time from unit 4: two strings high up the neck, then more strings, then lower frets. Every barre chord comes in three sizes (easy shape → small shape → full barre) chosen with the player's Barre switch, so the full barre in the last unit is one more small step.
+
+A **warm-up review** on the Quest screen mixes chord changes, strums and songs from finished lessons, least-recently-practised first.
+
+Source of truth: `src/curriculum.js`. This file is generated — run `npm run curriculum` after editing.
+
+# ⚔️ Squire stage
+
+_Beginner: open chords, steady strumming, reading melodies._
 
 ## Unit 1: Warm-up review 🎸
 
@@ -29,6 +41,13 @@ Steady down-strums, the open chords you know, and reading notes on the top strin
 - Song: Ode to Joy (melody) @ 75 — 🎯 Play the melody all the way through.
 - Song: Ode to Joy (chords) @ 75 — 🎯 Strum the chords while the app plays the tune.
 - Song: Ode to Joy (duet) @ 75 — 🎯 One plays chords, one plays melody. Then swap!
+
+### 1.5 Song quest: Skip to My Lou
+- Tip — Song map: Skip to My Lou uses 2 chords: C, G. The strum is Folk. There is 1 chord change to learn. First the changes, then each part on a loop, then the whole song.
+- Chord changes: C ↔ G every 2 beats @ 65 — 🎯 This change comes up 8 times in the song.
+- Strum: Folk on C @ 80 BPM — 🎯 The song's strum, on C. 8 bars without stopping.
+- Song: Skip to My Lou (chords) @ 80 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
+- Song: Skip to My Lou (chords) @ 110 — 🎯 Performance time — at the real tempo.
 
 **Unit test**
 - Song: Ode to Joy (melody) @ 100 — 🎯 Clean melody at full speed.
@@ -60,6 +79,18 @@ Keep the strumming hand moving like a pendulum. G–C–D changes. Folk songs.
 - Song: Yankee Doodle (chords) @ 90 — 🎯 Down-up strum — watch the two-chord bars!
 - Song: Yankee Doodle (duet) @ 90 — 🎯 Play it together, then swap parts.
 
+### 2.5 Song quest: Oh! Susanna
+- Tip — F, the easy way: This song has an F chord. F comes in three sizes, and you choose with the "Barre chords" switch under the chord diagram. Easy: three fingers, high E string open. Small: your 1st finger presses the top two strings at once. Full: the whole barre — that one is for much later. Start on Easy. There is no rush!
+- Tip — Song map: Oh! Susanna uses 3 chords: C, G, F. The strum is Folk. There are 2 different chord changes to learn — the trickiest is C ↔ F. First the changes, then each part on a loop, then the whole song.
+- Chord changes: C ↔ G ↔ F every 4 beats @ 60 — 🎯 Play every chord in the song, one after another. Check each string rings.
+- Chord changes: C ↔ G every 2 beats @ 65 — 🎯 This change comes up 12 times in the song.
+- Chord changes: C ↔ F every 4 beats @ 65 — 🎯 The trickiest change in this song — slow and smooth beats fast and messy.
+- Strum: Folk on C @ 80 BPM — 🎯 The song's strum, on C. 8 bars without stopping.
+- Song: Oh! Susanna (chords) @ 65 (loop section 1) — 🎯 Loop the verse until the changes feel easy.
+- Song: Oh! Susanna (chords) @ 65 (loop section 2) — 🎯 Loop the chorus until the changes feel easy.
+- Song: Oh! Susanna (chords) @ 80 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
+- Song: Oh! Susanna (chords) @ 110 — 🎯 Performance time — at the real tempo.
+
 **Unit test**
 - Song: Red River Valley (chords) @ 95 — 🎯 Folk strum, full speed.
 - Song: Old MacDonald Had a Farm (melody) @ 110 — 🎯 Melody at full speed.
@@ -89,6 +120,19 @@ Waltzes count to three. Hymns and old folk songs, and reading melodies with shar
 - Tip — G sharp: A ♯ raises a note by one fret. G♯ is the G string, 1st fret. It gives Greensleeves its spooky sound.
 - Song: Greensleeves (melody) @ 70 (loop section 1) — 🎯 Play the verse melody.
 
+### 3.5 Song quest: Home on the Range
+- Tip — Song map: Home on the Range uses 4 chords: G, C, A7, D. The strum is Waltz DU. There are 4 different chord changes to learn — the trickiest is G ↔ A7. First the changes, then each part on a loop, then the whole song.
+- Chord changes: G ↔ C ↔ A7 ↔ D every 3 beats @ 60 — 🎯 Play every chord in the song, one after another. Check each string rings.
+- Chord changes: A7 ↔ D every 3 beats @ 60 — 🎯 This change comes up 2 times in the song.
+- Chord changes: D ↔ G every 3 beats @ 60 — 🎯 This change comes up 8 times in the song.
+- Chord changes: G ↔ C every 3 beats @ 60 — 🎯 This change comes up 6 times in the song.
+- Chord changes: G ↔ A7 every 3 beats @ 60 — 🎯 The trickiest change in this song — slow and smooth beats fast and messy.
+- Strum: Waltz DU on G @ 75 BPM (3/4) — 🎯 The song's strum, on G. 8 bars without stopping.
+- Song: Home on the Range (chords) @ 60 (loop section 1) — 🎯 Loop the verse until the changes feel easy.
+- Song: Home on the Range (chords) @ 60 (loop section 2) — 🎯 Loop the chorus until the changes feel easy.
+- Song: Home on the Range (chords) @ 75 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
+- Song: Home on the Range (chords) @ 100 — 🎯 Performance time — at the real tempo.
+
 **Unit test**
 - Song: Amazing Grace (melody) @ 80 — 🎯 Full melody.
 - Song: Home on the Range (chords) @ 100 — 🎯 Waltz DU strum.
@@ -111,6 +155,8 @@ Minor chords sound sad or spooky. Picking one string at a time (arpeggios).
 - Strum: Arpeggio on C @ 70 BPM — 🎯 B 3 2 3 1 3 2 3.
 
 ### 4.3 House of the Rising Sun
+- Tip — One finger, two strings: The small F asks one finger to hold down two strings at once. That is a tiny barre! Fingers learn this slowly, a little each day. Before the song, a one-minute finger gym: we start high up the neck, where the strings are softer and the frets are closer together.
+- Finger gym: one finger across 2 strings at fret 5 — ring check, then squeeze & rest — 🎯 Make every string ring, then do the squeezes. Stop if your hand gets sore.
 - Chord changes: D ↔ F every 3 beats @ 50 — 🎯 The hardest change in the song — go slow.
 - Song: House of the Rising Sun (chords) @ 60 — 🎯 Arpeggio picking all the way through.
 
@@ -118,6 +164,17 @@ Minor chords sound sad or spooky. Picking one string at a time (arpeggios).
 - Song: What Shall We Do with the Drunken Sailor (melody) @ 85 — 🎯 Play the melody.
 - Song: What Shall We Do with the Drunken Sailor (chords) @ 100 — 🎯 Down-up strum on Dm and C.
 - Echo level 4 — 2 perfect rounds
+
+### 4.5 Song quest: Scarborough Fair
+- Tip — Song map: Scarborough Fair uses 4 chords: Am, G, C, D. The strum is Waltz. There are 5 different chord changes to learn — the trickiest is Am ↔ G. First the changes, then each part on a loop, then the whole song.
+- Chord changes: Am ↔ G ↔ C ↔ D every 3 beats @ 60 — 🎯 Play every chord in the song, one after another. Check each string rings.
+- Chord changes: Am ↔ C every 3 beats @ 55 — 🎯 This change comes up 4 times in the song.
+- Chord changes: C ↔ D every 3 beats @ 55 — 🎯 This change comes up 2 times in the song.
+- Chord changes: C ↔ G every 3 beats @ 55 — 🎯 This change comes up 2 times in the song.
+- Chord changes: Am ↔ G every 3 beats @ 55 — 🎯 The trickiest change in this song — slow and smooth beats fast and messy.
+- Strum: Waltz on Am @ 70 BPM (3/4) — 🎯 The song's strum, on Am. 8 bars without stopping.
+- Song: Scarborough Fair (chords) @ 70 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
+- Song: Scarborough Fair (chords) @ 90 — 🎯 Performance time — at the real tempo.
 
 **Unit test**
 - Song: House of the Rising Sun (chords) @ 75 — 🎯 Clean arpeggios.
@@ -135,6 +192,8 @@ The strum behind thousands of pop songs, and the chord loop behind thousands mor
 
 ### 5.2 The four-chord loop
 - Tip — I–V–vi–IV: C – G – Am – F. This loop (numbers 1, 5, 6, 4 in the key) is in a huge number of pop songs. Learn it once, play hundreds of songs.
+- Finger gym: one finger across 2 strings at fret 1 — ring check, then squeeze & rest — 🎯 The small F barre, right where F lives. Both strings ringing?
+- Chord changes: F (easy shape) ↔ F (small shape) every 4 beats @ 50 — 🎯 Same chord, two sizes. Flatten your 1st finger to catch the high E string.
 - Chord changes: Am ↔ F every 4 beats @ 60 — 🎯 Keep the 1st finger on the B string, 1st fret!
 - Chord changes: G ↔ Am every 4 beats @ 60 — 🎯 Smooth switches.
 - Strum: D-DU-UDU on F @ 70 BPM — 🎯 4 bars on F.
@@ -147,6 +206,17 @@ The strum behind thousands of pop songs, and the chord loop behind thousands mor
 - Song: Demons (chords) @ 80 — 🎯 Speeding up!
 - Tip — Play by ear: Turn on 👂 By ear — the chord names disappear. Listen to the bass to know when to change.
 - Song: Demons (chords) @ 80 — 🎯 With By ear turned on.
+
+### 5.5 Song quest: Wildwood Flower
+- Tip — Song map: Wildwood Flower uses 3 chords: C, G, F. The strum is D-DU-UDU. There are 2 different chord changes to learn — the trickiest is C ↔ F. First the changes, then each part on a loop, then the whole song.
+- Chord changes: C ↔ G ↔ F every 4 beats @ 60 — 🎯 Play every chord in the song, one after another. Check each string rings.
+- Chord changes: C ↔ G every 4 beats @ 65 — 🎯 This change comes up 6 times in the song.
+- Chord changes: C ↔ F every 4 beats @ 65 — 🎯 The trickiest change in this song — slow and smooth beats fast and messy.
+- Strum: D-DU-UDU on C @ 80 BPM — 🎯 The song's strum, on C. 8 bars without stopping.
+- Song: Wildwood Flower (chords) @ 65 (loop section 1) — 🎯 Loop the a until the changes feel easy.
+- Song: Wildwood Flower (chords) @ 65 (loop section 2) — 🎯 Loop the b until the changes feel easy.
+- Song: Wildwood Flower (chords) @ 80 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
+- Song: Wildwood Flower (chords) @ 110 — 🎯 Performance time — at the real tempo.
 
 **Unit test**
 - Song: Demons (chords) @ 90 — 🎯 D-DU-UDU, no stopping, at 90.
@@ -161,6 +231,7 @@ Power chords and palm muting — the sound of rock and metal riffs.
 - Chord changes: E5 ↔ A5 every 2 beats @ 80 — 🎯 Strum only the low strings.
 - Chord changes: E5 ↔ G5 every 4 beats @ 70 — 🎯 G5 is a moving shape — 3rd fret.
 - Strum: Eighth downs on E5 @ 90 BPM — 🎯 All downstrokes, tight and even.
+- Finger gym: one finger across 3 strings at fret 5 — ring check, then squeeze & rest — 🎯 Three strings now. Moving power chords and this gym both build the strength for barre chords.
 
 ### 6.2 Palm muting
 - Tip — The chug: Rest the edge of your strumming hand on the strings right by the bridge. Strum and you get a tight "chug" instead of a ring. Lift your hand to let it ring out.
@@ -174,6 +245,20 @@ Power chords and palm muting — the sound of rock and metal riffs.
 ### 6.4 Bring your own riff
 - Tip — Rock songs you love: Ask a grown-up to add Enter Sandman or another rock favorite: Songs → Import → Ask an AI. Then come back and play it with the Palm-mute chug or Rock accent strum.
 - Song: Knight Riff (chords) @ 110 — 🎯 Faster!
+
+### 6.5 Song quest: Knight Riff ★★
+- Tip — Level up!: Songs with stars have harder levels. Knight Riff ★★ slides the same two-finger power chord all over the neck — your 1st finger leads and the shape follows. That sliding is exactly how barre chords move.
+- Tip — Song map: Knight Riff (★★ Chromatic climb) uses 7 chords: E5, G5, A5, Bb5, C5, D5, B5. The strum is Rock accent. There are 8 different chord changes to learn — the trickiest is C5 ↔ D5. First the changes, then each part on a loop, then the whole song.
+- Chord changes: E5 ↔ G5 ↔ A5 ↔ Bb5 ↔ C5 ↔ D5 ↔ B5 every 4 beats @ 60 — 🎯 Play every chord in the song, one after another. Check each string rings.
+- Chord changes: E5 ↔ G5 every 2 beats @ 65 — 🎯 This change comes up 9 times in the song.
+- Chord changes: A5 ↔ Bb5 every 2 beats @ 65 — 🎯 This change comes up 3 times in the song.
+- Chord changes: G5 ↔ A5 every 2 beats @ 65 — 🎯 This change comes up 9 times in the song.
+- Chord changes: C5 ↔ D5 every 2 beats @ 65 — 🎯 The trickiest change in this song — slow and smooth beats fast and messy.
+- Strum: Rock accent on E5 @ 80 BPM — 🎯 The song's strum, on E5. 8 bars without stopping.
+- Song: Knight Riff ★★ (chords) @ 65 (loop section 1) — 🎯 Loop the riff until the changes feel easy.
+- Song: Knight Riff ★★ (chords) @ 65 (loop section 2) — 🎯 Loop the chorus until the changes feel easy.
+- Song: Knight Riff ★★ (chords) @ 80 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
+- Song: Knight Riff ★★ (chords) @ 120 — 🎯 Performance time — at the real tempo.
 
 **Unit test**
 - Song: Knight Riff (chords) @ 120 — 🎯 Full speed, tight chugs.
@@ -191,6 +276,7 @@ Percussive chucks, offbeats, swing, and the 12-bar blues.
 ### 7.2 Offbeat
 - Tip — Reggae feel: Strum only on the "ands". Your hand still moves down on the beat — just above the strings — then catches the strings on the way up.
 - Strum: Offbeat on Am @ 80 BPM — 🎯 8 bars, only the ands.
+- Finger gym: one finger across 4 strings at fret 5 — ring check, then squeeze & rest — 🎯 Four strings. Roll your finger onto its bony edge.
 - Echo level 5 — 2 perfect rounds
 
 ### 7.3 Swing & the blues
@@ -202,32 +288,288 @@ Percussive chucks, offbeats, swing, and the 12-bar blues.
 - Song: Midnight Special (chords) @ 95 — 🎯 D-DU-UDU groove.
 - Song: Will the Circle Be Unbroken (chords) @ 100 — 🎯 Keep it driving.
 
+### 7.5 Song quest: St. James Infirmary Blues
+- Tip — Song map: St. James Infirmary Blues uses 4 chords: Am, E7, Dm, F. The strum is Shuffle. There are 5 different chord changes to learn — the trickiest is F ↔ E7. First the changes, then each part on a loop, then the whole song.
+- Chord changes: Am ↔ E7 ↔ Dm ↔ F every 4 beats @ 60 — 🎯 Play every chord in the song, one after another. Check each string rings.
+- Chord changes: Am ↔ E7 every 4 beats @ 55 — 🎯 This change comes up 12 times in the song.
+- Chord changes: Dm ↔ E7 every 4 beats @ 55 — 🎯 This change comes up 2 times in the song.
+- Chord changes: Am ↔ F every 4 beats @ 55 — 🎯 This change comes up 2 times in the song.
+- Chord changes: F ↔ E7 every 4 beats @ 55 — 🎯 The trickiest change in this song — slow and smooth beats fast and messy.
+- Strum: Shuffle on Am @ 70 BPM — 🎯 The song's strum, on Am. 8 bars without stopping.
+- Song: St. James Infirmary Blues (chords) @ 70 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
+- Song: St. James Infirmary Blues (chords) @ 95 — 🎯 Performance time — at the real tempo.
+
 **Unit test**
 - Song: Twelve-Bar Shuffle (chords) @ 100 — 🎯 Swing feel, no lost bars.
 - Song: Wabash Cannonball (chords) @ 120 — 🎯 Full speed.
 
-## Unit 8: Barre chords 🏰
+# 🛡️ Knight stage
 
-One finger across all the strings. Unlocks every key — and the big rock songs.
+_Intermediate: colour chords, walking bass lines, and barre chords — one small step at a time._
 
-### 8.1 The F challenge
-- Tip — Barre basics: Lay your 1st finger flat across the strings, close to the fret, using the bony side. Thumb behind the neck. Press firm — then check each string rings. It takes weeks; that's normal!
-- Chord changes: C ↔ F every 4 beats @ 50 — 🎯 Try the full barre F if you can.
-- Chord changes: F ↔ G every 4 beats @ 50 — 🎯 Same barre shape, moved up 2 frets for G.
+## Unit 8: Colour chords 🎨
 
-### 8.2 B minor
-- Tip — Bm: Bm is an A-minor shape with a barre at the 2nd fret. Skip the low E string.
-- Chord changes: Bm ↔ G every 4 beats @ 50 — 🎯 Smooth switches.
-- Chord changes: Bm ↔ D every 4 beats @ 50 — 🎯 Smooth switches.
+Sus and add9 chords: move one finger and a plain chord starts to shimmer. Boss songs: Drawbridge and Stained Glass.
 
-### 8.3 Castle Climb
+### 8.1 Sus chords
+- Tip — Suspended!: A sus chord swaps one note of the chord for its neighbour, so it sounds like it is hanging in the air, waiting to come home. From D: add your pinky on the high E string, 3rd fret (Dsus4). Take it off again (D). Lift your middle finger so the high E string rings open (Dsus2). One finger moves, the rest stay put.
+- Chord changes: D ↔ Dsus4 every 2 beats @ 70 — 🎯 Only the pinky moves.
+- Chord changes: D ↔ Dsus2 every 2 beats @ 70 — 🎯 Only the middle finger lifts.
+- Chord changes: A ↔ Asus4 every 2 beats @ 70 — 🎯 Pinky on the B string, 3rd fret.
+- Chord changes: A ↔ Asus2 every 2 beats @ 70 — 🎯 Lift one finger: the B string rings open.
+- Song: Drawbridge (chords) @ 65 (loop section 1) — 🎯 Loop the verse — hear the sus chords wobble.
+
+### 8.2 Song quest: Drawbridge
+- Tip — Song map: Drawbridge uses 7 chords: D, Dsus4, Dsus2, A, Asus4, A7, G. The strum is Folk. There are 10 different chord changes to learn — the trickiest is Asus4 ↔ G. First the changes, then each part on a loop, then the whole song.
+- Chord changes: D ↔ Dsus4 ↔ Dsus2 ↔ A ↔ Asus4 ↔ A7 ↔ G every 4 beats @ 60 — 🎯 Play every chord in the song, one after another. Check each string rings.
+- Chord changes: D ↔ A every 2 beats @ 55 — 🎯 This change comes up 2 times in the song.
+- Chord changes: A7 ↔ D every 2 beats @ 55 — 🎯 This change comes up 2 times in the song.
+- Chord changes: G ↔ D every 4 beats @ 55 — 🎯 This change comes up 2 times in the song.
+- Chord changes: Asus4 ↔ G every 4 beats @ 55 — 🎯 The trickiest change in this song — slow and smooth beats fast and messy.
+- Strum: Folk on D @ 70 BPM — 🎯 The song's strum, on D. 8 bars without stopping.
+- Song: Drawbridge (chords) @ 55 (loop section 1) — 🎯 Loop the verse until the changes feel easy.
+- Song: Drawbridge (chords) @ 55 (loop section 2) — 🎯 Loop the chorus until the changes feel easy.
+- Song: Drawbridge (chords) @ 70 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
+- Song: Drawbridge (chords) @ 100 — 🎯 Performance time — at the real tempo.
+
+### 8.3 Anchor fingers
+- Tip — Drop the anchor: G, Cadd9, Em7 and Dsus4 all keep a finger on the high E string, 3rd fret. Leave it down like an anchor and move the other fingers around it. Your changes get faster, and the chords melt into each other.
+- Chord changes: G ↔ Cadd9 every 4 beats @ 70 — 🎯 Two fingers hop over one string each. The anchor stays.
+- Chord changes: Cadd9 ↔ Dsus4 every 4 beats @ 65 — 🎯 Anchor down the whole time.
+- Chord changes: Em7 ↔ Cadd9 every 4 beats @ 65 — 🎯 Smooth switches.
+- Chord changes: G ↔ Cadd9 ↔ Em7 ↔ Dsus4 every 4 beats @ 70 — 🎯 Round and round without lifting the anchor.
+- Finger gym: one finger across 4 strings at fret 3 — ring check, then squeeze & rest — 🎯 Moving the gym down the neck: fret 3 is a bit stiffer than fret 5.
+
+### 8.4 Song quest: Stained Glass
+- Tip — Song map: Stained Glass uses 5 chords: G, Cadd9, Dsus4, Em7, D. The strum is D-DU-UDU. There are 8 different chord changes to learn — the trickiest is G ↔ Dsus4. First the changes, then each part on a loop, then the whole song.
+- Chord changes: G ↔ Cadd9 ↔ Dsus4 ↔ Em7 ↔ D every 4 beats @ 60 — 🎯 Play every chord in the song, one after another. Check each string rings.
+- Chord changes: Dsus4 ↔ Em7 every 4 beats @ 55 — 🎯 This change comes up 3 times in the song.
+- Chord changes: Cadd9 ↔ Dsus4 every 4 beats @ 55 — 🎯 This change comes up 2 times in the song.
+- Chord changes: G ↔ Cadd9 every 4 beats @ 55 — 🎯 This change comes up 6 times in the song.
+- Chord changes: G ↔ Dsus4 every 4 beats @ 55 — 🎯 The trickiest change in this song — slow and smooth beats fast and messy.
+- Strum: D-DU-UDU on G @ 70 BPM — 🎯 The song's strum, on G. 8 bars without stopping.
+- Song: Stained Glass (chords) @ 55 (loop section 1) — 🎯 Loop the verse until the changes feel easy.
+- Song: Stained Glass (chords) @ 55 (loop section 2) — 🎯 Loop the chorus until the changes feel easy.
+- Song: Stained Glass (chords) @ 70 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
+- Song: Stained Glass (chords) @ 100 — 🎯 Performance time — at the real tempo.
+
+### 8.5 Old songs, new colours
+- Tip — Star levels: Songs with ★★ next to their name have a harder level with richer chords. Open a song and tap the stars to switch. You already know how these songs go — now dress them up.
+- Chord changes: G ↔ Gsus4 every 4 beats @ 65 — 🎯 One finger lands on the B string, 1st fret.
+- Song: Red River Valley ★★ (chords) @ 70 — 🎯 Sus colours, pop strum.
+- Chord changes: Am ↔ Asus2 every 3 beats @ 65 — 🎯 Lift your 1st finger and let the B string ring.
+- Song: Scarborough Fair ★★ (chords) @ 65 — 🎯 Picked, with sus and maj7 colours.
+
+**Unit test**
+- Song: Stained Glass (chords) @ 100 — 🎯 The anchor never lifts.
+- Song: Drawbridge ★★ (chords) @ 90 — 🎯 Two chords in a bar.
+- Song: Red River Valley ★★ (chords) @ 95 — 🎯 Full speed.
+
+## Unit 9: Sevenths & walking bass 🎷
+
+Dreamy seventh chords, and slash chords that make the bass line walk. Boss songs: Moonlit Moat and Moat Walk.
+
+### 9.1 Dreamy sevenths
+- Tip — Four-note chords: A seventh chord adds one more note to a plain chord. Maj7 chords (Cmaj7, Fmaj7) sound dreamy. Minor 7 chords (Am7, Dm7, Em7) sound soft and jazzy. Plain 7 chords (G7, E7) sound restless — they want to move on to the next chord. Many are EASIER to hold than the plain chord: Cmaj7 is C with a finger lifted.
+- Chord changes: Cmaj7 ↔ Fmaj7 every 4 beats @ 60 — 🎯 The whole shape slides over one string.
+- Chord changes: Am7 ↔ Dm7 every 4 beats @ 60 — 🎯 In Dm7 your 1st finger holds two strings — a tiny barre!
+- Chord changes: Dm7 ↔ G7 every 4 beats @ 60 — 🎯 Keep the 1st finger on the high E string, 1st fret.
+- Strum: Half time on Cmaj7 @ 60 BPM — 🎯 Let every string ring for two beats.
+
+### 9.2 Song quest: Moonlit Moat
+- Tip — Song map: Moonlit Moat uses 7 chords: Cmaj7, Fmaj7, Am7, Dm7, G7, Em7, G7sus4. The strum is Half time. There are 9 different chord changes to learn — the trickiest is Em7 ↔ Dm7. First the changes, then each part on a loop, then the whole song.
+- Chord changes: Cmaj7 ↔ Fmaj7 ↔ Am7 ↔ Dm7 ↔ G7 ↔ Em7 ↔ G7sus4 every 4 beats @ 60 — 🎯 Play every chord in the song, one after another. Check each string rings.
+- Chord changes: Cmaj7 ↔ Fmaj7 every 4 beats @ 50 — 🎯 This change comes up 7 times in the song.
+- Chord changes: Dm7 ↔ G7 every 4 beats @ 50 — 🎯 This change comes up 3 times in the song.
+- Chord changes: Fmaj7 ↔ Em7 every 4 beats @ 50 — 🎯 This change comes up 2 times in the song.
+- Chord changes: Em7 ↔ Dm7 every 4 beats @ 50 — 🎯 The trickiest change in this song — slow and smooth beats fast and messy.
+- Strum: Half time on Cmaj7 @ 60 BPM — 🎯 The song's strum, on Cmaj7. 8 bars without stopping.
+- Song: Moonlit Moat (chords) @ 50 (loop section 1) — 🎯 Loop the verse until the changes feel easy.
+- Song: Moonlit Moat (chords) @ 50 (loop section 2) — 🎯 Loop the bridge until the changes feel easy.
+- Song: Moonlit Moat (chords) @ 60 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
+- Song: Moonlit Moat (chords) @ 80 — 🎯 Performance time — at the real tempo.
+
+### 9.3 Walking bass
+- Tip — Slash chords: C/B means "a C chord with B as the lowest note". The chord stays (mostly) the same while the bass note walks down a step: C, C/B, Am, Am/G, F. Listen to the bass in the band — that is the line you are playing.
+- Chord changes: C ↔ C/B every 4 beats @ 60 — 🎯 Only the finger on the A string moves: 3rd fret to 2nd.
+- Chord changes: Am ↔ Am/G every 4 beats @ 60 — 🎯 Add the low E string, 3rd fret, with your pinky or ring finger.
+- Chord changes: G ↔ D/F# every 4 beats @ 55 — 🎯 D with F# in the bass — low E string, 2nd fret (thumb over the top, or 1st finger).
+- Chord changes: D/F# ↔ Em every 4 beats @ 55 — 🎯 The bass steps down from F# to open E.
+- Song: Moat Walk (chords) @ 60 (loop section 1) — 🎯 Hear the bass walk down the stairs.
+
+### 9.4 Song quest: Moat Walk
+- Tip — Song map: Moat Walk uses 11 chords: C, C/B, Am, Am/G, F, C/E, Dm7, G7, G, Em7, G/B. The strum is Folk. There are 14 different chord changes to learn — the trickiest is F ↔ C/E. First the changes, then each part on a loop, then the whole song.
+- Chord changes: Dm7 ↔ G7 every 4 beats @ 55 — 🎯 This change comes up 3 times in the song.
+- Chord changes: Am/G ↔ F every 4 beats @ 55 — 🎯 This change comes up 2 times in the song.
+- Chord changes: G7 ↔ C every 4 beats @ 55 — 🎯 This change comes up 2 times in the song.
+- Chord changes: F ↔ C/E every 4 beats @ 55 — 🎯 The trickiest change in this song — slow and smooth beats fast and messy.
+- Strum: Folk on C @ 70 BPM — 🎯 The song's strum, on C. 8 bars without stopping.
+- Song: Moat Walk (chords) @ 55 (loop section 1) — 🎯 Loop the verse until the changes feel easy.
+- Song: Moat Walk (chords) @ 55 (loop section 2) — 🎯 Loop the chorus until the changes feel easy.
+- Song: Moat Walk (chords) @ 70 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
+- Song: Moat Walk (chords) @ 100 — 🎯 Performance time — at the real tempo.
+
+### 9.5 Old songs, new clothes
+- Song: Amazing Grace ★★ (chords) @ 65 — 🎯 G7 leads to C, D7 leads home.
+- Song: Auld Lang Syne ★★ (chords) @ 65 — 🎯 Walking bass: G – F# – E.
+- Song: House of the Rising Sun ★★★ (chords) @ 55 — 🎯 The famous bass line, picked.
+- Finger gym: one finger across 5 strings at fret 3 — ring check, then squeeze & rest — 🎯 Five strings at fret 3. You are getting close!
+
+### 9.6 Song quest: Wayfaring Stranger ★★
+- Tip — Song map: Wayfaring Stranger (★★ Sus colours) uses 8 chords: Am, Asus2, Dm, Dm7, E7, Fmaj7, C, Esus4. The strum is D-DU-UDU. There are 10 different chord changes to learn — the trickiest is Dm7 ↔ E7. First the changes, then each part on a loop, then the whole song.
+- Chord changes: Am ↔ Asus2 ↔ Dm ↔ Dm7 ↔ E7 ↔ Fmaj7 ↔ C ↔ Esus4 every 4 beats @ 60 — 🎯 Play every chord in the song, one after another. Check each string rings.
+- Chord changes: Dm7 ↔ Am every 4 beats @ 55 — 🎯 This change comes up 3 times in the song.
+- Chord changes: Fmaj7 ↔ C every 4 beats @ 55 — 🎯 This change comes up 2 times in the song.
+- Chord changes: E7 ↔ Am every 4 beats @ 55 — 🎯 This change comes up 3 times in the song.
+- Chord changes: Dm7 ↔ E7 every 4 beats @ 55 — 🎯 The trickiest change in this song — slow and smooth beats fast and messy.
+- Strum: D-DU-UDU on Am @ 70 BPM — 🎯 The song's strum, on Am. 8 bars without stopping.
+- Song: Wayfaring Stranger ★★ (chords) @ 55 (loop section 1) — 🎯 Loop the verse until the changes feel easy.
+- Song: Wayfaring Stranger ★★ (chords) @ 55 (loop section 2) — 🎯 Loop the chorus until the changes feel easy.
+- Song: Wayfaring Stranger ★★ (chords) @ 70 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
+- Song: Wayfaring Stranger ★★ (chords) @ 90 — 🎯 Performance time — at the real tempo.
+
+**Unit test**
+- Song: Moat Walk (chords) @ 100 — 🎯 Bass line walking, no stops.
+- Song: Greensleeves ★★ (chords) @ 85 — 🎯 F slipping down to E.
+- Song: Auld Lang Syne ★★ (chords) @ 85 — 🎯 Full speed.
+
+## Unit 10: Barre bootcamp 🏋️
+
+Climb the barre ladder one rung at a time: easy shape, small shape, then full barres high up the neck where they are easiest.
+
+### 10.1 The F ladder
+- Tip — Three sizes of F: Nobody gets a full barre chord in a day — it takes weeks of small steps, and that is normal. So F is a ladder. Rung 1, Easy: three fingers, high E string open. Rung 2, Small: flatten your 1st finger over the top two strings. Rung 3, Full: one finger across all six. The "Barre chords" switch sets which size every song shows you. Move up when a rung feels easy — and move back down any time.
+- Chord changes: C ↔ F (easy shape) every 4 beats @ 60 — 🎯 Two fingers each hop over one string.
+- Chord changes: F (easy shape) ↔ F (small shape) every 4 beats @ 50 — 🎯 Flatten the 1st finger to catch both top strings.
+- Finger gym: one finger across 2 strings at fret 1 — ring check, then squeeze & rest — 🎯 The same two strings, on their own. Both ringing?
+- Chord changes: C ↔ F (small shape) every 4 beats @ 50 — 🎯 Land the little barre first, then the other fingers.
+
+### 10.2 The B minor ladder
+- Tip — Three sizes of Bm: Bm has a ladder too. Easy: the Bm7 shape — three fingers and lots of open strings. Small: four strings, four fingers, no barre at all. Full: an A-minor shape with a barre at the 2nd fret.
+- Chord changes: D ↔ Bm (easy shape) every 4 beats @ 60 — 🎯 Smooth switches.
+- Chord changes: Bm (easy shape) ↔ Bm (small shape) every 4 beats @ 50 — 🎯 Same chord, the next rung up.
+- Finger gym: one finger across 3 strings at fret 2 — ring check, then squeeze & rest — 🎯 Three strings at fret 2 — right where the Bm barre will go.
+- Chord changes: G ↔ Bm (small shape) every 4 beats @ 50 — 🎯 A big jump. Look at where you are going!
+
+### 10.3 Castle Climb
+- Tip — Your size, your song: Castle Climb has F and Bm. Play it at whatever size your Barre switch is on — the band plays the same shapes you do.
 - Song: Castle Climb (chords) @ 65 (loop section 1) — 🎯 Loop the verse.
 - Song: Castle Climb (chords) @ 75 — 🎯 The bridge has Bm!
 
-### 8.4 Big rock songs
-- Tip — Your favorites: Barre chords unlock songs like Sweet Child O' Mine and You Give Love a Bad Name. Ask a grown-up to import them (Songs → Import → Ask an AI), then play them here.
-- Song: Castle Climb (chords) @ 90 — 🎯 Getting faster!
+### 10.4 Barres are easier up high
+- Tip — Start at fret 5: A secret: F is the HARDEST place on the whole guitar to play a barre, because the 1st fret is right next to the nut where the strings are stiffest. The very same shape at the 5th fret is an A chord, and it takes much less squeeze. So we learn the full barre up there first, then walk it down.
+- Finger gym: one finger across 5 strings at fret 5 — ring check, then squeeze & rest — 🎯 Five strings at fret 5.
+- Finger gym: one finger across 6 strings at fret 5 — ring check, then squeeze & rest — 🎯 All six! Check them one by one — the G string is usually the last to ring.
+- Chord changes: E ↔ A (full barre) every 4 beats @ 50 — 🎯 Play E with fingers 2-3-4, then slide the whole shape up and lay your 1st finger down behind it.
+
+### 10.5 Walk it down
+- Tip — One shape, many chords: Slide the barre shape down two frets and A becomes G. Two more and it is... almost F. Each step toward the nut needs a little more squeeze, so take a rest between tries.
+- Chord changes: A (full barre) ↔ G (full barre) every 4 beats @ 50 — 🎯 Keep the shape, loosen your grip, slide.
+- Finger gym: one finger across 6 strings at fret 3 — ring check, then squeeze & rest — 🎯 All six strings at fret 3.
+- Chord changes: G (full barre) ↔ F (full barre) every 4 beats @ 45 — 🎯 Down to the 1st fret. A few clean strums is a win!
+- Chord changes: F (small shape) ↔ F (full barre) every 4 beats @ 45 — 🎯 The last rung of the ladder.
+
+### 10.6 Song quest: Canon in D
+- Tip — A barre workout in disguise: Canon in D has Bm and F#m. Set the Barre switch to Small for now: F#m becomes one finger across the top three strings.
+- Tip — Song map: Canon in D uses 5 chords: D, A, Bm, F#m, G. The strum is Half time. There are 6 different chord changes to learn — the trickiest is F#m ↔ G. First the changes, then each part on a loop, then the whole song.
+- Chord changes: D ↔ A ↔ Bm ↔ F#m ↔ G every 4 beats @ 60 — 🎯 Play every chord in the song, one after another. Check each string rings.
+- Chord changes: A ↔ Bm every 4 beats @ 50 — 🎯 This change comes up 4 times in the song.
+- Chord changes: G ↔ D every 4 beats @ 50 — 🎯 This change comes up 8 times in the song.
+- Chord changes: G ↔ A every 4 beats @ 50 — 🎯 This change comes up 4 times in the song.
+- Chord changes: F#m ↔ G every 4 beats @ 50 — 🎯 The trickiest change in this song — slow and smooth beats fast and messy.
+- Strum: Half time on D @ 60 BPM — 🎯 The song's strum, on D. 8 bars without stopping.
+- Song: Canon in D (chords) @ 60 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
+- Song: Canon in D (chords) @ 90 — 🎯 Performance time — at the real tempo.
 
 **Unit test**
-- Song: Castle Climb (chords) @ 100 — 🎯 All barre chords ringing.
-- Chord changes: F ↔ C every 2 beats @ 70 — 🎯 For one minute.
+- Song: Castle Climb (chords) @ 90 — 🎯 Small shapes are fine — keep it flowing.
+- Finger gym: one finger across 6 strings at fret 1 — ring check, then squeeze & rest — 🎯 The full barre at fret 1. Can you make at least five strings ring?
+- Chord changes: C ↔ F (small shape) every 2 beats @ 70 — 🎯 For one minute.
+
+## Unit 11: Full barre chords 🏰
+
+One finger across all the strings. Unlocks every key — and the big rock songs. Boss song: Castle Climb ★★★.
+
+### 11.1 The big F
+- Tip — Barre basics: Lay your 1st finger flat, close to the fret, on its bony side. Thumb behind the neck. Pull back with your arm instead of pinching. Land the barre first, then add the other fingers. If it buzzes, move the finger a hair closer to the fret before you squeeze harder.
+- Finger gym: one finger across 6 strings at fret 1 — ring check, then squeeze & rest — 🎯 Warm up: all six strings at fret 1.
+- Chord changes: F (full barre) ↔ C every 4 beats @ 50 — 🎯 Keep your 3rd finger in mind — it only moves one string.
+- Chord changes: Am ↔ F (full barre) every 4 beats @ 50 — 🎯 The change from Demons, full size.
+- Tip — Flip the switch: When the full F rings most of the time, set the Barre switch to Full and every song will show full barres. Tired hand? Flip it back to Small. Knights rest too.
+- Song: Demons (chords) @ 65 (loop section 1) — 🎯 Loop the intro with a full barre F.
+
+### 11.2 Bm and the A shape
+- Tip — The other barre shape: Full Bm is an A-minor shape pushed up two frets, with your 1st finger barring the 2nd fret from the A string down. Skip the low E string. This "A shape" is the second barre family — with these two shapes you can play any chord.
+- Finger gym: one finger across 5 strings at fret 2 — ring check, then squeeze & rest — 🎯 Five strings at fret 2: the Bm barre.
+- Chord changes: Bm (small shape) ↔ Bm (full barre) every 4 beats @ 50 — 🎯 Add the barre underneath the shape you know.
+- Chord changes: D ↔ Bm (full barre) every 4 beats @ 50 — 🎯 Smooth switches.
+- Chord changes: Bm (full barre) ↔ G every 4 beats @ 50 — 🎯 Smooth switches.
+- Song: Swing Low, Sweet Chariot ★★ (chords) @ 65 — 🎯 One Bm per time through. Make it count.
+
+### 11.3 One shape, every chord
+- Tip — Major to minor: Play the F barre shape and lift your 2nd finger: that is F minor. Slide either one up the neck: fret 2 is F#, fret 3 is G, fret 5 is A. One shape gives you twelve major chords and twelve minor ones.
+- Chord changes: F (full barre) ↔ Fm (full barre) every 4 beats @ 50 — 🎯 Lift one finger, keep the barre.
+- Chord changes: F#m (full barre) ↔ A every 4 beats @ 50 — 🎯 F#m is the minor barre at fret 2.
+- Chord changes: F (full barre) ↔ G (full barre) ↔ A (full barre) every 4 beats @ 50 — 🎯 Slide the same shape: frets 1, 3, 5.
+- Song: When the Saints Go Marching In ★★ (chords) @ 85 — 🎯 F turns into Fm — the gospel move.
+
+### 11.4 Song quest: Castle Climb ★★★
+- Tip — Song map: Castle Climb (★★★ Barre tower) uses 7 chords: Am, F, C, G, Em, Dm, Bm. The strum is D-DU-UDU. There are 10 different chord changes to learn — the trickiest is G ↔ Am. First the changes, then each part on a loop, then the whole song.
+- Chord changes: Am ↔ F (full barre) ↔ C ↔ G (full barre) ↔ Em ↔ Dm ↔ Bm (full barre) every 4 beats @ 60 — 🎯 Play every chord in the song, one after another. Check each string rings.
+- Chord changes: Am ↔ F (full barre) every 4 beats @ 50 — 🎯 This change comes up 7 times in the song.
+- Chord changes: F (full barre) ↔ G (full barre) every 4 beats @ 50 — 🎯 This change comes up 9 times in the song.
+- Chord changes: C ↔ G (full barre) every 4 beats @ 50 — 🎯 This change comes up 4 times in the song.
+- Chord changes: G (full barre) ↔ Am every 4 beats @ 50 — 🎯 The trickiest change in this song — slow and smooth beats fast and messy.
+- Strum: D-DU-UDU on Am @ 65 BPM — 🎯 The song's strum, on Am. 8 bars without stopping.
+- Song: Castle Climb ★★★ (chords) @ 50 (loop section 1) — 🎯 Loop the verse until the changes feel easy.
+- Song: Castle Climb ★★★ (chords) @ 50 (loop section 2) — 🎯 Loop the chorus until the changes feel easy.
+- Song: Castle Climb ★★★ (chords) @ 50 (loop section 3) — 🎯 Loop the bridge until the changes feel easy.
+- Song: Castle Climb ★★★ (chords) @ 65 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
+- Song: Castle Climb ★★★ (chords) @ 100 — 🎯 Performance time — at the real tempo.
+
+### 11.5 Song quest: Canon in D ★★
+- Tip — Full size: Set the Barre switch to Full for this one: Bm and F#m are both barre chords now, and slash chords make the bass walk down.
+- Tip — Song map: Canon in D (★★ Bass line) uses 7 chords: D, A/C#, Bm, F#m/A, G, D/F#, A. The strum is Folk. There are 7 different chord changes to learn — the trickiest is F#m/A ↔ G. First the changes, then each part on a loop, then the whole song.
+- Chord changes: D ↔ A/C# ↔ Bm ↔ F#m/A ↔ G ↔ D/F# ↔ A every 4 beats @ 60 — 🎯 Play every chord in the song, one after another. Check each string rings.
+- Chord changes: G ↔ D/F# every 4 beats @ 50 — 🎯 This change comes up 8 times in the song.
+- Chord changes: D ↔ A/C# every 4 beats @ 50 — 🎯 This change comes up 4 times in the song.
+- Chord changes: A/C# ↔ Bm every 4 beats @ 50 — 🎯 This change comes up 4 times in the song.
+- Chord changes: F#m/A ↔ G every 4 beats @ 50 — 🎯 The trickiest change in this song — slow and smooth beats fast and messy.
+- Strum: Folk on D @ 60 BPM — 🎯 The song's strum, on D. 8 bars without stopping.
+- Song: Canon in D ★★ (chords) @ 60 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
+- Song: Canon in D ★★ (chords) @ 90 — 🎯 Performance time — at the real tempo.
+
+### 11.6 Big rock songs
+- Tip — Your favorites: Barre chords unlock songs like Sweet Child O' Mine and You Give Love a Bad Name. Ask a grown-up to import them (Songs → Import → Ask an AI), then open the song and tap 🎯 Learn it — the app builds a lesson from that song's own chord changes.
+- Song: Castle Climb ★★★ (chords) @ 90 — 🎯 Getting faster!
+
+**Unit test**
+- Song: Castle Climb ★★★ (chords) @ 100 — 🎯 All barre chords ringing.
+- Chord changes: F (full barre) ↔ C every 2 beats @ 70 — 🎯 For one minute.
+- Song: Canon in D ★★ (chords) @ 90 — 🎯 Round and round, bass line walking.
+
+# Song levels
+
+| Song | ★ | ★★ | ★★★ |
+|---|---|---|---|
+| Twinkle, Twinkle, Little Star | Basic — All downs; C F G | Colour chords — Folk; C F Dm7 G7 C/E |  |
+| Oh! Susanna | Basic — Folk; C G F | Sevenths — D-DU-UDU; C G7 F Fmaj7 |  |
+| When the Saints Go Marching In | Basic — Folk; C G C7 F | Gospel sevenths — D-DU-UDU; C G G7 C7 F Fm |  |
+| Amazing Grace | Basic — Waltz; G C D | Sevenths and a minor — Waltz DU; G G7 C Em D7 | Fingerpicked — Arpeggio 3/4; G G7 C Em D7 |
+| Red River Valley | Basic — Folk; G D C | Sus colours — D-DU-UDU; G Gsus4 D7 D Dsus4 G7 C Cadd9 |  |
+| Swing Low, Sweet Chariot | Basic — Folk; D G A | Gospel — D-DU-UDU; D G Bm Em A7 |  |
+| Auld Lang Syne | Basic — Folk; G D C Em | Walking bass — Folk; G D/F# G7 C Em D7 |  |
+| Will the Circle Be Unbroken | Basic — D-DU-UDU; G C D | Bluegrass sevenths — Chuck; G G7 C Em A7 D7 |  |
+| House of the Rising Sun | Basic — Arpeggio 3/4; Am C D F E | Sevenths — Arpeggio 3/4; Am C D F E E7 | The famous bass line — Arpeggio 3/4; Am C/G D/F# F E E7 |
+| Greensleeves | Basic — Waltz; Am C G Em E | F and E7 — Waltz DU; Am C G Em F E E7 | Fingerpicked — Arpeggio 3/4; Am C G Em Fmaj7 E E7 |
+| Scarborough Fair | Basic — Waltz; Am G C D | Sus colours — Arpeggio 3/4; Am Asus2 G C Cmaj7 D G6 |  |
+| Wayfaring Stranger | Basic — Folk; Am Dm E7 F C E | Sus colours — D-DU-UDU; Am Asus2 Dm Dm7 E7 Fmaj7 C Esus4 |  |
+| St. James Infirmary Blues | Basic — Shuffle; Am E7 Dm F | Bass walk — Shuffle; Am E7 Dm7 Am/G F7 |  |
+| Canon in D | Basic — Half time; D A Bm F#m G | Bass line — Folk; D A/C# Bm F#m/A G D/F# A |  |
+| Drawbridge | Basic — Folk; D Dsus4 Dsus2 A Asus4 A7 G | Double time — D-DU-UDU; D Dsus4 Dsus2 A Asus4 Asus2 A7 G A7sus4 |  |
+| Stained Glass | Basic — D-DU-UDU; G Cadd9 Dsus4 Em7 D | With bass walks — Chuck; G Cadd9 G/B Dsus4 Em7 D/F# D |  |
+| Moonlit Moat | Basic — Half time; Cmaj7 Fmaj7 Am7 Dm7 G7 Em7 G7sus4 | Offbeat sway — Offbeat; Cmaj7 Fmaj7 Am7 Dm7 G7sus4 G7 Em7 E7 |  |
+| Knight Riff | Basic — Palm-mute chug; E5 G5 A5 | Chromatic climb — Rock accent; E5 G5 A5 Bb5 C5 D5 B5 |  |
+| Twelve-Bar Shuffle | Basic — Shuffle; A7 D7 E7 | Quick change — Shuffle; A7 D7 E7 | Blues in E — Shuffle; E7 A7 B7 |
+| Castle Climb | Basic — D-DU-UDU; Am F C G Em Dm Bm | Colour climb — D-DU-UDU; Am7 Fmaj7 C G Gsus4 Em7 Am Csus4 Dm7 Bm7 | Barre tower — D-DU-UDU; Am F (full barre) C G (full barre) Em Dm Bm (full barre) |
+| Demons | Basic — D-DU-UDU; C G Am F | Smooth bass — Chuck; C G/B Am F Cadd9 G Am7 Fmaj7 |  |

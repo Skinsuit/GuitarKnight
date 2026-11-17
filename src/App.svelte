@@ -6,6 +6,7 @@
   import Songs from './Songs.svelte';
   import Echo from './Echo.svelte';
   import Quest from './Quest.svelte';
+  import { session } from './prefs.svelte.js';
 
   let profiles = $state(load() ?? [
     { id: 1, name: 'Player 1', color: '#e4572e', minutes: 0 },
@@ -35,7 +36,7 @@
     {#if tab === 'quest'}{#key current.id}<Quest profile={current} />{/key}{:else if tab === 'tuner'}<Tuner />{:else if tab === 'rhythm'}<Metronome onminute={addMinute} />{:else if tab === 'songs'}<Songs />{:else}<Echo />{/if}
     <p class="stat">Practice time: <b>{current.minutes}</b> min</p>
   {:else}
-    <ProfilePicker bind:profiles onpick={(p) => (current = p)} />
+    <ProfilePicker bind:profiles onpick={(p) => { current = p; session.profile = p; }} />
   {/if}
 </main>
 
