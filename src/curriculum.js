@@ -1,6 +1,7 @@
-// GuitarKnight curriculum. Two stages:
+// GuitarKnight curriculum. Two stages, plus seasonal bonus units:
 //   Squire (beginner):     units 1–7  — open chords, strums, melody reading
 //   Knight (intermediate): units 8–11 — colour chords, slash chords, and barre chords in small steps
+//   Bonus:                 seasonal songbooks (Christmas carols) — open any time
 // Lessons are ~10–15 minutes. Nothing is locked: any lesson can be opened, skipped,
 // or a whole unit can be "tested out" of.
 //
@@ -39,7 +40,8 @@ function songQuest(id, title, level = 0, before = []) {
 
 export const STAGES = {
   squire: { title: 'Squire', emoji: '⚔️', about: 'Beginner: open chords, steady strumming, reading melodies.' },
-  knight: { title: 'Knight', emoji: '🛡️', about: 'Intermediate: colour chords, walking bass lines, and barre chords — one small step at a time.' }
+  knight: { title: 'Knight', emoji: '🛡️', about: 'Intermediate: colour chords, walking bass lines, and barre chords — one small step at a time.' },
+  bonus: { title: 'Bonus', emoji: '🎁', about: 'Seasonal songbooks. Open them any time — they never get in the way of the main quest.' }
 };
 
 export const UNITS = [
@@ -438,6 +440,33 @@ export const UNITS = [
       { type: 'song', title: '🏆 Castle Climb ★★★ at 100', song: 'Castle Climb', level: 2, mode: 'chords', bpm: 100, goal: 'All barre chords ringing.' },
       { type: 'change', title: 'F (full) ↔ C every 2 beats', chords: ['F:full', 'C'], bpm: 70, beats: 2, goal: 'For one minute.' },
       { type: 'song', title: 'Canon in D ★★ at 90', song: 'Canon in D', level: 1, mode: 'chords', bpm: 90, goal: 'Round and round, bass line walking.' }
+    ]
+  },
+  {
+    id: 'xmas', stage: 'bonus', title: 'Christmas carols', emoji: '🎄',
+    about: 'Carols to play for the family: Jingle Bells, O Christmas Tree, Joy to the World, Hark! The Herald Angels Sing — and a Christmas concert to finish.',
+    lessons: [
+      songQuest('xl1', 'Jingle Bells', 0, [
+        { type: 'tip', title: 'Carol season', text: 'Each carol lesson works the same way: first the chord changes the song really uses, then its strum, then each part on a loop, then the whole song. Try the melody too — and then play it as a duet, one on chords and one on the tune.' }
+      ]),
+      songQuest('xl2', 'O Christmas Tree', 0, [
+        { type: 'tip', title: 'Long-short', text: 'Every "Christ-mas" in this carol is a skip: a long note, then a very quick one. Say it before you play it: "O CHRIST-mas tree". The strum is a waltz — ONE two three.' }
+      ]),
+      songQuest('xl3', 'Joy to the World'),
+      songQuest('xl4', 'Hark! The Herald Angels Sing'),
+      { id: 'xl5', title: 'Carol sing-along', steps: [
+        { type: 'tip', title: 'Play for a singer', text: 'Carols are for singing! Play the chords while someone sings (or while the app plays the tune). Keep strumming even if you miss a chord — a singer needs the beat more than perfect chords.' },
+        { type: 'song', title: 'Silent Night', song: 'Silent Night', mode: 'chords', bpm: 70, goal: 'Gentle waltz strum. Let it ring.' },
+        { type: 'song', title: 'Deck the Halls', song: 'Deck the Halls', mode: 'chords', bpm: 90, goal: 'Fa-la-la! Bouncy folk strum.' },
+        { type: 'song', title: 'We Wish You a Merry Christmas', song: 'We Wish You a Merry Christmas', mode: 'chords', bpm: 95, goal: 'Fast waltz — watch the two-chord bars.' },
+        { type: 'song', title: 'Good King Wenceslas', song: 'Good King Wenceslas', mode: 'melody', bpm: 85, goal: 'Now play a tune: steady quarter notes.' }
+      ] }
+    ],
+    test: [
+      { type: 'song', title: '🎄 Jingle Bells, full speed', song: 'Jingle Bells', mode: 'chords', bpm: 110, goal: 'Verse and chorus, no stopping.' },
+      { type: 'song', title: 'Joy to the World', song: 'Joy to the World', mode: 'chords', bpm: 110, goal: 'Strong and steady.' },
+      { type: 'song', title: 'O Christmas Tree duet', song: 'O Christmas Tree', mode: 'duet', bpm: 90, goal: 'One on chords, one on the tune. Then swap!' },
+      { type: 'song', title: 'Silent Night duet', song: 'Silent Night', mode: 'duet', bpm: 80, goal: 'The concert finale. Take a bow!' }
     ]
   }
 ];

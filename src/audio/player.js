@@ -83,7 +83,10 @@ export class SongPlayer {
         const dir = this.song.strum[s];
         if (mix.guitar && dir) snd.strum(ctx, this.master, t, c.midi, dir, c.strings);
         if (mix.melody)
-          bar.melody.forEach((n) => { if (n.midi !== null && n.start * 2 === s) snd.lead(ctx, this.master, t, n.midi, n.beats * beat); });
+          bar.melody.forEach((n) => {
+            const at = n.start * 2 - s; // in steps from this step; sixteenths land half-way
+            if (n.midi !== null && at >= 0 && at < 1) snd.lead(ctx, this.master, t + at * stepDur, n.midi, n.beats * beat);
+          });
         if (mix.click && onBeat) snd.click(ctx, this.master, t, s === 0);
       }
 

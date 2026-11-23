@@ -1,6 +1,6 @@
 # GuitarKnight Curriculum
 
-_11 units, 58 lessons (10–15 min each), each unit ending in a test. Nothing is locked: any lesson can be skipped, and passing a unit test completes the whole unit. Each finished lesson adds one part to the player's chosen build (robot, airplane, rocket, silly monster; 12 parts each). Skipped lessons earn no part; passing a test awards parts for every lesson it completes._
+_12 units, 63 lessons (10–15 min each), each unit ending in a test. Nothing is locked: any lesson can be skipped, and passing a unit test completes the whole unit. Each finished lesson adds one part to the player's chosen build (robot, airplane, rocket, silly monster; 12 parts each). Skipped lessons earn no part; passing a test awards parts for every lesson it completes._
 
 Three threads run through it:
 
@@ -560,6 +560,82 @@ One finger across all the strings. Unlocks every key — and the big rock songs.
 - Chord changes: F (full barre) ↔ C every 2 beats @ 70 — 🎯 For one minute.
 - Song: Canon in D ★★ (chords) @ 90 — 🎯 Round and round, bass line walking.
 
+# 🎁 Bonus stage
+
+_Seasonal songbooks. Open them any time — they never get in the way of the main quest._
+
+## Unit 12: Christmas carols 🎄
+
+Carols to play for the family: Jingle Bells, O Christmas Tree, Joy to the World, Hark! The Herald Angels Sing — and a Christmas concert to finish.
+
+### 12.1 Song quest: Jingle Bells
+- Tip — Carol season: Each carol lesson works the same way: first the chord changes the song really uses, then its strum, then each part on a loop, then the whole song. Try the melody too — and then play it as a duet, one on chords and one on the tune.
+- Tip — Song map: Jingle Bells uses 5 chords: C, F, G, G7, D7. The strum is Folk. There are 8 different chord changes to learn — the trickiest is F ↔ G. First the changes, then each part on a loop, then the whole song.
+- Chord changes: C ↔ F ↔ G ↔ G7 ↔ D7 every 4 beats @ 60 — 🎯 Play every chord in the song, one after another. Check each string rings.
+- Chord changes: G ↔ C every 4 beats @ 65 — 🎯 This change comes up 3 times in the song.
+- Chord changes: G7 ↔ C every 4 beats @ 65 — 🎯 This change comes up 2 times in the song.
+- Chord changes: C ↔ F every 4 beats @ 65 — 🎯 This change comes up 6 times in the song.
+- Chord changes: F ↔ G every 4 beats @ 65 — 🎯 The trickiest change in this song — slow and smooth beats fast and messy.
+- Strum: Folk on C @ 80 BPM — 🎯 The song's strum, on C. 8 bars without stopping.
+- Song: Jingle Bells (chords) @ 65 (loop section 1) — 🎯 Loop the verse until the changes feel easy.
+- Song: Jingle Bells (chords) @ 65 (loop section 2) — 🎯 Loop the chorus until the changes feel easy.
+- Song: Jingle Bells (chords) @ 65 (loop section 3) — 🎯 Loop the chorus ending until the changes feel easy.
+- Song: Jingle Bells (melody) @ 80 — 🎯 Play the tune, so you know how the song goes.
+- Song: Jingle Bells (chords) @ 80 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
+- Song: Jingle Bells (chords) @ 110 — 🎯 Performance time — at the real tempo.
+
+### 12.2 Song quest: O Christmas Tree
+- Tip — Long-short: Every "Christ-mas" in this carol is a skip: a long note, then a very quick one. Say it before you play it: "O CHRIST-mas tree". The strum is a waltz — ONE two three.
+- Tip — Song map: O Christmas Tree uses 2 chords: G, D7. The strum is Waltz. There is 1 chord change to learn. First the changes, then each part on a loop, then the whole song.
+- Chord changes: G ↔ D7 every 3 beats @ 55 — 🎯 This change comes up 6 times in the song.
+- Strum: Waltz on G @ 70 BPM (3/4) — 🎯 The song's strum, on G. 8 bars without stopping.
+- Song: O Christmas Tree (chords) @ 55 (loop section 1) — 🎯 Loop the start until the changes feel easy.
+- Song: O Christmas Tree (chords) @ 55 (loop section 2) — 🎯 Loop the middle until the changes feel easy.
+- Song: O Christmas Tree (chords) @ 55 (loop section 3) — 🎯 Loop the end until the changes feel easy.
+- Song: O Christmas Tree (melody) @ 70 — 🎯 Play the tune, so you know how the song goes.
+- Song: O Christmas Tree (chords) @ 70 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
+- Song: O Christmas Tree (chords) @ 100 — 🎯 Performance time — at the real tempo.
+
+### 12.3 Song quest: Joy to the World
+- Tip — Song map: Joy to the World uses 4 chords: C, G7, G, F. The strum is Folk. There are 6 different chord changes to learn — the trickiest is F ↔ G7. First the changes, then each part on a loop, then the whole song.
+- Chord changes: C ↔ G7 ↔ G ↔ F every 4 beats @ 60 — 🎯 Play every chord in the song, one after another. Check each string rings.
+- Chord changes: C ↔ G7 every 2 beats @ 65 — 🎯 This change comes up 10 times in the song.
+- Chord changes: C ↔ G every 2 beats @ 65 — 🎯 This change comes up 8 times in the song.
+- Chord changes: C ↔ F every 2 beats @ 65 — 🎯 This change comes up 6 times in the song.
+- Chord changes: F ↔ G7 every 2 beats @ 65 — 🎯 The trickiest change in this song — slow and smooth beats fast and messy.
+- Strum: Folk on C @ 80 BPM — 🎯 The song's strum, on C. 8 bars without stopping.
+- Song: Joy to the World (melody) @ 80 — 🎯 Play the tune, so you know how the song goes.
+- Song: Joy to the World (chords) @ 80 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
+- Song: Joy to the World (chords) @ 110 — 🎯 Performance time — at the real tempo.
+
+### 12.4 Song quest: Hark! The Herald Angels Sing
+- Tip — Song map: Hark! The Herald Angels Sing uses 5 chords: G, D, C, Am, D7. The strum is All downs. There are 6 different chord changes to learn — the trickiest is D7 ↔ G. First the changes, then each part on a loop, then the whole song.
+- Chord changes: G ↔ D ↔ C ↔ Am ↔ D7 every 4 beats @ 60 — 🎯 Play every chord in the song, one after another. Check each string rings.
+- Chord changes: G ↔ D every 2 beats @ 55 — 🎯 This change comes up 6 times in the song.
+- Chord changes: G ↔ C every 2 beats @ 55 — 🎯 This change comes up 4 times in the song.
+- Chord changes: C ↔ D every 2 beats @ 55 — 🎯 This change comes up 2 times in the song.
+- Chord changes: D7 ↔ G every 4 beats @ 55 — 🎯 The trickiest change in this song — slow and smooth beats fast and messy.
+- Strum: All downs on G @ 70 BPM — 🎯 The song's strum, on G. 8 bars without stopping.
+- Song: Hark! The Herald Angels Sing (chords) @ 55 (loop section 1) — 🎯 Loop the verse until the changes feel easy.
+- Song: Hark! The Herald Angels Sing (chords) @ 55 (loop section 2) — 🎯 Loop the middle until the changes feel easy.
+- Song: Hark! The Herald Angels Sing (chords) @ 55 (loop section 3) — 🎯 Loop the refrain until the changes feel easy.
+- Song: Hark! The Herald Angels Sing (melody) @ 70 — 🎯 Play the tune, so you know how the song goes.
+- Song: Hark! The Herald Angels Sing (chords) @ 70 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
+- Song: Hark! The Herald Angels Sing (chords) @ 100 — 🎯 Performance time — at the real tempo.
+
+### 12.5 Carol sing-along
+- Tip — Play for a singer: Carols are for singing! Play the chords while someone sings (or while the app plays the tune). Keep strumming even if you miss a chord — a singer needs the beat more than perfect chords.
+- Song: Silent Night (chords) @ 70 — 🎯 Gentle waltz strum. Let it ring.
+- Song: Deck the Halls (chords) @ 90 — 🎯 Fa-la-la! Bouncy folk strum.
+- Song: We Wish You a Merry Christmas (chords) @ 95 — 🎯 Fast waltz — watch the two-chord bars.
+- Song: Good King Wenceslas (melody) @ 85 — 🎯 Now play a tune: steady quarter notes.
+
+**Unit test**
+- Song: Jingle Bells (chords) @ 110 — 🎯 Verse and chorus, no stopping.
+- Song: Joy to the World (chords) @ 110 — 🎯 Strong and steady.
+- Song: O Christmas Tree (duet) @ 90 — 🎯 One on chords, one on the tune. Then swap!
+- Song: Silent Night (duet) @ 80 — 🎯 The concert finale. Take a bow!
+
 # Song levels
 
 | Song | ★ | ★★ | ★★★ |
@@ -567,6 +643,9 @@ One finger across all the strings. Unlocks every key — and the big rock songs.
 | Twinkle, Twinkle, Little Star | Basic — All downs; C F G | Colour chords — Folk; C F Dm7 G7 C/E |  |
 | Silent Night | Basic — Waltz; C G F | Fingerpicked — Arpeggio 3/4; C G G7 C7 F Am |  |
 | We Wish You a Merry Christmas | Basic — Waltz; G C Am D Em | The real carol chords — Waltz DU; G C A7 D B7 Em |  |
+| Joy to the World | Basic — Folk; C G7 G F | Bells ringing — D-DU-UDU; C G7 G F Am Dm |  |
+| Hark! The Herald Angels Sing | Basic — All downs; G D C Am D7 | Colour chords — Folk; G Em D D7 A7 C Am |  |
+| O Christmas Tree | Basic — Waltz; G D7 | Colour chords — Waltz DU; G Em Am D7 |  |
 | Oh! Susanna | Basic — Folk; C G F | Sevenths — D-DU-UDU; C G7 F Fmaj7 |  |
 | When the Saints Go Marching In | Basic — Folk; C G C7 F | Gospel sevenths — D-DU-UDU; C G G7 C7 F Fm |  |
 | Amazing Grace | Basic — Waltz; G C D | Sevenths and a minor — Waltz DU; G G7 C Em D7 | Fingerpicked — Arpeggio 3/4; G G7 C Em D7 |

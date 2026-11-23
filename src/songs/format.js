@@ -74,7 +74,7 @@ export const STRUM_INFO = {
 //   Verse: C F C G
 //   ~ C4 E4 G4 E4 | F4:2 A4:2 | G4 E4 C4:2 | D4:4
 // One bar per "|" (must match the chord bars). Note = name+octave, ":n" = length in beats
-// (default 1, halves allowed), "r" = rest.
+// (default 1; halves and quarters allowed: 0.5 = eighth, 0.25 = sixteenth, 0.75 = dotted eighth), "r" = rest.
 const NOTE_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 export function parseMelody(text, beatsPerBar, sectionName, barCount) {
   const errors = [];
@@ -83,9 +83,10 @@ export function parseMelody(text, beatsPerBar, sectionName, barCount) {
   const parsed = bars.map((bar, bi) => {
     let total = 0;
     const notes = bar.split(/\s+/).filter(Boolean).map((tok) => {
-      const m = /^(r|([A-G])([#b]?)(\d))(?::(\d+(?:\.5)?))?$/i.exec(tok);
+      const m = /^(r|([A-G])([#b]?)(\d))(?::(\d*(?:\.(?:5|25|75))?))?$/i.exec(tok);
       if (!m) { errors.push(`${sectionName}, bar ${bi + 1}: can't read note "${tok}".`); return null; }
       const beats = m[5] ? Number(m[5]) : 1;
+      if (!(beats > 0)) { errors.push(`${sectionName}, bar ${bi + 1}: note "${tok}" has no length.`); return null; }
       const midi = m[1].toLowerCase() === 'r' ? null
         : 12 * (Number(m[4]) + 1) + NOTE_PC[m[2].toUpperCase()] + (m[3] === '#' ? 1 : m[3] === 'b' ? -1 : 0);
       const n = { midi, start: total, beats };
@@ -290,7 +291,7 @@ Rules:
 - Section names: Intro, Verse, Pre-chorus, Chorus, Bridge, Outro, etc. Add "x2" after a name to repeat it.
 - strum must be one of: ${Object.keys(STRUMS[4]).join(', ')} (for 4/4) or ${Object.keys(STRUMS[3]).join(', ')} (for 3/4). Pick the one that best fits the song's feel.
 - Do NOT include any lyrics.
-- Only if the song is in the public domain (traditional, or published before 1929), add the melody on a line starting with "~" under each section: one bar per "|" matching the chord bars, notes written as in guitar sheet music (C4 = A string fret 3, G4 = open G string, E5 = open high E), like C4 E4 G4:2 (":2" = 2 beats, default 1 beat, ":0.5" = half a beat, "r" = rest). Each bar's lengths must add up to the beats per bar. For any other song, leave the melody out.
+- Only if the song is in the public domain (traditional, or published before 1929), add the melody on a line starting with "~" under each section: one bar per "|" matching the chord bars, notes written as in guitar sheet music (C4 = A string fret 3, G4 = open G string, E5 = open high E), like C4 E4 G4:2 (":2" = 2 beats, default 1 beat, ":0.5" = half a beat, ":0.25" = a quarter beat, "r" = rest). Each bar's lengths must add up to the beats per bar. For any other song, leave the melody out.
 - Reply with only the chart inside one code block, nothing else.
 
 Format example:

@@ -98,10 +98,13 @@
             {#if n.beats < 4}
               <line x1={up ? x + 5 : x - 5} x2={up ? x + 5 : x - 5} y1={y} y2={up ? y - 28 : y + 28} stroke={color} stroke-width="1.4" />
             {/if}
-            {#if n.beats === 0.5}
+            {#if n.beats === 0.5 || n.beats === 0.75 || n.beats === 0.25}
               <path d={up ? `M${x + 5} ${y - 28} q 8 8 6 16` : `M${x - 5} ${y + 28} q 8 -8 6 -16`} fill="none" stroke={color} stroke-width="1.6" />
             {/if}
-            {#if n.beats === 1.5 || n.beats === 3}<circle cx={x + 10} cy={p % 2 === 0 ? y - 3 : y} r="1.7" fill={color} />{/if}
+            {#if n.beats === 0.25}
+              <path d={up ? `M${x + 5} ${y - 21} q 8 8 6 16` : `M${x - 5} ${y + 21} q 8 -8 6 -16`} fill="none" stroke={color} stroke-width="1.6" />
+            {/if}
+            {#if n.beats === 1.5 || n.beats === 3 || n.beats === 0.75}<circle cx={x + 10} cy={p % 2 === 0 ? y - 3 : y} r="1.7" fill={color} />{/if}
             {@const t = tabFor(n.midi - 12)}
             <rect x={x - 6} y={TAB_TOP + (t.string - 1) * TAB_GAP - 7} width="12" height="14" class="tabbg" />
             <text x={x} y={TAB_TOP + (t.string - 1) * TAB_GAP + 5} class="fret" fill={color}>{t.fret}</text>

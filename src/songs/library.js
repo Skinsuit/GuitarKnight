@@ -86,7 +86,10 @@ tempo: 110
 practice: 80
 time: 4/4
 strum: Folk
-tags: kids, holiday, melody
+tags: kids, christmas, melody
+notes: The verse sits low ("Dashing through the snow" starts on the low E string, 3rd fret); the chorus "Jingle bells" is up on the D string.
+Verse: C C C F | F G G7 C | C C C F | F G7 G7 C
+~ G3 E4 D4 C4 | G3:3 G3:0.5 G3:0.5 | G3 E4 D4 C4 | A3:4 | A3 F4 E4 D4 | B3:4 | G4 G4 F4 D4 | E4:4 | G3 E4 D4 C4 | G3:4 | G3 E4 D4 C4 | A3:4 | A3 F4 E4 D4 | G4 G4 G4 G4 | A4 G4 F4 D4 | C4:4
 Chorus: C C C C | F C D7 G
 ~ E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:0.5 | E4:4 | F4 F4 F4:1.5 F4:0.5 | F4 E4 E4 E4:0.5 E4:0.5 | E4 D4 D4 E4 | D4:2 G4:2
 Chorus ending: C C C C | F C G C
@@ -99,7 +102,7 @@ tempo: 105
 practice: 75
 time: 4/4
 strum: All downs
-tags: holiday, melody
+tags: christmas, melody
 A x2: G G [C D] G
 ~ G4 G4 G4 A4 | G4 G4 D4:2 | E4 D4 E4 F#4 | G4:2 G4:2
 B: G G [C D] G
@@ -114,7 +117,7 @@ tempo: 115
 practice: 80
 time: 4/4
 strum: Folk
-tags: holiday, melody
+tags: christmas, melody
 A x2: C C [G C] C
 ~ G4:1.5 F4:0.5 E4 D4 | C4 D4 E4 C4 | D4:0.5 E4:0.5 F4:0.5 D4:0.5 E4:1.5 D4:0.5 | C4 B3 C4:2
 B: G [C G] [C D7] G
@@ -129,7 +132,7 @@ tempo: 85
 practice: 65
 time: 3/4
 strum: Waltz
-tags: holiday, hymn, melody
+tags: christmas, hymn, melody
 Verse: C C C C | G G C C | F F C C | F F C C | G G C C | C G C C
 ~ G4:1.5 A4:0.5 G4 | E4:3 | G4:1.5 A4:0.5 G4 | E4:3 | D5:2 D5 | B4:3 | C5:2 C5 | G4:3 | A4:2 A4 | C5:1.5 B4:0.5 A4 | G4:1.5 A4:0.5 G4 | E4:3 | A4:2 A4 | C5:1.5 B4:0.5 A4 | G4:1.5 A4:0.5 G4 | E4:3 | D5:2 D5 | F5:1.5 D5:0.5 B4 | C5:3 | E5:3 | C5 G4 E4 | G4:1.5 F4:0.5 D4 | C4:3 | C4:3
 
@@ -145,7 +148,7 @@ tempo: 120
 practice: 80
 time: 3/4
 strum: Waltz
-tags: holiday, melody
+tags: christmas, melody
 notes: The first bar is a pickup ("We..."). After that, each part ends with the pickup note for the next one.
 Verse 1: G | G C Am D | G Em [C D] G
 ~ r:2 D4 | G4 G4:0.5 A4:0.5 G4:0.5 F#4:0.5 | E4 E4 E4 | A4 A4:0.5 B4:0.5 A4:0.5 G4:0.5 | F#4 D4 D4 | B4 B4:0.5 C5:0.5 B4:0.5 A4:0.5 | G4 E4 D4:0.5 D4:0.5 | E4 A4 F#4 | G4:2 D4
@@ -163,6 +166,69 @@ Verse 1: G | G C A7 D | B7 Em [C D] G
 Chorus: G D Em D | G D [C D] G
 Verse 2: G C A7 D | B7 Em [C D] G
 Last chorus: G D Em D | G D [C D] G`,
+
+`title: Joy to the World
+artist: Lowell Mason (1839, after Handel) / Isaac Watts (1719)
+key: C
+tempo: 110
+practice: 80
+time: 4/4
+strum: Folk
+tags: christmas, hymn, melody
+notes: The tune walks straight down the C major scale — C B A G F E D C — then climbs back up. It is written with long notes, so count slowly.
+Verse x2: C G7 [C G] C | F G C [C F] | [G7 C] C G G | G7 F [F C] [G7 C]
+~ C5:2 B4:1.5 A4:0.5 | G4:3 F4 | E4:2 D4:2 | C4:3 G4 | A4:3 A4 | B4:3 B4 | C5:3 C5 | C5 B4 A4 G4 | G4:1.5 F4:0.5 E4 E4 | E4 E4 E4 E4:0.5 F4:0.5 | G4:3 F4 | E4 D4 D4 D4:0.5 E4:0.5 | F4:3 E4 | C5:2 A4 G4 | F4:1.5 E4:0.5 F4 E4 | D4:2 C4:2
+
+level: Bells ringing
+strum: D-DU-UDU
+notes: Same chords as the hymn book, with Am and Dm for colour and the pop strum to make it ring.
+Verse x2: C G7 [C G] C | F G C [Am F] | [G7 C] C G G | G7 [F Dm] [F C] [G7 C]`,
+
+`title: Hark! The Herald Angels Sing
+artist: Felix Mendelssohn (1840) / Charles Wesley (1739)
+key: G
+tempo: 100
+practice: 70
+time: 4/4
+strum: All downs
+tags: christmas, hymn, melody
+notes: Big, bright and steady — one strong strum on every beat, like a brass band. The refrain ("Hark! the herald angels sing, glory to the new-born King") comes back at the end of every verse.
+Verse: G [G D] G [D G] | G [G D] D D
+~ D4 G4 G4:1.5 F#4:0.5 | G4 B4 B4 A4 | D5 D5 D5:1.5 C5:0.5 | B4 A4 B4:2 | D4 G4 G4:1.5 F#4:0.5 | G4 B4 B4 A4 | D5 A4 A4:1.5 G4:0.5 | F#4 E4 D4:2
+Middle: G [C G] G [C D]
+~ D5 D5 D5 G4 | C5 B4 B4 A4 | D5 D5 D5 G4 | C5 B4 B4 A4
+Refrain: [C Am] C D7 G | [C Am] C D7 G
+~ E5 E5 E5 D5 | C5 B4 C5:2 | A4:1.5 B4:0.5 C5 D5 | G4 A4 B4:2 | E5 E5 E5 D5 | C5 B4 C5:2 | A4:1.5 B4:0.5 C5 D5 | G4 A4 G4:2
+
+level: Colour chords
+strum: Folk
+notes: Em and Am slip in between the big chords, and A7 leads into D.
+Verse: G [Em D] G [D7 G] | G [Em D] [D Em] [A7 D]
+Middle: G [C G] G [Am D]
+Refrain: [C Am] [Am C] D7 G | [C Am] [Am C] D7 G`,
+
+`title: O Christmas Tree
+artist: Traditional German melody / Ernst Anschütz (1824)
+key: G
+tempo: 100
+practice: 70
+time: 3/4
+strum: Waltz
+tags: christmas, kids, melody
+notes: In German it's "O Tannenbaum". The first bar is a pickup ("O..."). Every "Christ-mas" is a long-short skip — a dotted eighth, then a quick sixteenth.
+Start: G | G G D7 G
+~ r:2 D4 | G4:0.75 G4:0.25 G4:1.5 A4:0.5 | B4:0.75 B4:0.25 B4:1.5 B4:0.5 | A4:0.5 B4:0.5 C5 F#4 | A4 G4 r:0.5 D5:0.5
+Middle: G D7 D7 G
+~ D5:0.75 B4:0.25 E5:1.5 D5:0.5 | D5:0.75 C5:0.25 C5:1.5 C5:0.5 | C5:0.75 A4:0.25 D5:1.5 C5:0.5 | C5:0.75 B4:0.25 B4 D4
+End: G G D7 G
+~ G4:0.75 G4:0.25 G4:1.5 A4:0.5 | B4:0.75 B4:0.25 B4:1.5 B4:0.5 | A4:0.5 B4:0.5 C5 F#4 | A4 G4 r
+
+level: Colour chords
+strum: Waltz DU
+notes: Em and Am add a little shadow under the long notes.
+Start: G | G Em [Am D7] G
+Middle: G D7 [Am D7] G
+End: G Em [Am D7] G`,
 
 `title: Old MacDonald Had a Farm
 artist: Traditional
