@@ -1,6 +1,6 @@
 <script>
   import { onDestroy } from 'svelte';
-  import { parseMelody } from './songs/format.js';
+  import { parseMelody, arrangement } from './songs/format.js';
   import { library } from './songs/library.js';
   import { startNoteListener } from './audio/listen.js';
   import * as snd from './audio/sounds.js';
@@ -18,8 +18,9 @@
     { name: 'Song phrases', desc: 'Two bars from songs you know', songs: true }
   ];
 
-  let { presetLevel = 0, goal = 0, onperfect } = $props();
-  let level = $state(presetLevel);
+  // song: only use phrases from this song (at songLevel) — for practising one song's tune by ear.
+  let { presetLevel = 0, goal = 0, onperfect, song = null, songLevel = 0 } = $props();
+  let level = $state(song ? 4 : presetLevel);
   let answerMode = $state('mic');   // mic | tap
   let phase = $state('ready');      // ready | listening-app | your-turn | result
   let phrase = $state(null);        // { bars, beatsPerBar, notes:[midi], title? }
@@ -29,17 +30,20 @@
   let stopMic = null, ctx, timers = [];
 
   function randomPhrase(lv) {
-    if (lv.songs) {
-      const withMel = library.filter((s) => s.sections.some((x) => x.melody));
-      for (let tries = 0; tries < 30; tries++) {
-        const song = withMel[Math.floor(Math.random() * withMel.length)];
-        const sec = song.sections.filter((x) => x.melody)[0 | (Math.random() * song.sections.filter((x) => x.melody).length)];
-        const bars = parseMelody(sec.melody, song.timeSig, sec.name, sec.bars.length).bars;
+    if (lv.songs || song) {
+      const pool = song ? [arrangement(song, songLevel)] : library.filter((s) => s.sections.some((x) => x.melody));
+      const most = song ? 10 : 9;
+      for (let tries = 0; tries < 60; tries++) {
+        const s = pool[Math.floor(Math.random() * pool.length)];
+        const secs = s.sections.filter((x) => x.melody);
+        if (!secs.length) break;
+        const sec = secs[Math.floor(Math.random() * secs.length)];
+        const bars = parseMelody(sec.melody, s.timeSig, sec.name, sec.bars.length).bars;
         const i = Math.floor(Math.random() * Math.max(1, bars.length - 1));
-        const pick = bars.slice(i, i + 2);
+        const pick = bars.slice(i, i + (tries > 40 ? 1 : 2));   // fall back to one bar for busy tunes
         const notes = pick.flat().filter((n) => n.midi !== null);
-        if (notes.length >= 3 && notes.length <= 9)
-          return { bars: pick, beatsPerBar: song.timeSig, notes: notes.map((n) => n.midi), title: song.title, tempo: Math.min(song.practiceTempo, 90) };
+        if (notes.length >= 3 && notes.length <= most)
+          return { bars: pick, beatsPerBar: s.timeSig, notes: notes.map((n) => n.midi), title: s.title, tempo: Math.min(s.practiceTempo, 90) };
       }
     }
     const idx = [];
@@ -139,16 +143,18 @@
 </script>
 
 <section>
-  <h2>👂 Echo</h2>
-  <p class="sub">Listen to the tune, then play it back.</p>
+  <h2>👂 Echo{song ? `: ${song.title}` : ''}</h2>
+  <p class="sub">{song ? 'Short bits of the tune — listen, then play them back.' : 'Listen to the tune, then play it back.'}</p>
 
-  <div class="levels">
-    {#each LEVELS as lv, i}
-      <button class:sel={level === i} onclick={() => { level = i; phase = 'ready'; cleanup(); }}>
-        <b>{i + 1}. {lv.name}</b><small>{lv.desc}</small>
-      </button>
-    {/each}
-  </div>
+  {#if !song}
+    <div class="levels">
+      {#each LEVELS as lv, i}
+        <button class:sel={level === i} onclick={() => { level = i; phase = 'ready'; cleanup(); }}>
+          <b>{i + 1}. {lv.name}</b><small>{lv.desc}</small>
+        </button>
+      {/each}
+    </div>
+  {/if}
 
   <div class="modes">
     <button class:sel={answerMode === 'mic'} onclick={() => (answerMode = 'mic')}>🎤 Play it on guitar</button>

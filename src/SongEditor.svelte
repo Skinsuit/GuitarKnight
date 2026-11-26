@@ -1,8 +1,11 @@
 <script>
   import { textToSong, STRUMS } from './songs/format.js';
+  import MelodyEditor from './MelodyEditor.svelte';
   let { text: initial, id, copyOf, onsave, ondelete, oncancel } = $props();
   let text = $state(initial);
   let confirmDelete = $state(false);
+  let mode = $state('notation');   // notation | text
+  let history = $state([]);        // notation editor's undo steps
 
   const result = $derived.by(() => {
     try { return { song: textToSong(text) }; }
@@ -22,6 +25,19 @@
   <h2>{id ? 'Edit song' : copyOf ? `Edit a copy of “${copyOf}”` : 'New song'}</h2>
 </div>
 
+<div class="tabs">
+  <button class:sel={mode === 'notation'} onclick={() => (mode = 'notation')}>🎼 Notation</button>
+  <button class:sel={mode === 'text'} onclick={() => (mode = 'text')}>✏️ Text</button>
+</div>
+
+{#if mode === 'notation'}
+  {#if result.song}
+    <MelodyEditor {text} song={result.song} onchange={(t) => (text = t)} bind:history />
+  {:else}
+    <p class="bad">The song text has a problem — switch to ✏️ Text to fix it first:</p>
+    <ul>{#each result.errors as e}<li>{e}</li>{/each}</ul>
+  {/if}
+{:else}
 <div class="cols">
   <textarea bind:value={text} spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
   <div class="side">
@@ -51,6 +67,7 @@
     </details>
   </div>
 </div>
+{/if}
 
 <div class="actions">
   {#if id}
@@ -65,6 +82,9 @@
 
 <style>
   .head { display:flex; align-items:center; gap:14px; }
+  .tabs { display:flex; gap:8px; margin:6px 0 12px; }
+  .tabs button { padding:10px 18px; border-radius:12px; border:2px solid #2c303b; background:none; color:inherit; font-size:1rem; }
+  .tabs button.sel { border-color:#f2c14e; background:#f2c14e22; }
   h2 { margin:8px 0; font-size:1.3rem; }
   .ghost { background:none; border:1px solid #444; color:inherit; padding:10px 16px; border-radius:12px; font-size:1rem; }
   .cols { display:grid; grid-template-columns:1.2fr 1fr; gap:16px; margin-top:12px; }

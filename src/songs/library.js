@@ -205,7 +205,77 @@ strum: Folk
 notes: Em and Am slip in between the big chords, and A7 leads into D.
 Verse: G [Em D] G [D7 G] | G [Em D] [D Em] [A7 D]
 Middle: G [C G] G [Am D]
+Refrain: [C Am] [Am C] D7 G | [C Am] [Am C] D7 G
+
+level: Walking bass
+strum: Boom-chick
+practice: 65
+notes: Boom-chick: pick the bass note on 1 and 3, strum on 2 and 4. Slash chords make the bass walk: G – G/B (B in the bass) – C, and G – G/F# – Em.
+Verse: G [G/B D] [G G/F#] [D G] | G [G/B D] [D A7] [A7 D]
+Middle: G [C G/B] G [C D]
+Refrain: [C Am] [Am C] D7 [G G/B] | [C Am] [Am C] D7 G
+
+level: Music box
+strum: Arpeggio
+practice: 60
+notes: Same walking-bass chords, picked one string at a time: bass note, then 3-2-3-1-3-2-3. Let every note ring like a music box.
+
+level: Concert
+strum: Folk
+practice: 80
+notes: The whole thing, the way you'll play it on stage: a four-bar intro (the last line of the refrain, the way an organist starts a carol), then two verses. Play from memory if you can!
+Intro: [C Am] [Am C] D7 G
+~ E5 E5 E5 D5 | C5 B4 C5:2 | A4:1.5 B4:0.5 C5 D5 | G4 A4 G4:2
+Verse: G [Em D] G [D7 G] | G [Em D] [D Em] [A7 D]
+Middle: G [C G] G [Am D]
+Refrain: [C Am] [Am C] D7 G | [C Am] [Am C] D7 G
+Verse: G [Em D] G [D7 G] | G [Em D] [D Em] [A7 D]
+Middle: G [C G] G [Am D]
 Refrain: [C Am] [Am C] D7 G | [C Am] [Am C] D7 G`,
+
+`title: Angels We Have Heard on High
+artist: Traditional French carol (18th century) / James Chadwick (1862)
+key: G
+tempo: 95
+practice: 70
+time: 4/4
+strum: All downs
+tags: christmas, hymn, melody
+notes: ★ is the easy Gloria: just the long notes of the famous "Glo-o-o-o-ria" run. ★★ adds the real runs.
+Verse: G [D G] G [D G] | G [D G] G [D G]
+~ B4 B4 B4 D5 | D5:1.5 C5:0.5 B4:2 | B4 A4 B4 D5 | B4:1.5 A4:0.5 G4:2 | B4 B4 B4 D5 | D5:1.5 C5:0.5 B4:2 | B4 A4 B4 D5 | B4:1.5 A4:0.5 G4:2
+Refrain: G [C D] G [D G] | [G C] [G D] G [C D] | G [D G] [G C] [D G]
+~ D5:2 C5 B4 | C5:2 B4 A4 | B4:2 A4 G4 | A4:1.5 D4:0.5 G4:2 | G4 A4 B4 C5 | B4:2 A4:2 | D5:2 C5 B4 | C5:2 B4 A4 | B4:2 A4 G4 | A4:1.5 D4:0.5 G4:2 | G4 A4 B4 C5 | A4:2 G4:2
+
+level: Gloria runs
+strum: Folk
+notes: The real Gloria! Each run is four quick notes stepping down the scale, and each one starts a step lower than the last: D-E-D-C-B, C-D-C-B-A, B-C-B-A-G. Loop the refrain slowly first.
+Verse: G [D G] G [D G] | G [D G] G [D G]
+Refrain: G [C D] G [D G] | [G C] [G D] G [C D] | G [D G] [G C] [D G]
+~ D5:2 E5:0.5 D5:0.5 C5:0.5 B4:0.5 | C5:2 D5:0.5 C5:0.5 B4:0.5 A4:0.5 | B4:2 C5:0.5 B4:0.5 A4:0.5 G4:0.5 | A4:1.5 D4:0.5 G4:2 | G4 A4 B4 C5 | B4:2 A4:2 | D5:2 E5:0.5 D5:0.5 C5:0.5 B4:0.5 | C5:2 D5:0.5 C5:0.5 B4:0.5 A4:0.5 | B4:2 C5:0.5 B4:0.5 A4:0.5 G4:0.5 | A4:1.5 D4:0.5 G4:2 | G4 A4 B4 C5 | A4:2 G4:2
+
+level: Shepherds' colours
+strum: D-DU-UDU
+practice: 65
+notes: Em, Am and D7 under every run, and the pop strum to keep it moving. Two chords in almost every bar of the Gloria — look ahead!
+Verse: G [D7 G] [Em G] [D7 G] | G [D7 G] [Em G] [D7 G]
+Refrain: [G Em] [Am D7] [G Em] [D7 G] | [G C] [Em D] [G Em] [Am D7] | [G Em] [D7 G] [G C] [D7 G]
+
+level: Picked
+strum: Arpeggio
+practice: 55
+notes: The colour chords picked one string at a time — bass, 3-2-3-1-3-2-3. Keep the picking even while the chords change every two beats.
+
+level: Concert
+strum: Folk
+practice: 80
+notes: The stage version: a six-bar intro (the second "Gloria in excelsis Deo"), then two verses with the Gloria after each. Play from memory if you can!
+Intro: [G Em] [Am D7] [G Em] [D7 G] | [G C] [D7 G]
+~ D5:2 E5:0.5 D5:0.5 C5:0.5 B4:0.5 | C5:2 D5:0.5 C5:0.5 B4:0.5 A4:0.5 | B4:2 C5:0.5 B4:0.5 A4:0.5 G4:0.5 | A4:1.5 D4:0.5 G4:2 | G4 A4 B4 C5 | A4:2 G4:2
+Verse: G [D7 G] [Em G] [D7 G] | G [D7 G] [Em G] [D7 G]
+Refrain: [G Em] [Am D7] [G Em] [D7 G] | [G C] [Em D] [G Em] [Am D7] | [G Em] [D7 G] [G C] [D7 G]
+Verse: G [D7 G] [Em G] [D7 G] | G [D7 G] [Em G] [D7 G]
+Refrain: [G Em] [Am D7] [G Em] [D7 G] | [G C] [Em D] [G Em] [Am D7] | [G Em] [D7 G] [G C] [D7 G]`,
 
 `title: O Christmas Tree
 artist: Traditional German melody / Ernst Anschütz (1824)

@@ -8,13 +8,21 @@
   import { glyph } from './strumGlyph.js';
   import Staff from './Staff.svelte';
   import { parseMelody, arrangement, levelCount, stars } from './songs/format.js';
+  import * as snd from './audio/sounds.js';
 
-  let { song: base, onback, onedit, onlearn, initialMode = 'chords', initialTempo, initialLoop = null, initialLevel = 0 } = $props();
+  let {
+    song: base, onback, onedit, onroom, initialMode = 'chords', initialTempo, initialLoop = null, initialLevel = 0,
+    memory = false,   // play from memory: chord names and notes hidden (with a Peek button)
+    jumpIn = false,   // start from a random part of the song, like jumping back in after a slip
+    stage = false     // performance: whole song, no loops, applause at the end
+  } = $props();
   let level = $state(Math.min(initialLevel, levelCount(base) - 1));   // 0 = basic, 1+ = harder arrangements
   const song = $derived(arrangement(base, level));
   let tempo = $state(initialTempo ?? arrangement(base, level).practiceTempo);
   let loop = $state(initialLoop);        // section index, or null = whole song
-  let byEar = $state(false);      // hide chord names
+  let byEar = $state(memory);     // hide chord names
+  let peek = $state(false);       // memory mode: show everything while held
+  let bow = $state(false);        // stage mode: the song finished — take a bow!
   const hasMelody = $derived(song.sections.some((x) => x.melody));
   let mix = $state({ drums: true, bass: true, guitar: true, melody: base.sections.some((x) => x.melody), click: false });
   let playing = $state(false);
@@ -44,9 +52,20 @@
     return {
       name: sec.name,
       bars: parseMelody(sec.melody, song.timeSig, sec.name, sec.bars.length).bars,
-      labels: sec.bars.map((b) => (byEar ? '' : b.map(shown).join(' ')))
+      labels: sec.bars.map((b) => (byEar && !peek ? '' : b.map(shown).join(' ')))
     };
   });
+  // Jump in: loop a random part of the song (a different one each time "New spot" is pressed).
+  function newSpot() {
+    const n = song.sections.length;
+    if (n < 2) { loop = 0; return; }
+    let k;
+    do k = Math.floor(Math.random() * n); while (k === loop);
+    loop = k;
+    if (playing) { stop(); play(); }
+  }
+  if (jumpIn) newSpot();
+
   const sheetPos = $derived(pos && !pos.countIn && pos.section === sheetSection ? { bar: pos.bar, step: pos.step } : null);
 
   function play() {
@@ -56,8 +75,12 @@
       getLoop: () => loop,
       getBarre: barreStage,
       onStep: (info) => (pos = info),
-      onEnd: () => { playing = false; pos = null; }
+      onEnd: () => {
+        playing = false; pos = null;
+        if (stage) { bow = true; const ctx = player.ctx; snd.applause(ctx, ctx.destination, ctx.currentTime + 0.05); }
+      }
     });
+    bow = false;
     player.start();
     playing = true;
   }
@@ -69,14 +92,14 @@
   const current = $derived(pos?.chord ?? waiting);
   const shown = (name) => name.replace(/:(easy|mini|full)$/, '');
   const barLabel = (b) => b.map(label).join(' ');
-  const label = (name) => (byEar ? '?' : shown(name));
+  const label = (name) => (byEar && !peek ? '?' : shown(name));
 </script>
 
 
   <div class="top">
     {#if onback}<button class="ghost" onclick={() => { stop(); onback(); }}>← Songs</button>{/if}
     <h2>{song.title} <small>{song.artist}</small></h2>
-    {#if onlearn}<button class="ghost learn" onclick={() => { stop(); onlearn(level); }}>🎯 Learn it</button>{/if}
+    {#if onroom}<button class="ghost learn" onclick={() => { stop(); onroom(); }}>🏅 Practice room</button>{/if}
     {#if onedit}<button class="ghost" onclick={() => { stop(); onedit(); }}>✏️ Edit</button>{/if}
   </div>
   {#if levelCount(base) > 1}
@@ -89,6 +112,20 @@
     </div>
   {/if}
   {#if song.notes}<p class="notes">{song.notes}</p>{/if}
+  {#if stage}
+    <div class="banner stagebar">🎤 <b>Performance.</b> Play it all the way through. If you slip, keep going — the audience won't notice if you don't stop!</div>
+  {/if}
+  {#if memory}
+    <div class="banner">🙈 <b>From memory.</b> The chord names{hasMelody ? ' and notes' : ''} are hidden.
+      <button class="peek" onpointerdown={() => (peek = true)} onpointerup={() => (peek = false)} onpointerleave={() => (peek = false)}>👀 Hold to peek</button></div>
+  {/if}
+  {#if jumpIn}
+    <div class="banner">🎲 <b>Jump in!</b> Start from the <b>{song.sections[loop ?? 0].name}</b>, as if you'd slipped and are coming back in.
+      <button class="peek" onclick={newSpot}>🎲 New spot</button></div>
+  {/if}
+  {#if bow}
+    <div class="bow">👏 Take a bow! 🙇</div>
+  {/if}
 
   {#if hasMelody}
     <div class="modes">
@@ -106,7 +143,7 @@
         <p>Get ready…</p>
       {:else}
         <div class="big">{label(current.name)}</div>
-        {#if !byEar}<ChordDiagram chord={current} size={130} />{/if}
+        {#if !byEar || peek}<ChordDiagram chord={current} size={130} />{/if}
       {/if}
     </div>
     <div class="side">
@@ -132,7 +169,7 @@
     {/if}
     {#if sheet}
       <p class="lbl sheetlbl">{sheet.name} — melody</p>
-      <Staff bars={sheet.bars} beatsPerBar={song.timeSig} barsPerRow={perRow} labels={sheet.labels} current={sheetPos} />
+      <Staff bars={sheet.bars} beatsPerBar={song.timeSig} barsPerRow={perRow} labels={sheet.labels} current={sheetPos} hideNotes={memory && !peek} />
     {:else}
       <p class="nomel">No melody written for this section — strum along!</p>
     {/if}
@@ -168,7 +205,7 @@
       <div class="sec" class:active={pos?.section === i} class:looped={loop === i}>
         <div class="sechead">
           <b>{s.name}</b>{#if s.repeat > 1}<small> ×{s.repeat}</small>{/if}
-          <button class="loopbtn" onclick={() => toggleLoop(i)}>{loop === i ? '🔁 Looping' : 'Loop'}</button>
+          {#if !stage}<button class="loopbtn" onclick={() => toggleLoop(i)}>{loop === i ? '🔁 Looping' : 'Loop'}</button>{/if}
         </div>
         <div class="bars">
           {#each s.bars as c, b}
@@ -192,6 +229,11 @@
 
 <style>
   h2 { margin: 8px 0; }
+  .banner { background:#2e86ab26; border:1px solid #2e86ab; border-radius:12px; padding:10px 14px; margin:10px 0; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; }
+  .banner.stagebar { background:#e4572e1f; border-color:#e4572e; }
+  .peek { margin-left:auto; background:#2c303b; border:none; color:inherit; padding:8px 14px; border-radius:10px; font-weight:700; user-select:none; -webkit-user-select:none; }
+  .bow { text-align:center; font-size:2.4rem; font-weight:900; color:#f2c14e; margin:8px 0; animation:bowpop .8s ease-out; }
+  @keyframes bowpop { 0% { transform:scale(.4); opacity:0; } 70% { transform:scale(1.1); opacity:1; } 100% { transform:scale(1); } }
   .levels { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 4px; }
   .levels button { padding:8px 14px; border-radius:999px; border:2px solid #2c303b; background:none; color:inherit; font-size:.95rem; }
   .levels button b { color:#f2c14e; letter-spacing:1px; }

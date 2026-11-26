@@ -7,24 +7,30 @@
   import Echo from './Echo.svelte';
   import SongPlay from './SongPlay.svelte';
   import BarreGym from './BarreGym.svelte';
+  import SongQuiz from './SongQuiz.svelte';
 
   let { title, subtitle, steps, isTest = false, backLabel = 'Quest', onfinish, onskip, onexit } = $props();
   let i = $state(0);
   let done = $state(steps.map(() => false));
-  let echoReached = $state(false);
+  let reached = $state(false);   // an auto-checked goal (echo rounds, quiz score) was reached
+  let rung = $state(0);          // tempo ladder: which rung we're on
 
   const step = $derived(steps[i]);
-  const song = $derived(step.type === 'song' ? step.songObj ?? library.find((s) => s.title === step.song) : null);
-  const allDone = $derived(done.every(Boolean));
+  const song = $derived(step.song ? step.songObj ?? library.find((s) => s.title === step.song) : null);
+  const isSong = $derived(step.type === 'song' || step.type === 'ladder');
+  const lastRung = $derived(step.type === 'ladder' ? step.rungs.length - 1 : 0);
 
   function nail() {
+    // a tempo ladder is done one rung at a time
+    if (step.type === 'ladder' && rung < lastRung) { rung++; return; }
     done[i] = true;
-    echoReached = false;
+    reached = false;
+    rung = 0;
     const next = done.findIndex((d) => !d);
     if (next === -1) onfinish();
     else i = next;
   }
-  function go(k) { i = k; echoReached = false; }
+  function go(k) { i = k; reached = false; rung = 0; }
 </script>
 
 <div class="top">
@@ -53,9 +59,21 @@
     {:else if step.type === 'change'}
       <ChangeDrill chords={step.chords} bpm={step.bpm} beats={step.beats} />
     {:else if step.type === 'echo'}
-      <Echo presetLevel={step.level} goal={step.goal} onperfect={(n) => { if (n >= step.goal) echoReached = true; }} />
-    {:else if step.type === 'song' && song}
-      <SongPlay {song} initialMode={step.mode} initialTempo={step.bpm} initialLoop={step.loop ?? null} initialLevel={step.level ?? 0} />
+      <Echo presetLevel={step.level} goal={step.goal} song={song} songLevel={step.songLevel ?? 0} onperfect={(n) => { if (n >= step.goal) reached = true; }} />
+    {:else if step.type === 'quiz' && song}
+      <SongQuiz {song} level={step.level ?? 0} goal={step.pass ?? 5} onpass={() => (reached = true)} />
+    {:else if isSong && song}
+      {#if step.type === 'ladder'}
+        <div class="ladder">
+          <span>🪜 Tempo ladder</span>
+          {#each step.rungs as bpm, r}<b class:done={r < rung} class:on={r === rung}>{bpm}</b>{/each}
+          <small>Play it cleanly at {step.rungs[rung]} BPM, then climb to the next rung.</small>
+        </div>
+      {/if}
+      {#key rung}
+        <SongPlay {song} initialMode={step.mode ?? 'chords'} initialTempo={step.type === 'ladder' ? step.rungs[rung] : step.bpm}
+          initialLoop={step.loop ?? null} initialLevel={step.level ?? 0} memory={!!step.memory} jumpIn={!!step.jump} stage={!!step.stage} />
+      {/key}
     {:else if step.type === 'gym'}
       <BarreGym fret={step.fret} strings={step.strings} squeezes={step.squeezes} hold={step.hold} />
     {:else}
@@ -65,9 +83,10 @@
 </div>
 
 <div class="foot">
-  {#if step.type === 'echo' && echoReached}<p class="yay">Goal reached! 🎉</p>{/if}
+  {#if reached}<p class="yay">Goal reached! 🎉</p>{/if}
   <button class="nail" onclick={nail}>
-    {step.type === 'tip' ? 'Got it 👍' : step.type === 'tune' ? 'All tuned ✓' : 'I nailed it! ✓'}
+    {step.type === 'tip' ? 'Got it 👍' : step.type === 'tune' ? 'All tuned ✓'
+      : step.type === 'ladder' && rung < lastRung ? `Nailed ${step.rungs[rung]}! Up a rung ↑` : 'I nailed it! ✓'}
   </button>
 </div>
 
@@ -85,5 +104,11 @@
   .tip h3 { margin-top:0; }
   .foot { display:flex; flex-direction:column; align-items:center; gap:6px; margin:22px 0 8px; }
   .yay { color:#3bb273; font-weight:800; margin:0; }
+  .ladder { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; background:#1f222b; border-radius:12px; padding:10px 14px; margin-bottom:6px; }
+  .ladder span { font-weight:800; margin-right:4px; }
+  .ladder b { padding:4px 10px; border-radius:999px; border:2px solid #2c303b; opacity:.6; }
+  .ladder b.done { background:#3bb273; border-color:#3bb273; opacity:1; }
+  .ladder b.on { border-color:#f2c14e; color:#f2c14e; opacity:1; }
+  .ladder small { flex-basis:100%; opacity:.7; }
   .nail { font-size:1.4rem; font-weight:900; padding:16px 48px; border-radius:20px; border:none; background:#f2c14e; color:#14161c; }
 </style>

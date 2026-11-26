@@ -6,6 +6,7 @@
   import Songs from './Songs.svelte';
   import Echo from './Echo.svelte';
   import Quest from './Quest.svelte';
+  import Trophies from './Trophies.svelte';
   import { session } from './prefs.svelte.js';
 
   let profiles = $state(load() ?? [
@@ -35,7 +36,7 @@
   {#if current}
     <header>
       <button class="back" onclick={() => (current = null)}>← Switch player</button>
-      <span class="who" style="background:{current.color}">{current.name}</span>
+      <span class="who" style="background:{current.color}">{current.avatar ?? '🎸'} {current.name}</span>
     </header>
     <nav>
       <button class:sel={tab === 'quest'} onclick={() => (tab = 'quest')}>🗺️ Quest</button>
@@ -43,8 +44,9 @@
       <button class:sel={tab === 'rhythm'} onclick={() => (tab = 'rhythm')}>🥁 Rhythm</button>
       <button class:sel={tab === 'songs'} onclick={() => (tab = 'songs')}>🎵 Songs</button>
       <button class:sel={tab === 'echo'} onclick={() => (tab = 'echo')}>👂 Echo</button>
+      <button class:sel={tab === 'trophies'} onclick={() => (tab = 'trophies')}>🏆 Trophies</button>
     </nav>
-    {#if tab === 'quest'}{#key current.id}<Quest profile={current} />{/key}{:else if tab === 'tuner'}<Tuner />{:else if tab === 'rhythm'}<Metronome onminute={addMinute} />{:else if tab === 'songs'}<Songs />{:else}<Echo />{/if}
+    {#if tab === 'quest'}{#key current.id}<Quest profile={current} />{/key}{:else if tab === 'tuner'}<Tuner />{:else if tab === 'rhythm'}<Metronome onminute={addMinute} />{:else if tab === 'songs'}<Songs />{:else if tab === 'trophies'}{#key current.id}<Trophies profile={current} />{/key}{:else}<Echo />{/if}
     <p class="stat">Practice time: <b>{current.minutes}</b> min</p>
   {:else}
     <ProfilePicker bind:profiles onpick={(p) => { current = p; session.profile = p; }} />

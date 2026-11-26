@@ -1,6 +1,6 @@
 # GuitarKnight Curriculum
 
-_12 units, 63 lessons (10–15 min each), each unit ending in a test. Nothing is locked: any lesson can be skipped, and passing a unit test completes the whole unit. Each finished lesson adds one part to the player's chosen build (robot, airplane, rocket, silly monster; 12 parts each). Skipped lessons earn no part; passing a test awards parts for every lesson it completes._
+_13 units, 72 lessons (10–15 min each), each unit ending in a test. Nothing is locked: any lesson can be skipped, and passing a unit test completes the whole unit. Each finished lesson adds one part to the player's chosen build (robot, airplane, rocket, silly monster; 12 parts each). Skipped lessons earn no part; passing a test awards parts for every lesson it completes._
 
 Three threads run through it:
 
@@ -9,6 +9,8 @@ Three threads run through it:
 - **Finger gym & the barre ladder** — barre strength is built a minute at a time from unit 4: two strings high up the neck, then more strings, then lower frets. Every barre chord comes in three sizes (easy shape → small shape → full barre) chosen with the player's Barre switch, so the full barre in the last unit is one more small step.
 
 A **warm-up review** on the Quest screen mixes chord changes, strums and songs from finished lessons, least-recently-practised first.
+
+Every song also has a **🏅 Practice room** (Songs tab): challenges made from the song — learn the chords, learn the tune, song quiz, tempo ladder, echo the tune, jump in, from memory, duet, each harder level, and a performance with applause. Each challenge builds that song's character (herald, angel, minstrel, snowman); finishing them all masters the song and puts the character in the player's 🏆 trophy room.
 
 Source of truth: `src/curriculum.js`. This file is generated — run `npm run curriculum` after editing.
 
@@ -562,13 +564,81 @@ One finger across all the strings. Unlocks every key — and the big rock songs.
 
 # 🎁 Bonus stage
 
-_Seasonal songbooks. Open them any time — they never get in the way of the main quest._
+_Recital prep and seasonal songbooks. Open them any time — they never get in the way of the main quest._
 
-## Unit 12: Christmas carols 🎄
+## Unit 12: Recital: Heralds & Angels 🎺
+
+Hark! The Herald Angels Sing and Angels We Have Heard on High, from the first chords to the concert — with quizzes, tempo ladders, memory games, duets and a dress rehearsal.
+
+### 12.1 Meet the songs
+- Tip — Two songs, one concert: A few weeks to the recital — plenty of time if you play a little every day. Each lesson here mixes both songs and something different: chords, tunes, quizzes, games. Open each song in the Songs tab too: its 🏅 Practice room builds a Herald and an Angel as you master them.
+- Song: Hark! The Herald Angels Sing (chords) @ 70 — 🎯 Keep 🎼 Melody on and listen once, then strum along with one down-strum per beat.
+- Chord changes: G ↔ D every 2 beats @ 70 — 🎯 The most common change in both songs.
+- Song: Angels We Have Heard on High (chords) @ 70 — 🎯 Listen, then strum along. The ★ version has the easy Gloria.
+- Quiz: Angels We Have Heard on High — 4 of 6 right
+
+### 12.2 Angels: verse and easy Gloria
+- Song: Angels We Have Heard on High (melody) @ 60 (loop section 1) — 🎯 B B B D — the verse starts on the open B string.
+- Song: Angels We Have Heard on High (melody) @ 60 (loop section 2) — 🎯 Long note, two short ones, each group a step lower.
+- Echo: phrases from Angels We Have Heard on High — 2 perfect rounds
+- Tempo ladder: Angels We Have Heard on High (chords) @ 60 → 70 → 80 → 95 — 🎯 Clean at every speed.
+
+### 12.3 Hark: the brass band
+- Strum: All downs on G @ 90 BPM — 🎯 Every strum the same size — like a marching band.
+- Chord changes: C ↔ Am every 2 beats @ 70 — 🎯 Only one finger moves!
+- Chord changes: D7 ↔ G every 2 beats @ 70 — 🎯 The refrain ends with this.
+- Song: Hark! The Herald Angels Sing (melody) @ 60 (loop section 1) — 🎯 Loop the verse until it sings.
+- Quiz: Hark! The Herald Angels Sing — 5 of 6 right
+
+### 12.4 The real Gloria
+- Tip — Runs: The Gloria is three runs: D-E-D-C-B, then C-D-C-B-A, then B-C-B-A-G. Each one is the same shape, one step lower. Say it first: "long — da-da-da-da". Go slowly; speed comes later.
+- Song: Angels We Have Heard on High ★★ (melody) @ 50 (loop section 2) — 🎯 Loop the refrain at 50. Every note clear.
+- Tempo ladder: Angels We Have Heard on High ★★ (melody, section 2) @ 50 → 60 → 70 → 80 — 🎯 Climb only when the runs are even.
+- Echo: phrases from Angels We Have Heard on High ★★ — 2 perfect rounds
+
+### 12.5 Colour chords
+- Chord changes: G ↔ Em every 2 beats @ 70 — 🎯 Lift and land together.
+- Chord changes: Am ↔ D7 every 2 beats @ 65 — 🎯 Both songs use this one.
+- Song: Hark! The Herald Angels Sing ★★ (chords) @ 75 — 🎯 Folk strum with Em and Am.
+- Song: Angels We Have Heard on High ★★★ (chords) @ 70 — 🎯 Two chords in almost every Gloria bar — look ahead!
+
+### 12.6 Jump in!
+- Tip — If you slip: Everyone slips sometimes, even on stage. The trick is to never stop: keep strumming the beat, find where the song is, and jump back in at the next chord. These games practise exactly that.
+- Song: Hark! The Herald Angels Sing (chords, jump in) @ 85 — 🎯 Start from wherever the dice say. Try three spots.
+- Song: Angels We Have Heard on High (chords, jump in) @ 85 — 🎯 Find your place, come in on beat 1.
+- Song: Hark! The Herald Angels Sing (chords, from memory) @ 80 — 🎯 No chord names. Peek only if you must.
+- Song: Angels We Have Heard on High (melody, from memory) @ 70 — 🎯 The notes are hidden — play it by heart.
+
+### 12.7 Walking bass and music box
+- Strum: Boom-chick on G @ 70 BPM — 🎯 Bass note on 1 and 3, strum on 2 and 4.
+- Song: Hark! The Herald Angels Sing ★★★ (chords) @ 65 — 🎯 Hear the bass walk: G – G/B – C.
+- Song: Hark! The Herald Angels Sing ★★★★ (chords) @ 60 — 🎯 Pick it like a music box.
+- Song: Angels We Have Heard on High ★★★★ (chords) @ 55 — 🎯 Even picking while the chords change.
+
+### 12.8 Duet rehearsal
+- Song: Hark! The Herald Angels Sing (duet) @ 80 — 🎯 One on chords, one on the tune.
+- Song: Angels We Have Heard on High ★★ (duet) @ 75 — 🎯 Chords and the real Gloria together.
+- Tip — Swap!: Now swap parts. Knowing both parts means you can help each other on the day.
+- Song: Angels We Have Heard on High ★★ (duet) @ 75 — 🎯 Swapped parts, all the way through.
+- Tempo ladder: Hark! The Herald Angels Sing ★★ (chords) @ 75 → 85 → 95 → 100 — 🎯 Up to full speed.
+
+### 12.9 Dress rehearsal
+- Tip — On stage: Walk on, sit, check your tuning. Look at your partner, count "1, 2, 3, 4" together, and start. If you slip: keep the beat and jump back in. At the end: hold the last chord, then smile and bow. Practise the bow too!
+- Tune up
+- Song: Hark! The Herald Angels Sing ★★★★★ (chords, performance) @ 95 — 🎯 Intro and two verses, no stopping.
+- Song: Angels We Have Heard on High ★★★★★ (chords, performance) @ 90 — 🎯 Intro and two verses, no stopping.
+
+**Unit test**
+- Quiz: Hark! The Herald Angels Sing — 5 of 6 right
+- Quiz: Angels We Have Heard on High — 5 of 6 right
+- Song: Hark! The Herald Angels Sing ★★★★★ (chords, performance) @ 100 — 🎯 Full speed, from memory if you can.
+- Song: Angels We Have Heard on High ★★★★★ (chords, performance) @ 95 — 🎯 Full speed — take a bow!
+
+## Unit 13: Christmas carols 🎄
 
 Carols to play for the family: Jingle Bells, O Christmas Tree, Joy to the World, Hark! The Herald Angels Sing — and a Christmas concert to finish.
 
-### 12.1 Song quest: Jingle Bells
+### 13.1 Song quest: Jingle Bells
 - Tip — Carol season: Each carol lesson works the same way: first the chord changes the song really uses, then its strum, then each part on a loop, then the whole song. Try the melody too — and then play it as a duet, one on chords and one on the tune.
 - Tip — Song map: Jingle Bells uses 5 chords: C, F, G, G7, D7. The strum is Folk. There are 8 different chord changes to learn — the trickiest is F ↔ G. First the changes, then each part on a loop, then the whole song.
 - Chord changes: C ↔ F ↔ G ↔ G7 ↔ D7 every 4 beats @ 60 — 🎯 Play every chord in the song, one after another. Check each string rings.
@@ -584,7 +654,7 @@ Carols to play for the family: Jingle Bells, O Christmas Tree, Joy to the World,
 - Song: Jingle Bells (chords) @ 80 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
 - Song: Jingle Bells (chords) @ 110 — 🎯 Performance time — at the real tempo.
 
-### 12.2 Song quest: O Christmas Tree
+### 13.2 Song quest: O Christmas Tree
 - Tip — Long-short: Every "Christ-mas" in this carol is a skip: a long note, then a very quick one. Say it before you play it: "O CHRIST-mas tree". The strum is a waltz — ONE two three.
 - Tip — Song map: O Christmas Tree uses 2 chords: G, D7. The strum is Waltz. There is 1 chord change to learn. First the changes, then each part on a loop, then the whole song.
 - Chord changes: G ↔ D7 every 3 beats @ 55 — 🎯 This change comes up 6 times in the song.
@@ -596,7 +666,7 @@ Carols to play for the family: Jingle Bells, O Christmas Tree, Joy to the World,
 - Song: O Christmas Tree (chords) @ 70 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
 - Song: O Christmas Tree (chords) @ 100 — 🎯 Performance time — at the real tempo.
 
-### 12.3 Song quest: Joy to the World
+### 13.3 Song quest: Joy to the World
 - Tip — Song map: Joy to the World uses 4 chords: C, G7, G, F. The strum is Folk. There are 6 different chord changes to learn — the trickiest is F ↔ G7. First the changes, then each part on a loop, then the whole song.
 - Chord changes: C ↔ G7 ↔ G ↔ F every 4 beats @ 60 — 🎯 Play every chord in the song, one after another. Check each string rings.
 - Chord changes: C ↔ G7 every 2 beats @ 65 — 🎯 This change comes up 10 times in the song.
@@ -608,7 +678,7 @@ Carols to play for the family: Jingle Bells, O Christmas Tree, Joy to the World,
 - Song: Joy to the World (chords) @ 80 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
 - Song: Joy to the World (chords) @ 110 — 🎯 Performance time — at the real tempo.
 
-### 12.4 Song quest: Hark! The Herald Angels Sing
+### 13.4 Song quest: Hark! The Herald Angels Sing
 - Tip — Song map: Hark! The Herald Angels Sing uses 5 chords: G, D, C, Am, D7. The strum is All downs. There are 6 different chord changes to learn — the trickiest is D7 ↔ G. First the changes, then each part on a loop, then the whole song.
 - Chord changes: G ↔ D ↔ C ↔ Am ↔ D7 every 4 beats @ 60 — 🎯 Play every chord in the song, one after another. Check each string rings.
 - Chord changes: G ↔ D every 2 beats @ 55 — 🎯 This change comes up 6 times in the song.
@@ -623,7 +693,7 @@ Carols to play for the family: Jingle Bells, O Christmas Tree, Joy to the World,
 - Song: Hark! The Herald Angels Sing (chords) @ 70 — 🎯 All the way through without stopping. Keep going even if you miss a chord!
 - Song: Hark! The Herald Angels Sing (chords) @ 100 — 🎯 Performance time — at the real tempo.
 
-### 12.5 Carol sing-along
+### 13.5 Carol sing-along
 - Tip — Play for a singer: Carols are for singing! Play the chords while someone sings (or while the app plays the tune). Keep strumming even if you miss a chord — a singer needs the beat more than perfect chords.
 - Song: Silent Night (chords) @ 70 — 🎯 Gentle waltz strum. Let it ring.
 - Song: Deck the Halls (chords) @ 90 — 🎯 Fa-la-la! Bouncy folk strum.
@@ -644,7 +714,8 @@ Carols to play for the family: Jingle Bells, O Christmas Tree, Joy to the World,
 | Silent Night | Basic — Waltz; C G F | Fingerpicked — Arpeggio 3/4; C G G7 C7 F Am |  |
 | We Wish You a Merry Christmas | Basic — Waltz; G C Am D Em | The real carol chords — Waltz DU; G C A7 D B7 Em |  |
 | Joy to the World | Basic — Folk; C G7 G F | Bells ringing — D-DU-UDU; C G7 G F Am Dm |  |
-| Hark! The Herald Angels Sing | Basic — All downs; G D C Am D7 | Colour chords — Folk; G Em D D7 A7 C Am |  |
+| Hark! The Herald Angels Sing | Basic — All downs; G D C Am D7 | Colour chords — Folk; G Em D D7 A7 C Am | Walking bass — Boom-chick; G G/B D G/F# A7 C Am D7 |
+| Angels We Have Heard on High | Basic — All downs; G D C | Gloria runs — Folk; G D C | Shepherds' colours — D-DU-UDU; G D7 Em Am C D |
 | O Christmas Tree | Basic — Waltz; G D7 | Colour chords — Waltz DU; G Em Am D7 |  |
 | Oh! Susanna | Basic — Folk; C G F | Sevenths — D-DU-UDU; C G7 F Fmaj7 |  |
 | When the Saints Go Marching In | Basic — Folk; C G C7 F | Gospel sevenths — D-DU-UDU; C G G7 C7 F Fm |  |
