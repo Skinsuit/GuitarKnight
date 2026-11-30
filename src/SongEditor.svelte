@@ -1,8 +1,11 @@
 <script>
   import { textToSong, STRUMS } from './songs/format.js';
+  import MelodyEditor from './MelodyEditor.svelte';
   let { text: initial, id, copyOf, onsave, ondelete, oncancel } = $props();
   let text = $state(initial);
   let confirmDelete = $state(false);
+  let mode = $state('notation');   // notation | text
+  let history = $state([]);        // notation editor's undo steps
 
   const result = $derived.by(() => {
     try { return { song: textToSong(text) }; }
@@ -22,6 +25,19 @@
   <h2>{id ? 'Edit song' : copyOf ? `Edit a copy of “${copyOf}”` : 'New song'}</h2>
 </div>
 
+<div class="tabs">
+  <button class:sel={mode === 'notation'} onclick={() => (mode = 'notation')}>🎼 Notation</button>
+  <button class:sel={mode === 'text'} onclick={() => (mode = 'text')}>✏️ Text</button>
+</div>
+
+{#if mode === 'notation'}
+  {#if result.song}
+    <MelodyEditor {text} song={result.song} onchange={(t) => (text = t)} bind:history />
+  {:else}
+    <p class="bad">The song text has a problem — switch to ✏️ Text to fix it first:</p>
+    <ul>{#each result.errors as e}<li>{e}</li>{/each}</ul>
+  {/if}
+{:else}
 <div class="cols">
   <textarea bind:value={text} spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
   <div class="side">
@@ -45,12 +61,13 @@
         <li><code>strum:</code> {Object.keys(STRUMS[4]).join(', ')} (4/4) or {Object.keys(STRUMS[3]).join(', ')} (3/4).</li>
         <li>Any chord works (Bb, F#m, C#m7…) — the app draws barre shapes when needed. Colour chords too: <code>Dsus4</code>, <code>Cadd9</code>, <code>Fmaj7</code>, <code>Am7</code>, and slash chords like <code>D/F#</code>.</li>
         <li><code>level: Colour chords</code> starts a harder ★★ version of the song. Write its sections again underneath (same names and bar counts keep the melody); it can have its own <code>strum:</code> and <code>notes:</code>.</li>
-        <li><code>~ C4 E4 G4:2 | …</code> under a section adds its melody: one bar per <code>|</code>, <code>:2</code> = 2 beats, <code>:0.5</code> = half a beat, <code>r</code> = rest. Notes are written like guitar sheet music: <code>C4</code> is the C below the staff (A string, fret 3), <code>G4</code> is the open G string. Public-domain songs only.</li>
+        <li><code>~ C4 E4 G4:2 | …</code> under a section adds its melody: one bar per <code>|</code>, <code>:2</code> = 2 beats, <code>:0.5</code> = half a beat, <code>:0.25</code> = a quarter beat (sixteenth), <code>r</code> = rest. Notes are written like guitar sheet music: <code>C4</code> is the C below the staff (A string, fret 3), <code>G4</code> is the open G string. Public-domain songs only.</li>
         <li><code>#</code> after a space starts a comment.</li>
       </ul>
     </details>
   </div>
 </div>
+{/if}
 
 <div class="actions">
   {#if id}
@@ -65,6 +82,9 @@
 
 <style>
   .head { display:flex; align-items:center; gap:14px; }
+  .tabs { display:flex; gap:8px; margin:6px 0 12px; }
+  .tabs button { padding:10px 18px; border-radius:12px; border:2px solid #2c303b; background:none; color:inherit; font-size:1rem; }
+  .tabs button.sel { border-color:#f2c14e; background:#f2c14e22; }
   h2 { margin:8px 0; font-size:1.3rem; }
   .ghost { background:none; border:1px solid #444; color:inherit; padding:10px 16px; border-radius:12px; font-size:1rem; }
   .cols { display:grid; grid-template-columns:1.2fr 1fr; gap:16px; margin-top:12px; }

@@ -112,7 +112,7 @@
   .ts { display:flex; gap:8px; }
   .ts button { padding:8px 18px; border-radius:10px; border:2px solid #2c303b; background:none; color:inherit; font-size:1rem; font-weight:700; }
   .ts button.sel { border-color:#f2c14e; color:#f2c14e; }
-  .dots { display:flex; gap:18px; }
+  .dots { display:flex; gap:min(18px, 3%); }
   .dot { width:64px; height:64px; border-radius:50%; background:#2c303b; display:grid; place-items:center; font-size:1.4rem; font-weight:700; transition: transform .05s; }
   .dot.on { background:#f2c14e; color:#14161c; transform:scale(1.2); }
   .dot.accent.on { background:#e4572e; color:#fff; }

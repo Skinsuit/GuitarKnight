@@ -99,3 +99,15 @@ export function lead(ctx, out, t, midi, dur) {
   o.connect(g); o2.connect(g2).connect(g); g.connect(out);
   [o, o2, lfo].forEach((x) => { x.start(t); x.stop(end + 0.02); });
 }
+
+// Applause: lots of little hand-claps, swelling and fading over a few seconds.
+export function applause(ctx, out, t, secs = 3.5) {
+  const n = Math.round(secs * 38);
+  for (let i = 0; i < n; i++) {
+    const at = t + Math.random() * secs;
+    const swell = Math.sin(Math.PI * Math.min(1, (at - t) / secs));
+    const src = noise(ctx), bp = ctx.createBiquadFilter(), g = env(ctx, at, 0.05 + 0.2 * swell * Math.random(), 0.05 + Math.random() * 0.04);
+    bp.type = 'bandpass'; bp.frequency.value = 900 + Math.random() * 1600; bp.Q.value = 1.2;
+    src.connect(bp).connect(g).connect(out); src.start(at); src.stop(at + 0.12);
+  }
+}

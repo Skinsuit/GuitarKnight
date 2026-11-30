@@ -8,13 +8,21 @@
   import { glyph } from './strumGlyph.js';
   import Staff from './Staff.svelte';
   import { parseMelody, arrangement, levelCount, stars } from './songs/format.js';
+  import * as snd from './audio/sounds.js';
 
-  let { song: base, onback, onedit, onlearn, initialMode = 'chords', initialTempo, initialLoop = null, initialLevel = 0 } = $props();
+  let {
+    song: base, onback, onedit, onroom, initialMode = 'chords', initialTempo, initialLoop = null, initialLevel = 0,
+    memory = false,   // play from memory: chord names and notes hidden (with a Peek button)
+    jumpIn = false,   // start from a random part of the song, like jumping back in after a slip
+    stage = false     // performance: whole song, no loops, applause at the end
+  } = $props();
   let level = $state(Math.min(initialLevel, levelCount(base) - 1));   // 0 = basic, 1+ = harder arrangements
   const song = $derived(arrangement(base, level));
   let tempo = $state(initialTempo ?? arrangement(base, level).practiceTempo);
   let loop = $state(initialLoop);        // section index, or null = whole song
-  let byEar = $state(false);      // hide chord names
+  let byEar = $state(memory);     // hide chord names
+  let peek = $state(false);       // memory mode: show everything while held
+  let bow = $state(false);        // stage mode: the song finished — take a bow!
   const hasMelody = $derived(song.sections.some((x) => x.melody));
   let mix = $state({ drums: true, bass: true, guitar: true, melody: base.sections.some((x) => x.melody), click: false });
   let playing = $state(false);
@@ -44,9 +52,20 @@
     return {
       name: sec.name,
       bars: parseMelody(sec.melody, song.timeSig, sec.name, sec.bars.length).bars,
-      labels: sec.bars.map((b) => (byEar ? '' : b.map(shown).join(' ')))
+      labels: sec.bars.map((b) => (byEar && !peek ? '' : b.map(shown).join(' ')))
     };
   });
+  // Jump in: loop a random part of the song (a different one each time "New spot" is pressed).
+  function newSpot() {
+    const n = song.sections.length;
+    if (n < 2) { loop = 0; return; }
+    let k;
+    do k = Math.floor(Math.random() * n); while (k === loop);
+    loop = k;
+    if (playing) { stop(); play(); }
+  }
+  if (jumpIn) newSpot();
+
   const sheetPos = $derived(pos && !pos.countIn && pos.section === sheetSection ? { bar: pos.bar, step: pos.step } : null);
 
   function play() {
@@ -56,8 +75,12 @@
       getLoop: () => loop,
       getBarre: barreStage,
       onStep: (info) => (pos = info),
-      onEnd: () => { playing = false; pos = null; }
+      onEnd: () => {
+        playing = false; pos = null;
+        if (stage) { bow = true; const ctx = player.ctx; snd.applause(ctx, ctx.destination, ctx.currentTime + 0.05); }
+      }
     });
+    bow = false;
     player.start();
     playing = true;
   }
@@ -69,14 +92,14 @@
   const current = $derived(pos?.chord ?? waiting);
   const shown = (name) => name.replace(/:(easy|mini|full)$/, '');
   const barLabel = (b) => b.map(label).join(' ');
-  const label = (name) => (byEar ? '?' : shown(name));
+  const label = (name) => (byEar && !peek ? '?' : shown(name));
 </script>
 
 
   <div class="top">
     {#if onback}<button class="ghost" onclick={() => { stop(); onback(); }}>← Songs</button>{/if}
     <h2>{song.title} <small>{song.artist}</small></h2>
-    {#if onlearn}<button class="ghost learn" onclick={() => { stop(); onlearn(level); }}>🎯 Learn it</button>{/if}
+    {#if onroom}<button class="ghost learn" onclick={() => { stop(); onroom(); }}>🏅 Practice room</button>{/if}
     {#if onedit}<button class="ghost" onclick={() => { stop(); onedit(); }}>✏️ Edit</button>{/if}
   </div>
   {#if levelCount(base) > 1}
@@ -89,6 +112,20 @@
     </div>
   {/if}
   {#if song.notes}<p class="notes">{song.notes}</p>{/if}
+  {#if stage}
+    <div class="banner stagebar">🎤 <b>Performance.</b> Play it all the way through. If you slip, keep going — the audience won't notice if you don't stop!</div>
+  {/if}
+  {#if memory}
+    <div class="banner">🙈 <b>From memory.</b> The chord names{hasMelody ? ' and notes' : ''} are hidden.
+      <button class="peek" onpointerdown={() => (peek = true)} onpointerup={() => (peek = false)} onpointerleave={() => (peek = false)}>👀 Hold to peek</button></div>
+  {/if}
+  {#if jumpIn}
+    <div class="banner">🎲 <b>Jump in!</b> Start from the <b>{song.sections[loop ?? 0].name}</b>, as if you'd slipped and are coming back in.
+      <button class="peek" onclick={newSpot}>🎲 New spot</button></div>
+  {/if}
+  {#if bow}
+    <div class="bow">👏 Take a bow! 🙇</div>
+  {/if}
 
   {#if hasMelody}
     <div class="modes">
@@ -106,7 +143,7 @@
         <p>Get ready…</p>
       {:else}
         <div class="big">{label(current.name)}</div>
-        {#if !byEar}<ChordDiagram chord={current} size={130} />{/if}
+        {#if !byEar || peek}<ChordDiagram chord={current} size={130} />{/if}
       {/if}
     </div>
     <div class="side">
@@ -132,7 +169,7 @@
     {/if}
     {#if sheet}
       <p class="lbl sheetlbl">{sheet.name} — melody</p>
-      <Staff bars={sheet.bars} beatsPerBar={song.timeSig} barsPerRow={perRow} labels={sheet.labels} current={sheetPos} />
+      <Staff bars={sheet.bars} beatsPerBar={song.timeSig} barsPerRow={perRow} labels={sheet.labels} current={sheetPos} hideNotes={memory && !peek} />
     {:else}
       <p class="nomel">No melody written for this section — strum along!</p>
     {/if}
@@ -151,12 +188,24 @@
     <p class="hint">Swap parts each time through! The band plays drums and bass; you two play the rest.</p>
   {/if}
 
+  <div class="mix">
+    <div class="toggles">
+      {#each [['melody', '🎼 Melody'], ['drums', '🥁 Drums'], ['bass', '🎸 Bass'], ['guitar', '🎶 Strums'], ['click', '⏱ Click']] as [k, t]}
+        {#if k !== 'melody' || hasMelody}
+          <button class:sel={mix[k]} onclick={() => (mix[k] = !mix[k])}>{t}</button>
+        {/if}
+      {/each}
+      <button class:sel={byEar} onclick={() => (byEar = !byEar)}>👂 By ear</button>
+    </div>
+    {#if hasBarre}<BarreSwitch />{/if}
+  </div>
+
   <div class="sections">
     {#each song.sections as s, i}
       <div class="sec" class:active={pos?.section === i} class:looped={loop === i}>
         <div class="sechead">
           <b>{s.name}</b>{#if s.repeat > 1}<small> ×{s.repeat}</small>{/if}
-          <button class="loopbtn" onclick={() => toggleLoop(i)}>{loop === i ? '🔁 Looping' : 'Loop'}</button>
+          {#if !stage}<button class="loopbtn" onclick={() => toggleLoop(i)}>{loop === i ? '🔁 Looping' : 'Loop'}</button>{/if}
         </div>
         <div class="bars">
           {#each s.bars as c, b}
@@ -174,22 +223,17 @@
       <button onclick={() => (tempo = Math.min(160, tempo + 5))}>+</button>
     </div>
 
-    <div class="toggles">
-      {#each [['melody', '🎼 Melody'], ['drums', '🥁 Drums'], ['bass', '🎸 Bass'], ['guitar', '🎶 Strums'], ['click', '⏱ Click']] as [k, t]}
-        {#if k !== 'melody' || hasMelody}
-          <button class:sel={mix[k]} onclick={() => (mix[k] = !mix[k])}>{t}</button>
-        {/if}
-      {/each}
-      <button class:sel={byEar} onclick={() => (byEar = !byEar)}>👂 By ear</button>
-    </div>
-    {#if hasBarre}<BarreSwitch />{/if}
-
     <button class="go" class:stop={playing} onclick={playing ? stop : play}>{playing ? 'Stop' : '▶ Play'}</button>
   </div>
 
 
 <style>
   h2 { margin: 8px 0; }
+  .banner { background:#2e86ab26; border:1px solid #2e86ab; border-radius:12px; padding:10px 14px; margin:10px 0; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; }
+  .banner.stagebar { background:#e4572e1f; border-color:#e4572e; }
+  .peek { margin-left:auto; background:#2c303b; border:none; color:inherit; padding:8px 14px; border-radius:10px; font-weight:700; user-select:none; -webkit-user-select:none; }
+  .bow { text-align:center; font-size:2.4rem; font-weight:900; color:#f2c14e; margin:8px 0; animation:bowpop .8s ease-out; }
+  @keyframes bowpop { 0% { transform:scale(.4); opacity:0; } 70% { transform:scale(1.1); opacity:1; } 100% { transform:scale(1); } }
   .levels { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 4px; }
   .levels button { padding:8px 14px; border-radius:999px; border:2px solid #2c303b; background:none; color:inherit; font-size:.95rem; }
   .levels button b { color:#f2c14e; letter-spacing:1px; }
@@ -212,11 +256,12 @@
   .notes { opacity:.75; font-size:.95rem; background:#1f222b; padding:10px 14px; border-radius:12px; }
   .meta { opacity:.6; }
   h2 small { opacity:.6; font-weight:400; font-size:1rem; }
-  .top { display:flex; align-items:center; gap:16px; }
-  .top h2 { flex:1; text-align:left; margin:0; }
+  .top { display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap; }
+  .top h2 { flex:1 1 220px; min-width:0; text-align:left; margin:0; }
+  .top .ghost { white-space:nowrap; }
   .ghost { background:none; border:1px solid #444; color:inherit; padding:10px 16px; border-radius:12px; font-size:1rem; }
   .stage { display:flex; gap:24px; justify-content:center; align-items:center; margin:20px 0; flex-wrap:wrap; }
-  .now { display:flex; align-items:center; gap:16px; min-width:300px; justify-content:center; }
+  .now { display:flex; align-items:center; gap:16px; min-width:min(300px, 100%); justify-content:center; }
   .big { font-size:6rem; font-weight:900; color:#f2c14e; min-width:2.5ch; text-align:center; }
   .count { font-size:6rem; font-weight:900; color:#e4572e; }
   .side { display:flex; flex-direction:column; gap:6px; align-items:center; }
@@ -238,14 +283,16 @@
   .bars { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
   .bars span { flex:1 0 22%; text-align:center; padding:8px 0; border-radius:8px; background:#14161c; font-weight:700; }
   .bars span.hit { background:#f2c14e; color:#14161c; }
-  .controls { display:flex; flex-direction:column; align-items:center; gap:16px; margin-top:22px; }
-  .tempo { display:flex; align-items:center; gap:20px; }
-  .tempo div { display:flex; flex-direction:column; align-items:center; font-size:2.4rem; line-height:1; }
-  .tempo small { font-size:.8rem; opacity:.6; }
-  .tempo button { width:56px; height:56px; border-radius:50%; font-size:1.8rem; border:none; background:#2c303b; color:inherit; }
+  /* Tempo, mix and Play stay pinned to the bottom of the screen, so they are always in reach. */
+  .controls { position:sticky; bottom:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px 18px; margin-top:18px; padding:10px 0 12px; background:#14161c; border-top:1px solid #2c303b; }
+  .tempo { display:flex; align-items:center; gap:12px; }
+  .tempo div { display:flex; flex-direction:column; align-items:center; font-size:2rem; line-height:1; min-width:5.2rem; }
+  .tempo small { font-size:.7rem; opacity:.6; white-space:nowrap; }
+  .tempo button { width:46px; height:46px; border-radius:50%; font-size:1.6rem; border:none; background:#2c303b; color:inherit; }
+  .mix { display:flex; flex-direction:column; align-items:center; gap:10px; margin:6px 0 16px; }
   .toggles { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
-  .toggles button { padding:10px 14px; border-radius:12px; border:2px solid #2c303b; background:none; color:inherit; font-size:1rem; opacity:.6; }
+  .toggles button { padding:8px 12px; border-radius:12px; border:2px solid #2c303b; background:none; color:inherit; font-size:1rem; opacity:.6; }
   .toggles button.sel { border-color:#3bb273; opacity:1; }
-  .go { font-size:1.5rem; font-weight:800; padding:16px 56px; border-radius:20px; border:none; background:#3bb273; color:#fff; }
+  .go { font-size:1.4rem; font-weight:800; padding:12px 44px; border-radius:18px; border:none; background:#3bb273; color:#fff; white-space:nowrap; }
   .go.stop { background:#e4572e; }
 </style>

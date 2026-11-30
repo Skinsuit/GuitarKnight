@@ -2,6 +2,7 @@
 // written here as simplified strumming outlines in easy keys. Edit freely.
 // "Demons" is the exception: a chord-only practice outline, no lyrics or melody.
 // A "level:" line starts a harder arrangement of the same song (see format.js).
+// Where a tune starts before bar 1, the first bar of the chart is a pickup bar (mostly rest).
 import { textToSong } from './format.js';
 
 const TEXT = [
@@ -38,6 +39,18 @@ tags: kids, first songs, melody
 Verse x2: C C G C | C C G C
 ~ E4 D4 C4 D4 | E4 E4 E4:2 | D4 D4 D4:2 | E4 G4 G4:2 | E4 D4 C4 D4 | E4 E4 E4 E4 | D4 D4 E4 D4 | C4:4`,
 
+`title: Hot Cross Buns
+artist: Traditional (English, 18th century)
+key: G
+tempo: 100
+practice: 70
+time: 4/4
+strum: All downs
+tags: kids, first songs, melody
+notes: Only three notes: B (open B string), A (G string, 2nd fret) and G (open G string).
+Verse x2: G G [G D] G
+~ B4 A4 G4:2 | B4 A4 G4:2 | G4:0.5 G4:0.5 G4:0.5 G4:0.5 A4:0.5 A4:0.5 A4:0.5 A4:0.5 | B4 A4 G4:2`,
+
 `title: Are You Sleeping (Frère Jacques)
 artist: Traditional (French, 18th century)
 key: C
@@ -50,6 +63,22 @@ notes: A round — once it's easy, one person starts and the next joins 2 bars l
 Verse x2: C C C C | C C C C
 ~ C4 D4 E4 C4 | C4 D4 E4 C4 | E4 F4 G4:2 | E4 F4 G4:2 | G4:0.5 A4:0.5 G4:0.5 F4:0.5 E4 C4 | G4:0.5 A4:0.5 G4:0.5 F4:0.5 E4 C4 | C4 G3 C4:2 | C4 G3 C4:2`,
 
+`title: Au Clair de la Lune
+artist: Traditional (French, 18th century)
+key: C
+tempo: 100
+practice: 75
+time: 4/4
+strum: All downs
+tags: kids, first songs, melody
+notes: The middle part dips down onto the low strings — follow the tab numbers.
+A x2: C [C G] [C G] C
+~ C4 C4 C4 D4 | E4:2 D4:2 | C4 E4 D4 D4 | C4:4
+B: Dm Am D7 G
+~ D4 D4 D4 D4 | A3:2 A3:2 | D4 C4 B3 A3 | G3:4
+Last A: C [C G] [C G] C
+~ C4 C4 C4 D4 | E4:2 D4:2 | C4 E4 D4 D4 | C4:4`,
+
 `title: Jingle Bells
 artist: James Lord Pierpont (1857)
 key: C
@@ -57,11 +86,219 @@ tempo: 110
 practice: 80
 time: 4/4
 strum: Folk
-tags: kids, holiday, melody
+tags: kids, christmas, melody
+notes: The verse sits low ("Dashing through the snow" starts on the low E string, 3rd fret); the chorus "Jingle bells" is up on the D string.
+Verse: C C C F | F G G7 C | C C C F | F G7 G7 C
+~ G3 E4 D4 C4 | G3:3 G3:0.5 G3:0.5 | G3 E4 D4 C4 | A3:4 | A3 F4 E4 D4 | B3:4 | G4 G4 F4 D4 | E4:4 | G3 E4 D4 C4 | G3:4 | G3 E4 D4 C4 | A3:4 | A3 F4 E4 D4 | G4 G4 G4 G4 | A4 G4 F4 D4 | C4:4
 Chorus: C C C C | F C D7 G
 ~ E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:0.5 | E4:4 | F4 F4 F4:1.5 F4:0.5 | F4 E4 E4 E4:0.5 E4:0.5 | E4 D4 D4 E4 | D4:2 G4:2
 Chorus ending: C C C C | F C G C
 ~ E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:0.5 | E4:4 | F4 F4 F4:1.5 F4:0.5 | F4 E4 E4 E4:0.5 E4:0.5 | G4 G4 F4 D4 | C4:4`,
+
+`title: Good King Wenceslas
+artist: Traditional (13th-century melody; words 1853)
+key: G
+tempo: 105
+practice: 75
+time: 4/4
+strum: All downs
+tags: christmas, melody
+A x2: G G [C D] G
+~ G4 G4 G4 A4 | G4 G4 D4:2 | E4 D4 E4 F#4 | G4:2 G4:2
+B: G G [C D] G
+~ D5 C5 B4 A4 | B4 A4 G4:2 | E4 D4 E4 F#4 | G4:2 G4:2
+Ending: [G D] [G D] G [G C] G
+~ D4 D4 E4 F#4 | G4 G4 A4:2 | D5 C5 B4 A4 | G4:2 C5:2 | G4:4`,
+
+`title: Deck the Halls
+artist: Traditional (Welsh, 16th century)
+key: C
+tempo: 115
+practice: 80
+time: 4/4
+strum: Folk
+tags: christmas, melody
+A x2: C C [G C] C
+~ G4:1.5 F4:0.5 E4 D4 | C4 D4 E4 C4 | D4:0.5 E4:0.5 F4:0.5 D4:0.5 E4:1.5 D4:0.5 | C4 B3 C4:2
+B: G [C G] [C D7] G
+~ D4:1.5 E4:0.5 F4 D4 | E4:1.5 F4:0.5 G4 D4 | E4:0.5 F#4:0.5 G4 A4:0.5 B4:0.5 C5 | B4 A4 G4:2
+Last A: C C [F C] [G C]
+~ G4:1.5 F4:0.5 E4 D4 | C4 D4 E4 C4 | A4:0.5 A4:0.5 A4:0.5 A4:0.5 G4:1.5 F4:0.5 | E4 D4 C4:2`,
+
+`title: Silent Night
+artist: Franz Xaver Gruber (1818)
+key: C
+tempo: 85
+practice: 65
+time: 3/4
+strum: Waltz
+tags: christmas, hymn, melody
+Verse: C C C C | G G C C | F F C C | F F C C | G G C C | C G C C
+~ G4:1.5 A4:0.5 G4 | E4:3 | G4:1.5 A4:0.5 G4 | E4:3 | D5:2 D5 | B4:3 | C5:2 C5 | G4:3 | A4:2 A4 | C5:1.5 B4:0.5 A4 | G4:1.5 A4:0.5 G4 | E4:3 | A4:2 A4 | C5:1.5 B4:0.5 A4 | G4:1.5 A4:0.5 G4 | E4:3 | D5:2 D5 | F5:1.5 D5:0.5 B4 | C5:3 | E5:3 | C5 G4 E4 | G4:1.5 F4:0.5 D4 | C4:3 | C4:3
+
+level: Fingerpicked
+strum: Arpeggio 3/4
+notes: Picked one string at a time, with a few sevenths to lead from chord to chord.
+Verse: C C C C | G G7 C C7 | F F C C | F F C C | G G7 C Am | C G7 C C`,
+
+`title: We Wish You a Merry Christmas
+artist: Traditional (English)
+key: G
+tempo: 120
+practice: 80
+time: 3/4
+strum: Waltz
+tags: christmas, melody
+notes: The first bar is a pickup ("We..."). After that, each part ends with the pickup note for the next one.
+Verse 1: G | G C Am D | G Em [C D] G
+~ r:2 D4 | G4 G4:0.5 A4:0.5 G4:0.5 F#4:0.5 | E4 E4 E4 | A4 A4:0.5 B4:0.5 A4:0.5 G4:0.5 | F#4 D4 D4 | B4 B4:0.5 C5:0.5 B4:0.5 A4:0.5 | G4 E4 D4:0.5 D4:0.5 | E4 A4 F#4 | G4:2 D4
+Chorus: G D Em D | G D [C D] G
+~ G4 G4 G4 | F#4:2 F#4 | G4 F#4 E4 | D4:2 A4 | B4 A4 G4 | D5 D4 D4:0.5 D4:0.5 | E4 A4 F#4 | G4:2 D4
+Verse 2: G C Am D | G Em [C D] G
+~ G4 G4:0.5 A4:0.5 G4:0.5 F#4:0.5 | E4 E4 E4 | A4 A4:0.5 B4:0.5 A4:0.5 G4:0.5 | F#4 D4 D4 | B4 B4:0.5 C5:0.5 B4:0.5 A4:0.5 | G4 E4 D4:0.5 D4:0.5 | E4 A4 F#4 | G4:2 D4
+Last chorus: G D Em D | G D [C D] G
+~ G4 G4 G4 | F#4:2 F#4 | G4 F#4 E4 | D4:2 A4 | B4 A4 G4 | D5 D4 D4:0.5 D4:0.5 | E4 A4 F#4 | G4:3
+
+level: The real carol chords
+strum: Waltz DU
+notes: A7 and B7 give the verse its bright, climbing sound.
+Verse 1: G | G C A7 D | B7 Em [C D] G
+Chorus: G D Em D | G D [C D] G
+Verse 2: G C A7 D | B7 Em [C D] G
+Last chorus: G D Em D | G D [C D] G`,
+
+`title: Joy to the World
+artist: Lowell Mason (1839, after Handel) / Isaac Watts (1719)
+key: C
+tempo: 110
+practice: 80
+time: 4/4
+strum: Folk
+tags: christmas, hymn, melody
+notes: The tune walks straight down the C major scale — C B A G F E D C — then climbs back up. It is written with long notes, so count slowly.
+Verse x2: C G7 [C G] C | F G C [C F] | [G7 C] C G G | G7 F [F C] [G7 C]
+~ C5:2 B4:1.5 A4:0.5 | G4:3 F4 | E4:2 D4:2 | C4:3 G4 | A4:3 A4 | B4:3 B4 | C5:3 C5 | C5 B4 A4 G4 | G4:1.5 F4:0.5 E4 E4 | E4 E4 E4 E4:0.5 F4:0.5 | G4:3 F4 | E4 D4 D4 D4:0.5 E4:0.5 | F4:3 E4 | C5:2 A4 G4 | F4:1.5 E4:0.5 F4 E4 | D4:2 C4:2
+
+level: Bells ringing
+strum: D-DU-UDU
+notes: Same chords as the hymn book, with Am and Dm for colour and the pop strum to make it ring.
+Verse x2: C G7 [C G] C | F G C [Am F] | [G7 C] C G G | G7 [F Dm] [F C] [G7 C]`,
+
+`title: Hark! The Herald Angels Sing
+artist: Felix Mendelssohn (1840) / Charles Wesley (1739)
+key: G
+tempo: 100
+practice: 70
+time: 4/4
+strum: All downs
+tags: christmas, hymn, melody
+notes: Big, bright and steady — one strong strum on every beat, like a brass band. The refrain ("Hark! the herald angels sing, glory to the new-born King") comes back at the end of every verse.
+Verse: G [G D] G [D G] | G [G D] D D
+~ D4 G4 G4:1.5 F#4:0.5 | G4 B4 B4 A4 | D5 D5 D5:1.5 C5:0.5 | B4 A4 B4:2 | D4 G4 G4:1.5 F#4:0.5 | G4 B4 B4 A4 | D5 A4 A4:1.5 G4:0.5 | F#4 E4 D4:2
+Middle: G [C G] G [C D]
+~ D5 D5 D5 G4 | C5 B4 B4 A4 | D5 D5 D5 G4 | C5 B4 B4 A4
+Refrain: [C Am] C D7 G | [C Am] C D7 G
+~ E5 E5 E5 D5 | C5 B4 C5:2 | A4:1.5 B4:0.5 C5 D5 | G4 A4 B4:2 | E5 E5 E5 D5 | C5 B4 C5:2 | A4:1.5 B4:0.5 C5 D5 | G4 A4 G4:2
+
+level: Colour chords
+strum: Folk
+notes: Em and Am slip in between the big chords, and A7 leads into D.
+Verse: G [Em D] G [D7 G] | G [Em D] [D Em] [A7 D]
+Middle: G [C G] G [Am D]
+Refrain: [C Am] [Am C] D7 G | [C Am] [Am C] D7 G
+
+level: Walking bass
+strum: Boom-chick
+practice: 65
+notes: Boom-chick: pick the bass note on 1 and 3, strum on 2 and 4. Slash chords make the bass walk: G – G/B (B in the bass) – C, and G – G/F# – Em.
+Verse: G [G/B D] [G G/F#] [D G] | G [G/B D] [D A7] [A7 D]
+Middle: G [C G/B] G [C D]
+Refrain: [C Am] [Am C] D7 [G G/B] | [C Am] [Am C] D7 G
+
+level: Music box
+strum: Arpeggio
+practice: 60
+notes: Same walking-bass chords, picked one string at a time: bass note, then 3-2-3-1-3-2-3. Let every note ring like a music box.
+
+level: Concert
+strum: Folk
+practice: 80
+notes: The whole thing, the way you'll play it on stage: a four-bar intro (the last line of the refrain, the way an organist starts a carol), then two verses. Play from memory if you can!
+Intro: [C Am] [Am C] D7 G
+~ E5 E5 E5 D5 | C5 B4 C5:2 | A4:1.5 B4:0.5 C5 D5 | G4 A4 G4:2
+Verse: G [Em D] G [D7 G] | G [Em D] [D Em] [A7 D]
+Middle: G [C G] G [Am D]
+Refrain: [C Am] [Am C] D7 G | [C Am] [Am C] D7 G
+Verse: G [Em D] G [D7 G] | G [Em D] [D Em] [A7 D]
+Middle: G [C G] G [Am D]
+Refrain: [C Am] [Am C] D7 G | [C Am] [Am C] D7 G`,
+
+`title: Angels We Have Heard on High
+artist: Traditional French carol (18th century) / James Chadwick (1862)
+key: G
+tempo: 95
+practice: 70
+time: 4/4
+strum: All downs
+tags: christmas, hymn, melody
+notes: ★ is the easy Gloria: just the long notes of the famous "Glo-o-o-o-ria" run. ★★ adds the real runs.
+Verse: G [D G] G [D G] | G [D G] G [D G]
+~ B4 B4 B4 D5 | D5:1.5 C5:0.5 B4:2 | B4 A4 B4 D5 | B4:1.5 A4:0.5 G4:2 | B4 B4 B4 D5 | D5:1.5 C5:0.5 B4:2 | B4 A4 B4 D5 | B4:1.5 A4:0.5 G4:2
+Refrain: G [C D] G [D G] | [G C] [G D] G [C D] | G [D G] [G C] [D G]
+~ D5:2 C5 B4 | C5:2 B4 A4 | B4:2 A4 G4 | A4:1.5 D4:0.5 G4:2 | G4 A4 B4 C5 | B4:2 A4:2 | D5:2 C5 B4 | C5:2 B4 A4 | B4:2 A4 G4 | A4:1.5 D4:0.5 G4:2 | G4 A4 B4 C5 | A4:2 G4:2
+
+level: Gloria runs
+strum: Folk
+notes: The real Gloria! Each run is four quick notes stepping down the scale, and each one starts a step lower than the last: D-E-D-C-B, C-D-C-B-A, B-C-B-A-G. Loop the refrain slowly first.
+Verse: G [D G] G [D G] | G [D G] G [D G]
+Refrain: G [C D] G [D G] | [G C] [G D] G [C D] | G [D G] [G C] [D G]
+~ D5:2 E5:0.5 D5:0.5 C5:0.5 B4:0.5 | C5:2 D5:0.5 C5:0.5 B4:0.5 A4:0.5 | B4:2 C5:0.5 B4:0.5 A4:0.5 G4:0.5 | A4:1.5 D4:0.5 G4:2 | G4 A4 B4 C5 | B4:2 A4:2 | D5:2 E5:0.5 D5:0.5 C5:0.5 B4:0.5 | C5:2 D5:0.5 C5:0.5 B4:0.5 A4:0.5 | B4:2 C5:0.5 B4:0.5 A4:0.5 G4:0.5 | A4:1.5 D4:0.5 G4:2 | G4 A4 B4 C5 | A4:2 G4:2
+
+level: Shepherds' colours
+strum: D-DU-UDU
+practice: 65
+notes: Em, Am and D7 under every run, and the pop strum to keep it moving. Two chords in almost every bar of the Gloria — look ahead!
+Verse: G [D7 G] [Em G] [D7 G] | G [D7 G] [Em G] [D7 G]
+Refrain: [G Em] [Am D7] [G Em] [D7 G] | [G C] [Em D] [G Em] [Am D7] | [G Em] [D7 G] [G C] [D7 G]
+
+level: Picked
+strum: Arpeggio
+practice: 55
+notes: The colour chords picked one string at a time — bass, 3-2-3-1-3-2-3. Keep the picking even while the chords change every two beats.
+
+level: Concert
+strum: Folk
+practice: 80
+notes: The stage version: a six-bar intro (the second "Gloria in excelsis Deo"), then two verses with the Gloria after each. Play from memory if you can!
+Intro: [G Em] [Am D7] [G Em] [D7 G] | [G C] [D7 G]
+~ D5:2 E5:0.5 D5:0.5 C5:0.5 B4:0.5 | C5:2 D5:0.5 C5:0.5 B4:0.5 A4:0.5 | B4:2 C5:0.5 B4:0.5 A4:0.5 G4:0.5 | A4:1.5 D4:0.5 G4:2 | G4 A4 B4 C5 | A4:2 G4:2
+Verse: G [D7 G] [Em G] [D7 G] | G [D7 G] [Em G] [D7 G]
+Refrain: [G Em] [Am D7] [G Em] [D7 G] | [G C] [Em D] [G Em] [Am D7] | [G Em] [D7 G] [G C] [D7 G]
+Verse: G [D7 G] [Em G] [D7 G] | G [D7 G] [Em G] [D7 G]
+Refrain: [G Em] [Am D7] [G Em] [D7 G] | [G C] [Em D] [G Em] [Am D7] | [G Em] [D7 G] [G C] [D7 G]`,
+
+`title: O Christmas Tree
+artist: Traditional German melody / Ernst Anschütz (1824)
+key: G
+tempo: 100
+practice: 70
+time: 3/4
+strum: Waltz
+tags: christmas, kids, melody
+notes: In German it's "O Tannenbaum". The first bar is a pickup ("O..."). Every "Christ-mas" is a long-short skip — a dotted eighth, then a quick sixteenth.
+Start: G | G G D7 G
+~ r:2 D4 | G4:0.75 G4:0.25 G4:1.5 A4:0.5 | B4:0.75 B4:0.25 B4:1.5 B4:0.5 | A4:0.5 B4:0.5 C5 F#4 | A4 G4 r:0.5 D5:0.5
+Middle: G D7 D7 G
+~ D5:0.75 B4:0.25 E5:1.5 D5:0.5 | D5:0.75 C5:0.25 C5:1.5 C5:0.5 | C5:0.75 A4:0.25 D5:1.5 C5:0.5 | C5:0.75 B4:0.25 B4 D4
+End: G G D7 G
+~ G4:0.75 G4:0.25 G4:1.5 A4:0.5 | B4:0.75 B4:0.25 B4:1.5 B4:0.5 | A4:0.5 B4:0.5 C5 F#4 | A4 G4 r
+
+level: Colour chords
+strum: Waltz DU
+notes: Em and Am add a little shadow under the long notes.
+Start: G | G Em [Am D7] G
+Middle: G D7 [Am D7] G
+End: G Em [Am D7] G`,
 
 `title: Old MacDonald Had a Farm
 artist: Traditional
@@ -113,6 +350,62 @@ B: [G C] [G C] [G C] [C G]
 A2: C G C [G C]
 ~ E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | D4:1.5 C4:0.5 C4:2`,
 
+`title: Minuet in G
+artist: Christian Petzold (c. 1725)
+key: G
+tempo: 110
+practice: 70
+time: 3/4
+strum: Waltz
+tags: classical, melody
+notes: From the notebook Bach made for Anna Magdalena. The runs are all next-door notes of the G scale.
+First half: G G C G | Am G D D
+~ D5 G4:0.5 A4:0.5 B4:0.5 C5:0.5 | D5 G4 G4 | E5 C5:0.5 D5:0.5 E5:0.5 F#5:0.5 | G5 G4 G4 | C5 D5:0.5 C5:0.5 B4:0.5 A4:0.5 | B4 C5:0.5 B4:0.5 A4:0.5 G4:0.5 | F#4 G4:0.5 A4:0.5 B4:0.5 G4:0.5 | A4:3
+Second half: G G C G | Am G D G
+~ D5 G4:0.5 A4:0.5 B4:0.5 C5:0.5 | D5 G4 G4 | E5 C5:0.5 D5:0.5 E5:0.5 F#5:0.5 | G5 G4 G4 | C5 D5:0.5 C5:0.5 B4:0.5 A4:0.5 | B4 C5:0.5 B4:0.5 A4:0.5 G4:0.5 | A4 B4:0.5 A4:0.5 G4:0.5 F#4:0.5 | G4:3`,
+
+`title: Für Elise
+artist: Ludwig van Beethoven (1810)
+key: Am
+tempo: 110
+practice: 60
+time: 3/4
+strum: Waltz
+tags: classical, minor, melody
+notes: The famous opening. The first bar is a pickup. D# is on the B string, 4th fret; G# is on the G string, 1st fret.
+Theme: Am | E7 Am E Am | E7 Am E Am
+~ r:2 E5:0.5 D#5:0.5 | E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 | A4 r:0.5 C4:0.5 E4:0.5 A4:0.5 | B4 r:0.5 E4:0.5 G#4:0.5 B4:0.5 | C5 r:0.5 E4:0.5 E5:0.5 D#5:0.5 | E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 | A4 r:0.5 C4:0.5 E4:0.5 A4:0.5 | B4 r:0.5 E4:0.5 C5:0.5 B4:0.5 | A4:2 E5:0.5 D#5:0.5
+Again: E7 Am E Am | E7 Am E Am
+~ E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 | A4 r:0.5 C4:0.5 E4:0.5 A4:0.5 | B4 r:0.5 E4:0.5 G#4:0.5 B4:0.5 | C5 r:0.5 E4:0.5 E5:0.5 D#5:0.5 | E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 | A4 r:0.5 C4:0.5 E4:0.5 A4:0.5 | B4 r:0.5 E4:0.5 C5:0.5 B4:0.5 | A4:3`,
+
+`title: In the Hall of the Mountain King
+artist: Edvard Grieg (1875)
+key: Am
+tempo: 110
+practice: 60
+time: 4/4
+strum: Palm-mute chug
+tags: classical, minor, melody
+notes: Start slow and creepy, then nudge the tempo up every time through. B7 and B♭ only last half a bar each.
+Theme x2: Am [B7 Bb] Am C | Am [B7 Bb] Am [C Am]
+~ A4:0.5 B4:0.5 C5:0.5 D5:0.5 E5:0.5 C5:0.5 E5 | D#5:0.5 B4:0.5 D#5 D5:0.5 Bb4:0.5 D5 | A4:0.5 B4:0.5 C5:0.5 D5:0.5 E5:0.5 C5:0.5 E5:0.5 A5:0.5 | G5:0.5 E5:0.5 C5:0.5 E5:0.5 G5:2 | A4:0.5 B4:0.5 C5:0.5 D5:0.5 E5:0.5 C5:0.5 E5 | D#5:0.5 B4:0.5 D#5 D5:0.5 Bb4:0.5 D5 | A4:0.5 B4:0.5 C5:0.5 D5:0.5 E5:0.5 C5:0.5 E5:0.5 A5:0.5 | G5:0.5 E5:0.5 C5:0.5 E5:0.5 A4:2`,
+
+`title: Largo (Going Home)
+artist: Antonín Dvořák (1893)
+key: C
+tempo: 70
+practice: 55
+time: 4/4
+strum: Half time
+tags: classical, melody
+notes: From the New World Symphony. Slow and song-like — let every note last its full length.
+A: C C G G | C C G C
+~ E4:1.5 G4:0.5 G4:2 | E4:1.5 D4:0.5 C4:2 | D4:1.5 E4:0.5 G4:1.5 E4:0.5 | D4:4 | E4:1.5 G4:0.5 G4:2 | E4:1.5 D4:0.5 C4:2 | D4 E4 D4:1.5 C4:0.5 | C4:4
+B x2: Am [Em Am] [Am Em] Am
+~ A4:1.5 C5:0.5 C5:2 | B4 G4 A4:2 | A4 C5 B4 G4 | A4:4
+Last A: C C G G | C C G C
+~ E4:1.5 G4:0.5 G4:2 | E4:1.5 D4:0.5 C4:2 | D4:1.5 E4:0.5 G4:1.5 E4:0.5 | D4:4 | E4:1.5 G4:0.5 G4:2 | E4:1.5 D4:0.5 C4:2 | D4 E4 D4:1.5 C4:0.5 | C4:4`,
+
 `title: Skip to My Lou
 artist: Traditional (American)
 key: C
@@ -120,8 +413,9 @@ tempo: 110
 practice: 80
 time: 4/4
 strum: Folk
-tags: kids, folk, first songs
-Verse x2: C C G G | C C [G C] C`,
+tags: kids, folk, first songs, melody
+Verse x2: C C G G | C C [G C] C
+~ E4:2 C4:2 | E4 E4:0.5 E4:0.5 G4:2 | D4:2 B3:2 | D4 D4:0.5 D4:0.5 F4:2 | E4:2 C4:2 | E4 E4:0.5 E4:0.5 G4:2 | D4 E4:0.5 F4:0.5 E4 D4 | C4:2 C4:2`,
 
 `title: Oh! Susanna
 artist: Stephen Foster (1848)
@@ -130,15 +424,18 @@ tempo: 110
 practice: 80
 time: 4/4
 strum: Folk
-tags: folk, campfire
-Verse x2: C C C G | C C [G C] C
-Chorus: F F C G | C C [G C] C
+tags: folk, campfire, melody
+notes: The first bar is a pickup ("I come...").
+Verse x2: C | C C C G | C C [C G] C
+~ r:3 C4:0.5 D4:0.5 | E4 G4 G4:1.5 A4:0.5 | G4 E4 C4:1.5 D4:0.5 | E4 E4 D4 C4 | D4:3 C4:0.5 D4:0.5 | E4 G4 G4:1.5 A4:0.5 | G4 E4 C4:1.5 D4:0.5 | E4 E4 D4 D4 | C4:4
+Chorus: F F C G | C C [C G] C
+~ F4:2 F4:2 | A4 A4:2 A4 | G4 G4 E4 C4 | D4:3 C4:0.5 D4:0.5 | E4 G4 G4:1.5 A4:0.5 | G4 E4 C4:1.5 D4:0.5 | E4 E4 D4 D4 | C4:4
 
 level: Sevenths
 strum: D-DU-UDU
 notes: G7 pulls you back home to C. Fmaj7 is F with the high E string left open.
-Verse x2: C C C G7 | C C [G7 C] C
-Chorus: F Fmaj7 C G7 | C C [G7 C] C`,
+Verse x2: C | C C C G7 | C C [C G7] C
+Chorus: F Fmaj7 C G7 | C C [C G7] C`,
 
 `title: When the Saints Go Marching In
 artist: Traditional (spiritual)
@@ -147,13 +444,50 @@ tempo: 120
 practice: 85
 time: 4/4
 strum: Folk
-tags: folk, spiritual
-Verse x2: C C C C | C C G G | C C7 F F | C G C C
+tags: folk, spiritual, melody
+notes: Every line starts with three pickup notes ("Oh, when the..."), so the first bar is mostly rest.
+Verse x2: C C C C | C C C G | G C C7 F | F C G C
+~ r C4 E4 F4 | G4:4 | r C4 E4 F4 | G4:4 | r C4 E4 F4 | G4:2 E4:2 | C4:2 E4:2 | D4:4 | r E4 E4 D4 | C4:3 C4 | E4:2 G4:2 | G4 F4:3 | r:2 E4 F4 | G4:2 E4:2 | C4:2 D4:2 | C4:4
 
 level: Gospel sevenths
 strum: D-DU-UDU
 notes: The classic gospel move: F turns into F minor before going home to C. Fm is your first little barre — one finger across the top three strings.
-Verse x2: C C C C | C C G G7 | C C7 F Fm | C G7 C C`,
+Verse x2: C C C C | C C C G | G7 C C7 [F Fm] | C C G7 C`,
+
+`title: Michael, Row the Boat Ashore
+artist: Traditional (spiritual, 1867)
+key: C
+tempo: 100
+practice: 75
+time: 4/4
+strum: Folk
+tags: spiritual, folk, campfire, melody
+notes: The first bar is a pickup ("Mi-chael...").
+Verse x2: C | C C F C | C G [C G] C
+~ r:2 C4 E4 | G4:1.5 E4:0.5 G4 A4 | G4:2 E4 G4 | A4:4 | G4:2 E4 G4 | G4:1.5 E4:0.5 F4 E4 | D4:2 C4 D4 | E4:2 D4:2 | C4:4`,
+
+`title: Happy Birthday to You
+artist: Patty & Mildred Hill (1893)
+key: G
+tempo: 100
+practice: 75
+time: 3/4
+strum: Waltz
+tags: kids, melody
+notes: The first bar is a pickup ("Hap-py..."). Learn it and you will be needed at every party.
+Song x2: G | G D D G | G C [G D] G
+~ r:2 D4:0.5 D4:0.5 | E4 D4 G4 | F#4:2 D4:0.5 D4:0.5 | E4 D4 A4 | G4:2 D4:0.5 D4:0.5 | D5 B4 G4 | F#4 E4 C5:0.5 C5:0.5 | B4 G4 A4 | G4:3`,
+
+`title: My Country, 'Tis of Thee
+artist: Traditional melody ("God Save the King", 1744)
+key: G
+tempo: 95
+practice: 70
+time: 3/4
+strum: Waltz
+tags: hymn, melody
+Verse x2: G D G [G D] | D G G G | D7 D7 G G | [C D] G
+~ G4 G4 A4 | F#4:1.5 G4:0.5 A4 | B4 B4 C5 | B4:1.5 A4:0.5 G4 | A4 G4 F#4 | G4:3 | D5 D5 D5 | D5:1.5 C5:0.5 B4 | C5 C5 C5 | C5:1.5 B4:0.5 A4 | B4 C5:0.5 B4:0.5 A4:0.5 G4:0.5 | B4:1.5 C5:0.5 D5 | E5:0.5 C5:0.5 B4 A4 | G4:3`,
 
 `title: Amazing Grace
 artist: John Newton (1779) / Traditional melody
@@ -184,9 +518,12 @@ tempo: 100
 practice: 75
 time: 3/4
 strum: Waltz DU
-tags: folk, campfire
-Verse: G G C C | G G A7 D | G G C C | G D G G
-Chorus: D D G G | G G A7 D | G G C C | G D G G`,
+tags: folk, campfire, melody
+notes: The first bar is a pickup ("Oh...").
+Verse: G | G G C C | G G A7 D | G G C C | G D G G
+~ r:2 D4 | D4 G4 A4 | B4:2 G4:0.5 F#4:0.5 | E4 C5 C5 | C5:2 B4:0.5 C5:0.5 | D5:2 G4:0.5 G4:0.5 | G4 F#4 G4 | A4:3 | A4:2 D4 | D4 G4 A4 | B4:2 G4:0.5 F#4:0.5 | E4 C5 C5 | C5:2 C5:0.5 C5:0.5 | B4 A4 G4 | F#4 G4 A4 | G4:3 | G4:3
+Chorus: D D7 G G | G G A7 D | G G C C | G D G G
+~ D5:3 | C5:1.5 B4:0.5 A4 | B4:3 | B4:2 B4:0.5 C5:0.5 | D5:2 G4:0.5 G4:0.5 | G4 F#4 G4 | A4:3 | A4:2 D4 | D4 G4 A4 | B4:2 G4:0.5 F#4:0.5 | E4 C5 C5 | C5:2 C5:0.5 C5:0.5 | B4 A4 G4 | F#4 G4 A4 | G4:3 | G4:3`,
 
 `title: Red River Valley
 artist: Traditional (American)
@@ -195,13 +532,15 @@ tempo: 95
 practice: 70
 time: 4/4
 strum: Folk
-tags: folk, campfire
-Verse x2: G G G D | D D D G | G G C C | G D G G
+tags: folk, campfire, melody
+notes: The first bar is a pickup ("From this...").
+Verse x2: G | G G [D G] G | G G D D | G G C C | G [G D] G G
+~ r:2 D4 G4 | B4:2 B4 B4 | B4:2 A4 B4 | A4:2 G4:2 | G4:2 D4 G4 | B4:2 G4 B4 | D5:2 C5 B4 | A4:4 | A4:2 D5 C5 | B4:2 B4 A4 | G4:2 A4 B4 | D5:2 C5:2 | C5:2 E4 E4 | D4:2 G4 A4 | B4:2 A4 A4 | G4:4 | G4:4
 
 level: Sus colours
 strum: D-DU-UDU
-notes: Sus chords wobble away from the chord and back again — one finger on, one finger off.
-Verse x2: G Gsus4 G D7 | D Dsus4 D7 G | G G7 C Cadd9 | G D7 G G`,
+notes: Sus chords wobble away from the chord and back again — one finger on, one finger off. They sit on the long held notes of the tune.
+Verse x2: G | G G [D7 G] Gsus4 | G G Dsus4 D7 | G G7 C Cadd9 | G [G D7] G G`,
 
 `title: Down in the Valley
 artist: Traditional (American)
@@ -220,8 +559,10 @@ tempo: 105
 practice: 80
 time: 3/4
 strum: Waltz DU
-tags: folk, campfire, kids
-Verse x2: G G G D | G G [D G] G`,
+tags: folk, campfire, kids, melody
+notes: The first bar is a pickup ("In a...").
+Verse x2: G | G G G D | D7 G D G
+~ r:2 G4:0.5 G4:0.5 | G4 D4 B4:0.5 B4:0.5 | B4 G4 G4:0.5 B4:0.5 | D5 D5 C5:0.5 B4:0.5 | A4:2 A4:0.5 B4:0.5 | C5 C5 B4:0.5 A4:0.5 | B4 G4 G4:0.5 B4:0.5 | A4 D4 F#4:0.5 A4:0.5 | G4:3`,
 
 `title: Swing Low, Sweet Chariot
 artist: Wallace Willis (c. 1865)
@@ -358,13 +699,15 @@ tempo: 90
 practice: 70
 time: 3/4
 strum: Waltz
-tags: folk, minor
-Verse x2: Am Am G Am | C C D Am | C C G G | Am G Am Am
+tags: folk, minor, melody
+notes: The F# in the tune (high E string, 2nd fret) gives this song its old, misty sound.
+Verse x2: Am Am G Am | C Am D Am | Am C C G | Am G G Am
+~ A4:2 A4 | E5 E5 E5 | B4:1.5 C5:0.5 B4 | A4:3 | r E5 G5 | A5:2 G5 | E5 F#5 D5 | E5:3 | A5:2 A5 | G5:2 E5 | E5 D5 C5 | B4:2 G4 | A4:2 E5 | D5:2 C5 | B4 A4 G4 | A4:3
 
 level: Sus colours
 strum: Arpeggio 3/4
 notes: Picked, with sus and maj7 colours: lift or add one finger and let it ring.
-Verse x2: Am Asus2 G Am | C Cmaj7 D Am | C Cmaj7 G G6 | Am G Asus2 Am`,
+Verse x2: Am Asus2 G Am | Cmaj7 Am D Am | Am C Cmaj7 G | Am G G6 Am`,
 
 `title: What Shall We Do with the Drunken Sailor
 artist: Traditional (sea shanty)
@@ -428,14 +771,18 @@ tempo: 90
 practice: 60
 time: 4/4
 strum: Half time
-tags: classical, barre
-notes: Eight chords that go round and round — a famous loop, and a friendly barre workout: Bm and F#m follow your Barre switch.
-Round x4: D A Bm F#m | G D G A
+tags: classical, barre, melody
+notes: Eight chords that go round and round — a famous loop, and a friendly barre workout: Bm and F#m follow your Barre switch. The tune starts with long notes, then starts to walk.
+Round 1 x2: D A Bm F#m | G D G A
+~ F#5:4 | E5:4 | D5:4 | C#5:4 | B4:4 | A4:4 | B4:4 | C#5:4
+Round 2 x2: D A Bm F#m | G D G A
+~ D5:2 F#5:2 | A5:2 G5:2 | F#5:2 D5:2 | F#5:2 E5:2 | D5:2 B4:2 | D5:2 A4:2 | G4:2 B4:2 | A4:2 G4:2
 
 level: Bass line
 strum: Folk
 notes: Slash chords make the bass walk down step by step: D – C# – B – A – G – F# – G – A.
-Round x4: D A/C# Bm F#m/A | G D/F# G A`,
+Round 1 x2: D A/C# Bm F#m/A | G D/F# G A
+Round 2 x2: D A/C# Bm F#m/A | G D/F# G A`,
 
 `title: Drawbridge
 artist: GuitarKnight original

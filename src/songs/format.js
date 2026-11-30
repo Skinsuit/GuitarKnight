@@ -13,9 +13,9 @@
 // Each chord is one bar. [G D] puts two chords in one bar. "|" is optional.
 //
 // Levels: a "level: Name" line starts a harder arrangement of the same song. It can set its
-// own strum / notes / practice tempo and rewrite any sections; whatever it leaves out is
-// inherited from the basic song (a rewritten section with the same name and bar count also
-// keeps the melody):
+// own strum / notes / practice tempo and rewrite the sections. Levels build on each other:
+// a level that writes no sections plays the previous level's, and a rewritten section with
+// the same name and bar count as one in the previous level keeps that section's melody:
 //
 //   level: Colour chords
 //   strum: D-DU-UDU
@@ -38,7 +38,8 @@ export const STRUMS = {
     'Palm-mute chug': ['M', 'M', 'M', 'M', 'M', 'M', 'M', 'M'],
     'Rock accent': ['D', 'M', 'M', 'D', 'M', 'M', 'D', 'M'],
     'Shuffle': ['D', 'U', 'D', 'U', 'D', 'U', 'D', 'U'],
-    'Arpeggio': ['B', '3', '2', '3', '1', '3', '2', '3']
+    'Arpeggio': ['B', '3', '2', '3', '1', '3', '2', '3'],
+    'Boom-chick': ['B', '', 'D', '', 'B', '', 'D', 'U']
   },
   3: {
     'Waltz': ['D', '', 'D', '', 'D', ''],
@@ -66,7 +67,8 @@ export const STRUM_INFO = {
   '3/4 Down-up': { level: 2, tip: 'Down-up on every beat, three beats per bar.' },
   'Arpeggio': { level: 3, tip: 'Pick one string at a time: B = the chord\'s bass note, then strings 3, 2, 1. Let every note ring.' },
   'Arpeggio 3/4': { level: 3, tip: 'Bass note, then strings 3-2-1-2-3. The classic "Rising Sun" picking. Let it ring!' },
-  'Waltz chuck': { level: 3, tip: 'Bass strum on 1, palm slaps on 2 and 3. Oom-pah-pah.' }
+  'Waltz chuck': { level: 3, tip: 'Bass strum on 1, palm slaps on 2 and 3. Oom-pah-pah.' },
+  'Boom-chick': { level: 3, tip: 'B = pick just the bass note on 1 and 3, strum on 2 and 4. The "boom-chick" of hymns and country songs.' }
 };
 
 
@@ -74,7 +76,7 @@ export const STRUM_INFO = {
 //   Verse: C F C G
 //   ~ C4 E4 G4 E4 | F4:2 A4:2 | G4 E4 C4:2 | D4:4
 // One bar per "|" (must match the chord bars). Note = name+octave, ":n" = length in beats
-// (default 1, halves allowed), "r" = rest.
+// (default 1; halves and quarters allowed: 0.5 = eighth, 0.25 = sixteenth, 0.75 = dotted eighth), "r" = rest.
 const NOTE_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 export function parseMelody(text, beatsPerBar, sectionName, barCount) {
   const errors = [];
@@ -83,9 +85,10 @@ export function parseMelody(text, beatsPerBar, sectionName, barCount) {
   const parsed = bars.map((bar, bi) => {
     let total = 0;
     const notes = bar.split(/\s+/).filter(Boolean).map((tok) => {
-      const m = /^(r|([A-G])([#b]?)(\d))(?::(\d+(?:\.5)?))?$/i.exec(tok);
+      const m = /^(r|([A-G])([#b]?)(\d))(?::(\d*(?:\.(?:5|25|75))?))?$/i.exec(tok);
       if (!m) { errors.push(`${sectionName}, bar ${bi + 1}: can't read note "${tok}".`); return null; }
       const beats = m[5] ? Number(m[5]) : 1;
+      if (!(beats > 0)) { errors.push(`${sectionName}, bar ${bi + 1}: note "${tok}" has no length.`); return null; }
       const midi = m[1].toLowerCase() === 'r' ? null
         : 12 * (Number(m[4]) + 1) + NOTE_PC[m[2].toUpperCase()] + (m[3] === '#' ? 1 : m[3] === 'b' ? -1 : 0);
       const n = { midi, start: total, beats };
@@ -116,18 +119,23 @@ function normStrum(strum, beats, errors) {
   return { strum, strumName, swing: !!STRUM_INFO[strumName]?.swing };
 }
 
-// base: the basic song's sections, so a level's rewritten section can keep its melody.
-function normSections(list, beats, errors, where = '', base = []) {
+// base: the previous level's sections, so a level's rewritten section can keep its melody.
+// block: where the section is written (0 = the basic song, n = level n). Each section remembers
+// its own place (block, index) and where its melody is written (melodySrc), so the notation
+// editor can change the right lines of the text.
+function normSections(list, beats, errors, where = '', base = [], block = 0) {
   return (list ?? []).map((s, i) => {
     const bars = (s.bars ?? []).map((b) => (Array.isArray(b) ? b : [b]).map(String));
     const label = where + (s.name ?? `section ${i + 1}`);
     bars.flat().forEach((c) => { if (!isChord(c)) errors.push(`Unknown chord "${c}" in ${label}.`); });
     if (!bars.length) errors.push(`Section "${label}" has no bars.`);
-    const out = { name: String(s.name ?? `Part ${i + 1}`), bars, repeat: Math.max(1, Number(s.repeat ?? 1) || 1) };
-    const melody = String(s.melody ?? '').trim()
-      || base.find((b) => b.melody && b.name === out.name && b.bars.length === bars.length)?.melody;
+    const out = { name: String(s.name ?? `Part ${i + 1}`), bars, repeat: Math.max(1, Number(s.repeat ?? 1) || 1), block, index: i };
+    const own = String(s.melody ?? '').trim();
+    const from = own ? null : base.find((b) => b.melody && b.name === out.name && b.bars.length === bars.length);
+    const melody = own || from?.melody;
     if (melody) {
       out.melody = melody;
+      out.melodySrc = own ? { block, index: i } : from.melodySrc;
       if ([3, 4].includes(beats)) errors.push(...parseMelody(melody, beats, label, bars.length).errors);
     }
     return out;
@@ -148,6 +156,7 @@ export function normalizeSong(raw) {
   const sections = normSections(raw.sections, beats, errors);
   if (!sections.length) errors.push('No sections with chords found.');
 
+  let prev = sections;
   const levels = (raw.levels ?? []).map((lv, i) => {
     const name = String(lv.name ?? '').trim() || `Level ${i + 2}`;
     const out = { name };
@@ -155,7 +164,7 @@ export function normalizeSong(raw) {
     if (lv.notes) out.notes = String(lv.notes);
     const practice = Math.round(Number(lv.practice ?? lv.practiceTempo));
     if (practice > 0) out.practiceTempo = practice;
-    if (lv.sections?.length) out.sections = normSections(lv.sections, beats, errors, `${name} › `, sections);
+    if (lv.sections?.length) prev = out.sections = normSections(lv.sections, beats, errors, `${name} › `, prev, i + 1);
     return out;
   });
 
@@ -173,9 +182,13 @@ export function normalizeSong(raw) {
 }
 
 // The song as played at one level: 0 = the basic song, 1+ = song.levels[level - 1] laid over it.
+// A level without sections of its own plays the nearest lower level's sections.
 export function arrangement(song, level = 0) {
   const lv = level > 0 ? song.levels?.[level - 1] : null;
-  return lv ? { ...song, ...lv, level, levelName: lv.name } : { ...song, level: 0, levelName: 'Basic' };
+  if (!lv) return { ...song, level: 0, levelName: 'Basic' };
+  let sections = song.sections;
+  for (let i = 0; i < level; i++) if (song.levels[i].sections) sections = song.levels[i].sections;
+  return { ...song, ...lv, sections, level, levelName: lv.name };
 }
 export const levelCount = (song) => 1 + (song.levels?.length ?? 0);
 export const stars = (level) => '★'.repeat(level + 1);
@@ -210,17 +223,68 @@ export function textToSong(text) {
   return normalizeSong(raw);
 }
 
-function sectionLines(sections, base = []) {
+export function barsToText(bars) {
+  const cells = bars.map((b) => (b.length > 1 ? `[${b.join(' ')}]` : b[0]));
+  const groups = [];
+  for (let i = 0; i < cells.length; i += 4) groups.push(cells.slice(i, i + 4).join(' '));
+  return groups.join(' | ');
+}
+
+// One melody note (or rest) back to text: "F#4:0.5", "r:2".
+export function noteToken(n) {
+  const len = n.beats === 1 ? '' : `:${n.beats}`;
+  return n.midi === null ? `r${len}` : `${n.letter}${n.acc ?? ''}${n.oct}${len}`;
+}
+export const melodyToText = (bars) => bars.map((b) => b.map(noteToken).join(' ')).join(' | ');
+
+function sectionLines(sections, block) {
   const lines = [];
   sections.forEach((sec) => {
-    const bars = sec.bars.map((b) => (b.length > 1 ? `[${b.join(' ')}]` : b[0]));
-    const groups = [];
-    for (let i = 0; i < bars.length; i += 4) groups.push(bars.slice(i, i + 4).join(' '));
-    lines.push(`${sec.name}${sec.repeat > 1 ? ` x${sec.repeat}` : ''}: ${groups.join(' | ')}`);
-    const inherited = base.find((b) => b.melody && b.name === sec.name && b.bars.length === sec.bars.length)?.melody;
-    if (sec.melody && sec.melody !== inherited) lines.push(`~ ${sec.melody}`);
+    lines.push(`${sec.name}${sec.repeat > 1 ? ` x${sec.repeat}` : ''}: ${barsToText(sec.bars)}`);
+    // write the melody only where it belongs; inherited melodies come from the level below
+    if (sec.melody && (!sec.melodySrc || sec.melodySrc.block === block)) lines.push(`~ ${sec.melody}`);
   });
   return lines;
+}
+
+// Where each section is written in a song's text: blocks[0] = the basic song, blocks[n] = level n.
+// Follows the same rules as textToSong.
+export function songBlocks(text) {
+  const lines = text.split(/\r?\n/);
+  const blocks = [[]];
+  lines.forEach((raw, idx) => {
+    const line = raw.replace(/(^|\s)#.*$/, '').trim();
+    if (!line) return;
+    const cur = blocks.at(-1);
+    if (line.startsWith('~')) { cur.at(-1)?.melodyLines.push(idx); return; }
+    const m = /^([^:]+):\s*(.*)$/.exec(line);
+    if (!m) return;
+    const k = m[1].trim().toLowerCase();
+    if (k === 'level') { blocks.push([]); return; }
+    if (META.includes(k)) return;
+    cur.push({ header: idx, melodyLines: [] });
+  });
+  return { lines, blocks };
+}
+
+// Rewrites one section's chords and/or melody in the text, leaving every other line alone.
+// bars: new chord bars (or undefined to keep); melody: new melody text, '' to remove, undefined to keep.
+export function rewriteSection(text, block, index, { bars, melody } = {}) {
+  const { lines, blocks } = songBlocks(text);
+  const sec = blocks[block]?.[index];
+  if (!sec) return text;
+  if (bars) {
+    const m = /^(\s*)([^:]+):/.exec(lines[sec.header]);
+    lines[sec.header] = `${m[1]}${m[2].trim()}: ${barsToText(bars)}`;
+  }
+  if (melody === undefined) return lines.join('\n');
+  const drop = new Set(sec.melodyLines);
+  const out = [];
+  lines.forEach((l, i) => {
+    if (!drop.has(i)) out.push(l);
+    if (i === sec.header && melody) out.push(`~ ${melody}`);
+  });
+  return out.join('\n');
 }
 
 export function songToText(s) {
@@ -230,13 +294,13 @@ export function songToText(s) {
   lines.push(`tempo: ${s.tempo}`, `practice: ${s.practiceTempo}`, `time: ${s.timeSig}/4`, `strum: ${strumNameOf(s.strum, s.timeSig, s.strumName) ?? 'Folk'}`);
   if (s.tags.length) lines.push(`tags: ${s.tags.join(', ')}`);
   if (s.notes) lines.push(`notes: ${s.notes}`);
-  lines.push('', ...sectionLines(s.sections));
-  (s.levels ?? []).forEach((lv) => {
+  lines.push('', ...sectionLines(s.sections, 0));
+  (s.levels ?? []).forEach((lv, i) => {
     lines.push('', `level: ${lv.name}`);
     if (lv.strum) lines.push(`strum: ${strumNameOf(lv.strum, s.timeSig, lv.strumName) ?? 'Folk'}`);
     if (lv.practiceTempo) lines.push(`practice: ${lv.practiceTempo}`);
     if (lv.notes) lines.push(`notes: ${lv.notes}`);
-    if (lv.sections) lines.push(...sectionLines(lv.sections, s.sections));
+    if (lv.sections) lines.push(...sectionLines(lv.sections, i + 1));
   });
   return lines.join('\n');
 }
@@ -290,7 +354,7 @@ Rules:
 - Section names: Intro, Verse, Pre-chorus, Chorus, Bridge, Outro, etc. Add "x2" after a name to repeat it.
 - strum must be one of: ${Object.keys(STRUMS[4]).join(', ')} (for 4/4) or ${Object.keys(STRUMS[3]).join(', ')} (for 3/4). Pick the one that best fits the song's feel.
 - Do NOT include any lyrics.
-- Only if the song is in the public domain (traditional, or published before 1929), add the melody on a line starting with "~" under each section: one bar per "|" matching the chord bars, notes written as in guitar sheet music (C4 = A string fret 3, G4 = open G string, E5 = open high E), like C4 E4 G4:2 (":2" = 2 beats, default 1 beat, ":0.5" = half a beat, "r" = rest). Each bar's lengths must add up to the beats per bar. For any other song, leave the melody out.
+- Only if the song is in the public domain (traditional, or published before 1929), add the melody on a line starting with "~" under each section: one bar per "|" matching the chord bars, notes written as in guitar sheet music (C4 = A string fret 3, G4 = open G string, E5 = open high E), like C4 E4 G4:2 (":2" = 2 beats, default 1 beat, ":0.5" = half a beat, ":0.25" = a quarter beat, "r" = rest). Each bar's lengths must add up to the beats per bar. For any other song, leave the melody out.
 - Reply with only the chart inside one code block, nothing else.
 
 Format example:

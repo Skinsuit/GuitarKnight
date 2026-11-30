@@ -161,7 +161,7 @@
   .l { left:12px; } .r { right:12px; }
   .hint { font-size:1.5rem; font-weight:700; margin:0; }
   .hz { opacity:.6; margin:0; min-height:1.2em; }
-  .strings { display:flex; gap:10px; }
+  .strings { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
   .strings button { width:64px; height:72px; border-radius:14px; border:2px solid #2c303b; background:#1f222b; color:inherit; font-size:1.6rem; font-weight:800; display:flex; flex-direction:column; align-items:center; justify-content:center; }
   .strings small { font-size:.7rem; opacity:.6; font-weight:400; }
   .strings button.active { border-color:#f2c14e; }
