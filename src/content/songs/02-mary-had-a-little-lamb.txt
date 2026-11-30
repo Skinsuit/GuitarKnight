@@ -1,0 +1,10 @@
+title: Mary Had a Little Lamb
+artist: Sarah Josepha Hale (1830) / Traditional melody
+key: C
+tempo: 100
+practice: 75
+time: 4/4
+strum: All downs
+tags: kids, first songs, melody
+Verse x2: C C G C | C C G C
+~ E4 D4 C4 D4 | E4 E4 E4:2 | D4 D4 D4:2 | E4 G4 G4:2 | E4 D4 C4 D4 | E4 E4 E4 E4 | D4 D4 E4 D4 | C4:4

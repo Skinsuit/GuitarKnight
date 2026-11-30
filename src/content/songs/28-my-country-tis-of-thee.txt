@@ -1,0 +1,10 @@
+title: My Country, 'Tis of Thee
+artist: Traditional melody ("God Save the King", 1744)
+key: G
+tempo: 95
+practice: 70
+time: 3/4
+strum: Waltz
+tags: hymn, melody
+Verse x2: G D G [G D] | D G G G | D7 D7 G G | [C D] G
+~ G4 G4 A4 | F#4:1.5 G4:0.5 A4 | B4 B4 C5 | B4:1.5 A4:0.5 G4 | A4 G4 F#4 | G4:3 | D5 D5 D5 | D5:1.5 C5:0.5 B4 | C5 C5 C5 | C5:1.5 B4:0.5 A4 | B4 C5:0.5 B4:0.5 A4:0.5 G4:0.5 | B4:1.5 C5:0.5 D5 | E5:0.5 C5:0.5 B4 A4 | G4:3

@@ -1,0 +1,10 @@
+title: Simple Gifts
+artist: Joseph Brackett (1848)
+key: G
+tempo: 100
+practice: 75
+time: 4/4
+strum: Folk
+tags: folk, hymn
+A: G G G D | D D G G | G G G D | D D G G
+B: G G C G | Am D G G | G G G D | D D G G

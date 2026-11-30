@@ -1,0 +1,16 @@
+title: Red River Valley
+artist: Traditional (American)
+key: G
+tempo: 95
+practice: 70
+time: 4/4
+strum: Folk
+tags: folk, campfire, melody
+notes: The first bar is a pickup ("From this...").
+Verse x2: G | G G [D G] G | G G D D | G G C C | G [G D] G G
+~ r:2 D4 G4 | B4:2 B4 B4 | B4:2 A4 B4 | A4:2 G4:2 | G4:2 D4 G4 | B4:2 G4 B4 | D5:2 C5 B4 | A4:4 | A4:2 D5 C5 | B4:2 B4 A4 | G4:2 A4 B4 | D5:2 C5:2 | C5:2 E4 E4 | D4:2 G4 A4 | B4:2 A4 A4 | G4:4 | G4:4
+
+level: Sus colours
+strum: D-DU-UDU
+notes: Sus chords wobble away from the chord and back again — one finger on, one finger off. They sit on the long held notes of the tune.
+Verse x2: G | G G [D7 G] Gsus4 | G G Dsus4 D7 | G G7 C Cadd9 | G [G D7] G G

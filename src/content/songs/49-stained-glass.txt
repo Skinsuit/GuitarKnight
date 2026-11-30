@@ -1,0 +1,16 @@
+title: Stained Glass
+artist: GuitarKnight original
+key: G
+tempo: 100
+practice: 70
+time: 4/4
+strum: D-DU-UDU
+tags: original, colour chords
+notes: Anchor fingers: the finger on the high E string, 3rd fret, never lifts for the whole song. Everything else moves around it.
+Verse x2: G Cadd9 G Dsus4 | Em7 Cadd9 Dsus4 D
+Chorus: Cadd9 G Dsus4 Em7 | Cadd9 G Dsus4 D
+
+level: With bass walks
+strum: Chuck
+Verse x2: G Cadd9 G/B Dsus4 | Em7 Cadd9 Dsus4 D/F#
+Chorus: Cadd9 G/B Dsus4 Em7 | Cadd9 G/B [Dsus4 D] G

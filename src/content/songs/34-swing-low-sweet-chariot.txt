@@ -1,0 +1,14 @@
+title: Swing Low, Sweet Chariot
+artist: Wallace Willis (c. 1865)
+key: D
+tempo: 80
+practice: 65
+time: 4/4
+strum: Folk
+tags: spiritual
+Chorus x2: D G D D | D D A A | D G D D | D A D D
+
+level: Gospel
+strum: D-DU-UDU
+notes: Bm is here! Use whichever size your Barre switch is set to.
+Chorus x2: D G D D | D Bm Em A7 | D G D D | D A7 D D

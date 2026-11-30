@@ -1,0 +1,19 @@
+title: Auld Lang Syne
+artist: Robert Burns (1788) / Traditional melody
+key: G
+tempo: 85
+practice: 65
+time: 4/4
+strum: Folk
+tags: folk, melody
+notes: The first bar is a pickup ("Should...").
+Verse: G G D G C G D [Em D] G
+~ r:3 D4 | G4:1.5 G4:0.5 G4 B4 | A4:1.5 G4:0.5 A4 B4 | G4:1.5 G4:0.5 B4 D5 | E5:3 E5 | D5:1.5 B4:0.5 B4 G4 | A4:1.5 G4:0.5 A4 B4 | G4:1.5 E4:0.5 E4 D4 | G4:3 E5
+Chorus: G D G C G D [Em D] G
+~ D5:1.5 B4:0.5 B4 G4 | A4:1.5 G4:0.5 A4 B4 | G4:1.5 G4:0.5 B4 D5 | E5:3 E5 | D5:1.5 B4:0.5 B4 G4 | A4:1.5 G4:0.5 A4 B4 | G4:1.5 E4:0.5 E4 D4 | G4:4
+
+level: Walking bass
+strum: Folk
+notes: D/F# is a D chord with F# in the bass (thumb or 1st finger, low E string, 2nd fret). Listen to the bass walk G – F# – E.
+Verse: G G D/F# [G G7] C G D/F# [Em D7] G
+Chorus: G D/F# [G G7] C G D/F# [Em D7] G

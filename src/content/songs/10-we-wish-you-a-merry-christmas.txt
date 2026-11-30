@@ -1,0 +1,25 @@
+title: We Wish You a Merry Christmas
+artist: Traditional (English)
+key: G
+tempo: 120
+practice: 80
+time: 3/4
+strum: Waltz
+tags: christmas, melody
+notes: The first bar is a pickup ("We..."). After that, each part ends with the pickup note for the next one.
+Verse 1: G | G C Am D | G Em [C D] G
+~ r:2 D4 | G4 G4:0.5 A4:0.5 G4:0.5 F#4:0.5 | E4 E4 E4 | A4 A4:0.5 B4:0.5 A4:0.5 G4:0.5 | F#4 D4 D4 | B4 B4:0.5 C5:0.5 B4:0.5 A4:0.5 | G4 E4 D4:0.5 D4:0.5 | E4 A4 F#4 | G4:2 D4
+Chorus: G D Em D | G D [C D] G
+~ G4 G4 G4 | F#4:2 F#4 | G4 F#4 E4 | D4:2 A4 | B4 A4 G4 | D5 D4 D4:0.5 D4:0.5 | E4 A4 F#4 | G4:2 D4
+Verse 2: G C Am D | G Em [C D] G
+~ G4 G4:0.5 A4:0.5 G4:0.5 F#4:0.5 | E4 E4 E4 | A4 A4:0.5 B4:0.5 A4:0.5 G4:0.5 | F#4 D4 D4 | B4 B4:0.5 C5:0.5 B4:0.5 A4:0.5 | G4 E4 D4:0.5 D4:0.5 | E4 A4 F#4 | G4:2 D4
+Last chorus: G D Em D | G D [C D] G
+~ G4 G4 G4 | F#4:2 F#4 | G4 F#4 E4 | D4:2 A4 | B4 A4 G4 | D5 D4 D4:0.5 D4:0.5 | E4 A4 F#4 | G4:3
+
+level: The real carol chords
+strum: Waltz DU
+notes: A7 and B7 give the verse its bright, climbing sound.
+Verse 1: G | G C A7 D | B7 Em [C D] G
+Chorus: G D Em D | G D [C D] G
+Verse 2: G C A7 D | B7 Em [C D] G
+Last chorus: G D Em D | G D [C D] G

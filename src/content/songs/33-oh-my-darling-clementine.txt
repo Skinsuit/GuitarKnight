@@ -1,0 +1,11 @@
+title: Oh My Darling, Clementine
+artist: Traditional (1884)
+key: G
+tempo: 105
+practice: 80
+time: 3/4
+strum: Waltz DU
+tags: folk, campfire, kids, melody
+notes: The first bar is a pickup ("In a...").
+Verse x2: G | G G G D | D7 G D G
+~ r:2 G4:0.5 G4:0.5 | G4 D4 B4:0.5 B4:0.5 | B4 G4 G4:0.5 B4:0.5 | D5 D5 C5:0.5 B4:0.5 | A4:2 A4:0.5 B4:0.5 | C5 C5 B4:0.5 A4:0.5 | B4 G4 G4:0.5 B4:0.5 | A4 D4 F#4:0.5 A4:0.5 | G4:3

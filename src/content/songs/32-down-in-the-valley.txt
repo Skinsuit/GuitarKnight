@@ -1,0 +1,9 @@
+title: Down in the Valley
+artist: Traditional (American)
+key: G
+tempo: 100
+practice: 75
+time: 3/4
+strum: Waltz
+tags: folk, first songs
+Verse x2: G G G D | D D D G

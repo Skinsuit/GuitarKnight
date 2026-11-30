@@ -1,0 +1,21 @@
+title: Twinkle, Twinkle, Little Star
+artist: Traditional (French melody, 1761)
+key: C
+tempo: 90
+practice: 70
+time: 4/4
+strum: All downs
+tags: kids, first songs, melody
+A: C [F C] [F C] [G C]
+~ C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2
+B: [C F] [C G] [C F] [C G]
+~ G4 G4 F4 F4 | E4 E4 D4:2 | G4 G4 F4 F4 | E4 E4 D4:2
+A: C [F C] [F C] [G C]
+~ C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2
+
+level: Colour chords
+strum: Folk
+notes: Dm7 and G7 add a little colour. C/E is a C chord with the open low E string ringing underneath.
+A: C [F C] [Dm7 C] [G7 C]
+B: [C F] [C G7] [C/E F] [C G7]
+A: C [F C] [Dm7 C] [G7 C]

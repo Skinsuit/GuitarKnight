@@ -1,0 +1,19 @@
+title: Knight Riff
+artist: GuitarKnight original
+key: E
+tempo: 120
+practice: 80
+time: 4/4
+strum: Palm-mute chug
+tags: rock, original
+notes: Power chords! Two fingers, low strings only. Rest your palm by the bridge for the chug.
+Riff x2: E5 E5 G5 A5 | E5 E5 [G5 A5] E5
+Chorus: A5 A5 G5 G5 | A5 A5 [G5 A5] E5
+Riff: E5 E5 G5 A5 | E5 E5 [G5 A5] E5
+
+level: Chromatic climb
+strum: Rock accent
+notes: Moving power chords — the same two-finger shape slides up and down the neck. Great training for barre chords!
+Riff x2: E5 [E5 G5] A5 [A5 Bb5] | E5 [E5 G5] [A5 G5] E5
+Chorus: C5 C5 D5 D5 | C5 C5 [D5 B5] E5
+Riff: E5 [E5 G5] A5 [A5 Bb5] | E5 [E5 G5] [A5 G5] E5

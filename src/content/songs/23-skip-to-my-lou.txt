@@ -1,0 +1,10 @@
+title: Skip to My Lou
+artist: Traditional (American)
+key: C
+tempo: 110
+practice: 80
+time: 4/4
+strum: Folk
+tags: kids, folk, first songs, melody
+Verse x2: C C G G | C C [G C] C
+~ E4:2 C4:2 | E4 E4:0.5 E4:0.5 G4:2 | D4:2 B3:2 | D4 D4:0.5 D4:0.5 F4:2 | E4:2 C4:2 | E4 E4:0.5 E4:0.5 G4:2 | D4 E4:0.5 F4:0.5 E4 D4 | C4:2 C4:2

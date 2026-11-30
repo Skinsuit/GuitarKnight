@@ -1,0 +1,27 @@
+title: Castle Climb
+artist: GuitarKnight original
+key: C
+tempo: 100
+practice: 65
+time: 4/4
+strum: D-DU-UDU
+tags: rock, original, barre
+notes: Barre chord workout. Try F as a full barre (1st fret) once the small F is easy.
+Verse x2: Am F C G | Am F G G
+Chorus: F G Em Am | F G C C
+Bridge: Dm Bm Em Am | F F G G
+Chorus: F G Em Am | F G C C
+
+level: Colour climb
+notes: Sevenths and sus chords on the same climb.
+Verse x2: Am7 Fmaj7 C G | Am7 Fmaj7 Gsus4 G
+Chorus: Fmaj7 G Em7 Am | Fmaj7 G Csus4 C
+Bridge: Dm7 Bm7 Em7 Am | Fmaj7 Fmaj7 Gsus4 G
+Chorus: Fmaj7 G Em7 Am | Fmaj7 G Csus4 C
+
+level: Barre tower
+notes: Every F, G and Bm is a full barre. Squeeze only as hard as you need, and shake out your hand between tries.
+Verse x2: Am F:full C G:full | Am F:full G:full G:full
+Chorus: F:full G:full Em Am | F:full G:full C C
+Bridge: Dm Bm:full Em Am | F:full F:full G:full G:full
+Chorus: F:full G:full Em Am | F:full G:full C C

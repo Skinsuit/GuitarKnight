@@ -1,0 +1,15 @@
+title: Au Clair de la Lune
+artist: Traditional (French, 18th century)
+key: C
+tempo: 100
+practice: 75
+time: 4/4
+strum: All downs
+tags: kids, first songs, melody
+notes: The middle part dips down onto the low strings — follow the tab numbers.
+A x2: C [C G] [C G] C
+~ C4 C4 C4 D4 | E4:2 D4:2 | C4 E4 D4 D4 | C4:4
+B: Dm Am D7 G
+~ D4 D4 D4 D4 | A3:2 A3:2 | D4 C4 B3 A3 | G3:4
+Last A: C [C G] [C G] C
+~ C4 C4 C4 D4 | E4:2 D4:2 | C4 E4 D4 D4 | C4:4

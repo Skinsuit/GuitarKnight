@@ -1,0 +1,26 @@
+// Shared steps for the end-to-end tests.
+import { expect, type Page } from '@playwright/test';
+
+/** Collects page errors so each test can assert there were none. */
+export function watchErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  return errors;
+}
+
+/** Opens the app and picks a player by name. */
+export async function startAs(page: Page, name = 'Player 1') {
+  await page.goto('/');
+  await page.getByText(name).first().click();
+  await expect(page.getByRole('button', { name: /Quest/ }).first()).toBeVisible();
+}
+
+/** Clicks the first button whose name matches. */
+export const tap = (page: Page, name: string | RegExp) => page.getByRole('button', { name }).first().click();
+
+/** A practice-room challenge card, found by its exact title. */
+export const challenge = (page: Page, title: string) =>
+  page.locator('.card').filter({ has: page.locator('b', { hasText: new RegExp(`^${title.replace(/[!?]/g, '.')}$`) }) });

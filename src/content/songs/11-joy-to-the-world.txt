@@ -1,0 +1,16 @@
+title: Joy to the World
+artist: Lowell Mason (1839, after Handel) / Isaac Watts (1719)
+key: C
+tempo: 110
+practice: 80
+time: 4/4
+strum: Folk
+tags: christmas, hymn, melody
+notes: The tune walks straight down the C major scale — C B A G F E D C — then climbs back up. It is written with long notes, so count slowly.
+Verse x2: C G7 [C G] C | F G C [C F] | [G7 C] C G G | G7 F [F C] [G7 C]
+~ C5:2 B4:1.5 A4:0.5 | G4:3 F4 | E4:2 D4:2 | C4:3 G4 | A4:3 A4 | B4:3 B4 | C5:3 C5 | C5 B4 A4 G4 | G4:1.5 F4:0.5 E4 E4 | E4 E4 E4 E4:0.5 F4:0.5 | G4:3 F4 | E4 D4 D4 D4:0.5 E4:0.5 | F4:3 E4 | C5:2 A4 G4 | F4:1.5 E4:0.5 F4 E4 | D4:2 C4:2
+
+level: Bells ringing
+strum: D-DU-UDU
+notes: Same chords as the hymn book, with Am and Dm for colour and the pop strum to make it ring.
+Verse x2: C G7 [C G] C | F G C [Am F] | [G7 C] C G G | G7 [F Dm] [F C] [G7 C]

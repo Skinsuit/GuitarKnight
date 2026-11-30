@@ -1,0 +1,10 @@
+title: Yankee Doodle
+artist: Traditional (American, 18th century)
+key: C
+tempo: 110
+practice: 80
+time: 4/4
+strum: Down-up
+tags: kids, folk, melody
+Verse x2: C [C G] C [C G] | C [F C] G C
+~ C4 C4 D4 E4 | C4 E4 D4 G3 | C4 C4 D4 E4 | C4:2 B3:2 | C4 C4 D4 E4 | F4 E4 D4 C4 | B3 G3 A3 B3 | C4:2 C4:2

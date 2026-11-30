@@ -1,0 +1,18 @@
+title: House of the Rising Sun
+artist: Traditional (American folk)
+key: Am
+tempo: 75
+practice: 60
+time: 3/4
+strum: Arpeggio 3/4
+tags: folk, minor
+notes: Traditional. Pick it: bass note, then strings 3-2-1-2-3. Let every note ring. (Prefer strumming? Edit a copy and set strum: Waltz DU.)
+Verse x2: Am C D F | Am C E E | Am C D F | Am E Am E
+
+level: Sevenths
+notes: E7 makes the pull back to A minor even stronger.
+Verse x2: Am C D F | Am C E E7 | Am C D F | Am E7 Am E7
+
+level: The famous bass line
+notes: Slash chords! The bass walks down A – G – F# – F while your picking hand keeps the same pattern.
+Verse x2: Am C/G D/F# F | Am C/G E E7 | Am C/G D/F# F | Am E7 Am E7

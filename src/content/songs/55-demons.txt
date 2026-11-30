@@ -1,0 +1,21 @@
+title: Demons
+artist: Imagine Dragons
+key: C
+tempo: 90
+practice: 70
+time: 4/4
+strum: D-DU-UDU
+tags: rock
+notes: Simplified chord outline in capo-free shapes. The recording is in E♭ — capo 3 matches it (coming later). Check it by ear!
+Intro: C G Am F
+Verse x2: C G Am F
+Pre-chorus: C G Am F
+Chorus x2: C G Am F
+
+level: Smooth bass
+strum: Chuck
+notes: G/B keeps the bass walking down C – B – A, and the chuck strum adds a snare-drum snap.
+Intro: C G/B Am F
+Verse x2: C G/B Am F
+Pre-chorus: C G/B Am F
+Chorus x2: Cadd9 G Am7 Fmaj7

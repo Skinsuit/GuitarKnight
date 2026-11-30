@@ -1,0 +1,10 @@
+title: Wildwood Flower
+artist: Joseph Webster & Maud Irving (1860)
+key: C
+tempo: 110
+practice: 80
+time: 4/4
+strum: D-DU-UDU
+tags: bluegrass
+A x2: C C G G | G G C C
+B: C C F C | C G C C

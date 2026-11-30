@@ -1,0 +1,11 @@
+title: In the Hall of the Mountain King
+artist: Edvard Grieg (1875)
+key: Am
+tempo: 110
+practice: 60
+time: 4/4
+strum: Palm-mute chug
+tags: classical, minor, melody
+notes: Start slow and creepy, then nudge the tempo up every time through. B7 and B♭ only last half a bar each.
+Theme x2: Am [B7 Bb] Am C | Am [B7 Bb] Am [C Am]
+~ A4:0.5 B4:0.5 C5:0.5 D5:0.5 E5:0.5 C5:0.5 E5 | D#5:0.5 B4:0.5 D#5 D5:0.5 Bb4:0.5 D5 | A4:0.5 B4:0.5 C5:0.5 D5:0.5 E5:0.5 C5:0.5 E5:0.5 A5:0.5 | G5:0.5 E5:0.5 C5:0.5 E5:0.5 G5:2 | A4:0.5 B4:0.5 C5:0.5 D5:0.5 E5:0.5 C5:0.5 E5 | D#5:0.5 B4:0.5 D#5 D5:0.5 Bb4:0.5 D5 | A4:0.5 B4:0.5 C5:0.5 D5:0.5 E5:0.5 C5:0.5 E5:0.5 A5:0.5 | G5:0.5 E5:0.5 C5:0.5 E5:0.5 A4:2
