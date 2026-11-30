@@ -1,1 +1,33 @@
-{"name":"guitarknight","private":true,"type":"module","scripts":{"dev":"vite","build":"vite build","check":"node scripts/curriculum.mjs --check","curriculum":"node scripts/curriculum.mjs"},"devDependencies":{"@sveltejs/vite-plugin-svelte":"^5","svelte":"^5","vite":"^6","vite-plugin-singlefile":"^2"},"dependencies":{"pitchy":"^4.1.0"}}
+{
+  "name": "guitarknight",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "docs": "WRITE_DOCS=1 vitest run src/content/curriculumDoc.test.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run typecheck && npm test && npm run format:check",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@sveltejs/vite-plugin-svelte": "^5",
+    "@types/node": "^26.6.11",
+    "prettier": "^3.10.1",
+    "prettier-plugin-svelte": "^4.2.0",
+    "svelte": "^5",
+    "svelte-check": "^4.7.8",
+    "typescript": "^6.0.3",
+    "vite": "^6",
+    "vite-plugin-singlefile": "^2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "pitchy": "^4.1.0"
+  }
+}

@@ -1,23 +1,26 @@
 # GuitarKnight
 
-A guitar practice app for young players: tuner, rhythm/strum trainer, song practice, an ear game, and a
-quest curriculum that runs from first open chords to full barre chords (see `CURRICULUM.md`).
-Built with Svelte + Vite. Everything runs in the browser and stays on the device.
+A guitar course for young players that runs entirely in the browser: a quest of lessons from first
+chords to full barre chords, a song library with a backing band, sheet music and tab, a tuner, a
+rhythm trainer, an ear-training game, practice rooms that build a character for each song mastered,
+a trophy room, and a notation editor for writing songs. Everything stays on the device; it works
+offline and installs to a tablet's home screen.
 
 ## Develop
+
 ```
 npm install
-npm run dev     # local dev server
-npm run build   # outputs a single-file app to dist/index.html
-npm run check   # checks the curriculum against the song library
-npm run curriculum   # same check, then regenerates CURRICULUM.md
+npm run dev        # local dev server with live reload
+npm run build      # builds a single-file app to dist/index.html
+npm run check      # type checks, unit tests and formatting
+npm run test:e2e   # end-to-end tests in a real browser
+npm run docs       # regenerates CURRICULUM.md after content changes
 ```
 
-## Where things live
-- `src/curriculum.js` — units, lessons and tests. Song-quest lessons are generated from the song charts by `src/songs/workout.js`.
-- `src/songs/library.js` — built-in songs. A `level:` line starts a harder arrangement (★★, ★★★) of the same song.
-- `src/audio/chords.js` — chord shapes, including the easy / small / full sizes of every barre chord.
-- `src/rewards/mastery.js` — each song's practice-room challenges; finishing them builds the song's character (`src/rewards/characters.js`). Builds from Quest lessons are in `src/rewards/builds.js`.
-- `src/MelodyEditor.svelte` — the notation editor (Songs → Edit → 🎼 Notation). It edits the song text in place, one part at a time.
-
 Pushing to `main` deploys to GitHub Pages via `.github/workflows/deploy.yml`.
+
+## Read next
+
+- [`ARCHITECTURE.md`](ARCHITECTURE.md): how the code is organised and how the main pieces work.
+- [`CONTENT_GUIDE.md`](CONTENT_GUIDE.md): adding songs and lessons, no coding needed.
+- [`CURRICULUM.md`](CURRICULUM.md): the whole course, lesson by lesson (generated).
