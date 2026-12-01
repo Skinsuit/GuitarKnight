@@ -1,0 +1,14 @@
+title: Will the Circle Be Unbroken
+artist: Ada Habershon & Charles Gabriel (1907)
+key: G
+tempo: 110
+practice: 80
+time: 4/4
+strum: D-DU-UDU
+tags: bluegrass, hymn
+Verse x2: G G C G | G G D D | G G C G | G D G G
+
+level: Bluegrass sevenths
+strum: Chuck
+notes: A7 to D7 is a favourite bluegrass turnaround.
+Verse x2: G G7 C G | G Em A7 D7 | G G7 C G | G D7 G G

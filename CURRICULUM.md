@@ -4,7 +4,7 @@ _13 units, 72 lessons (10–15 min each), each unit ending in a test. Nothing is
 
 Three threads run through it:
 
-- **Song quests** — lessons built around one song: the chord changes that song really uses are drilled first (easiest to hardest), then its strum, each part on a loop, and the whole song. The same generator powers **🎯 Learn it** on every song in the Songs tab, including imported ones.
+- **Song quests** — lessons built around one song: the chord changes that song really uses are drilled first (easiest to hardest), then its strum, each part on a loop, and the whole song.
 - **Song levels** — many songs have ★★ / ★★★ arrangements with richer chords (sevenths, sus, add9, slash chords) or picking. The Knight stage returns to songs from the Squire stage at a higher level.
 - **Finger gym & the barre ladder** — barre strength is built a minute at a time from unit 4: two strings high up the neck, then more strings, then lower frets. Every barre chord comes in three sizes (easy shape → small shape → full barre) chosen with the player's Barre switch, so the full barre in the last unit is one more small step.
 
@@ -12,7 +12,7 @@ A **warm-up review** on the Quest screen mixes chord changes, strums and songs f
 
 Every song also has a **🏅 Practice room** (Songs tab): challenges made from the song — learn the chords, learn the tune, song quiz, tempo ladder, echo the tune, jump in, from memory, duet, each harder level, and a performance with applause. Each challenge builds that song's character (herald, angel, minstrel, snowman); finishing them all masters the song and puts the character in the player's 🏆 trophy room.
 
-Source of truth: `src/curriculum.js`. This file is generated — run `npm run curriculum` after editing.
+Source of truth: `src/content/curriculum/` and `src/content/songs/`. This file is generated — run `npm run docs` after editing.
 
 # ⚔️ Squire stage
 

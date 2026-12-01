@@ -1,0 +1,19 @@
+title: Oh! Susanna
+artist: Stephen Foster (1848)
+key: C
+tempo: 110
+practice: 80
+time: 4/4
+strum: Folk
+tags: folk, campfire, melody
+notes: The first bar is a pickup ("I come...").
+Verse x2: C | C C C G | C C [C G] C
+~ r:3 C4:0.5 D4:0.5 | E4 G4 G4:1.5 A4:0.5 | G4 E4 C4:1.5 D4:0.5 | E4 E4 D4 C4 | D4:3 C4:0.5 D4:0.5 | E4 G4 G4:1.5 A4:0.5 | G4 E4 C4:1.5 D4:0.5 | E4 E4 D4 D4 | C4:4
+Chorus: F F C G | C C [C G] C
+~ F4:2 F4:2 | A4 A4:2 A4 | G4 G4 E4 C4 | D4:3 C4:0.5 D4:0.5 | E4 G4 G4:1.5 A4:0.5 | G4 E4 C4:1.5 D4:0.5 | E4 E4 D4 D4 | C4:4
+
+level: Sevenths
+strum: D-DU-UDU
+notes: G7 pulls you back home to C. Fmaj7 is F with the high E string left open.
+Verse x2: C | C C C G7 | C C [C G7] C
+Chorus: F Fmaj7 C G7 | C C [C G7] C

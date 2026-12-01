@@ -1,0 +1,9 @@
+title: Wabash Cannonball
+artist: J. A. Roff (1882)
+key: G
+tempo: 120
+practice: 85
+time: 4/4
+strum: D-DU-UDU
+tags: bluegrass, folk
+Verse x2: G G C C | D D G G | G G C C | D D G G

@@ -1,0 +1,17 @@
+title: Drawbridge
+artist: GuitarKnight original
+key: D
+tempo: 100
+practice: 70
+time: 4/4
+strum: Folk
+tags: original, colour chords
+notes: Sus chords! From D: add your pinky (Dsus4), take it off, lift your middle finger (Dsus2). The drawbridge goes up and down.
+Verse x2: D Dsus4 D Dsus2 | A Asus4 A A7
+Chorus: G D A Asus4 | G D [A A7] D
+
+level: Double time
+strum: D-DU-UDU
+notes: Two chords in a bar — the sus chord flicks on and off twice as fast.
+Verse x2: [D Dsus4] [D Dsus2] [D Dsus4] D | [A Asus4] [A Asus2] [A Asus4] A7
+Chorus: G [D Dsus4] A [Asus4 A] | G [D Dsus2] [A7sus4 A7] D

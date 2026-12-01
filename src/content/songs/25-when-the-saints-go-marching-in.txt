@@ -1,0 +1,16 @@
+title: When the Saints Go Marching In
+artist: Traditional (spiritual)
+key: C
+tempo: 120
+practice: 85
+time: 4/4
+strum: Folk
+tags: folk, spiritual, melody
+notes: Every line starts with three pickup notes ("Oh, when the..."), so the first bar is mostly rest.
+Verse x2: C C C C | C C C G | G C C7 F | F C G C
+~ r C4 E4 F4 | G4:4 | r C4 E4 F4 | G4:4 | r C4 E4 F4 | G4:2 E4:2 | C4:2 E4:2 | D4:4 | r E4 E4 D4 | C4:3 C4 | E4:2 G4:2 | G4 F4:3 | r:2 E4 F4 | G4:2 E4:2 | C4:2 D4:2 | C4:4
+
+level: Gospel sevenths
+strum: D-DU-UDU
+notes: The classic gospel move: F turns into F minor before going home to C. Fm is your first little barre — one finger across the top three strings.
+Verse x2: C C C C | C C C G | G7 C C7 [F Fm] | C C G7 C

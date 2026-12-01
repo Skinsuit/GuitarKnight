@@ -1,0 +1,13 @@
+title: Minuet in G
+artist: Christian Petzold (c. 1725)
+key: G
+tempo: 110
+practice: 70
+time: 3/4
+strum: Waltz
+tags: classical, melody
+notes: From the notebook Bach made for Anna Magdalena. The runs are all next-door notes of the G scale.
+First half: G G C G | Am G D D
+~ D5 G4:0.5 A4:0.5 B4:0.5 C5:0.5 | D5 G4 G4 | E5 C5:0.5 D5:0.5 E5:0.5 F#5:0.5 | G5 G4 G4 | C5 D5:0.5 C5:0.5 B4:0.5 A4:0.5 | B4 C5:0.5 B4:0.5 A4:0.5 G4:0.5 | F#4 G4:0.5 A4:0.5 B4:0.5 G4:0.5 | A4:3
+Second half: G G C G | Am G D G
+~ D5 G4:0.5 A4:0.5 B4:0.5 C5:0.5 | D5 G4 G4 | E5 C5:0.5 D5:0.5 E5:0.5 F#5:0.5 | G5 G4 G4 | C5 D5:0.5 C5:0.5 B4:0.5 A4:0.5 | B4 C5:0.5 B4:0.5 A4:0.5 G4:0.5 | A4 B4:0.5 A4:0.5 G4:0.5 F#4:0.5 | G4:3

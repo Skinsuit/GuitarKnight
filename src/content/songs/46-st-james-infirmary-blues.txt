@@ -1,0 +1,14 @@
+title: St. James Infirmary Blues
+artist: Traditional (American)
+key: Am
+tempo: 95
+practice: 70
+time: 4/4
+strum: Shuffle
+tags: blues, minor
+notes: A slow, spooky minor blues. Swing the strum: long-short, long-short.
+Verse x2: Am E7 Am Am | Am Dm E7 E7 | Am E7 Am Am | F E7 Am Am
+
+level: Bass walk
+notes: Am/G walks the bass down to F7, a bluesy barre chord (one finger across the top strings at the 1st fret).
+Verse x2: Am E7 Am Am | Am Dm7 E7 E7 | Am E7 Am Am/G | F7 E7 Am Am

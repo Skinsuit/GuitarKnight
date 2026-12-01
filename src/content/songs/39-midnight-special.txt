@@ -1,0 +1,10 @@
+title: Midnight Special
+artist: Traditional (American)
+key: G
+tempo: 115
+practice: 85
+time: 4/4
+strum: D-DU-UDU
+tags: blues, folk
+Verse: G G C C | G G D D | G G C C | G D G G
+Chorus: C C G G | D D G G | C C G G | D D G G

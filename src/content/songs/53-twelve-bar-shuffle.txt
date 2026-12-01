@@ -1,0 +1,18 @@
+title: Twelve-Bar Shuffle
+artist: GuitarKnight original
+key: A
+tempo: 100
+practice: 75
+time: 4/4
+strum: Shuffle
+tags: blues, original
+notes: The 12-bar blues: 4 bars of A7, 2 of D7, 2 of A7, then E7 D7 A7 E7. Thousands of songs use this map!
+Blues x3: A7 A7 A7 A7 | D7 D7 A7 A7 | E7 D7 A7 E7
+
+level: Quick change
+notes: The "quick change" jumps to D7 in bar 2, and the last two bars are a turnaround.
+Blues x3: A7 D7 A7 A7 | D7 D7 A7 A7 | E7 D7 [A7 D7] [A7 E7]
+
+level: Blues in E
+notes: Same map in the key of E — meet B7, the trickiest open chord.
+Blues x3: E7 A7 E7 E7 | A7 A7 E7 E7 | B7 A7 [E7 A7] [E7 B7]

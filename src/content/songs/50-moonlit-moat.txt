@@ -1,0 +1,16 @@
+title: Moonlit Moat
+artist: GuitarKnight original
+key: C
+tempo: 80
+practice: 60
+time: 4/4
+strum: Half time
+tags: original, colour chords
+notes: Dreamy seventh chords. Cmaj7 is C with one finger lifted; Fmaj7 is the easy F. Let them ring.
+Verse x2: Cmaj7 Fmaj7 Cmaj7 Fmaj7 | Am7 Dm7 G7 Cmaj7
+Bridge: Fmaj7 Em7 Dm7 G7 | Fmaj7 Em7 Dm7 G7sus4
+
+level: Offbeat sway
+strum: Offbeat
+Verse x2: Cmaj7 Fmaj7 Cmaj7 Fmaj7 | Am7 Dm7 G7sus4 [G7 Cmaj7]
+Bridge: Fmaj7 Em7 Dm7 G7 | Fmaj7 E7 Am7 [Dm7 G7]

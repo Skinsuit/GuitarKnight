@@ -1,0 +1,15 @@
+title: Silent Night
+artist: Franz Xaver Gruber (1818)
+key: C
+tempo: 85
+practice: 65
+time: 3/4
+strum: Waltz
+tags: christmas, hymn, melody
+Verse: C C C C | G G C C | F F C C | F F C C | G G C C | C G C C
+~ G4:1.5 A4:0.5 G4 | E4:3 | G4:1.5 A4:0.5 G4 | E4:3 | D5:2 D5 | B4:3 | C5:2 C5 | G4:3 | A4:2 A4 | C5:1.5 B4:0.5 A4 | G4:1.5 A4:0.5 G4 | E4:3 | A4:2 A4 | C5:1.5 B4:0.5 A4 | G4:1.5 A4:0.5 G4 | E4:3 | D5:2 D5 | F5:1.5 D5:0.5 B4 | C5:3 | E5:3 | C5 G4 E4 | G4:1.5 F4:0.5 D4 | C4:3 | C4:3
+
+level: Fingerpicked
+strum: Arpeggio 3/4
+notes: Picked one string at a time, with a few sevenths to lead from chord to chord.
+Verse: C C C C | G G7 C C7 | F F C C | F F C C | G G7 C Am | C G7 C C

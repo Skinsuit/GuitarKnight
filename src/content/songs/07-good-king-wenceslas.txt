@@ -1,0 +1,14 @@
+title: Good King Wenceslas
+artist: Traditional (13th-century melody; words 1853)
+key: G
+tempo: 105
+practice: 75
+time: 4/4
+strum: All downs
+tags: christmas, melody
+A x2: G G [C D] G
+~ G4 G4 G4 A4 | G4 G4 D4:2 | E4 D4 E4 F#4 | G4:2 G4:2
+B: G G [C D] G
+~ D5 C5 B4 A4 | B4 A4 G4:2 | E4 D4 E4 F#4 | G4:2 G4:2
+Ending: [G D] [G D] G [G C] G
+~ D4 D4 E4 F#4 | G4 G4 A4:2 | D5 C5 B4 A4 | G4:2 C5:2 | G4:4

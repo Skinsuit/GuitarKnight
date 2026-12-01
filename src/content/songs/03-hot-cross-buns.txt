@@ -1,0 +1,11 @@
+title: Hot Cross Buns
+artist: Traditional (English, 18th century)
+key: G
+tempo: 100
+practice: 70
+time: 4/4
+strum: All downs
+tags: kids, first songs, melody
+notes: Only three notes: B (open B string), A (G string, 2nd fret) and G (open G string).
+Verse x2: G G [G D] G
+~ B4 A4 G4:2 | B4 A4 G4:2 | G4:0.5 G4:0.5 G4:0.5 G4:0.5 A4:0.5 A4:0.5 A4:0.5 A4:0.5 | B4 A4 G4:2

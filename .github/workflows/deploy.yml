@@ -1,5 +1,6 @@
 name: Deploy to GitHub Pages
-# Deploys on every push to main. Requires Settings -> Pages -> Source: GitHub Actions.
+# Publishes the app to GitHub Pages on every push to main, after the checks pass.
+# Requires Settings -> Pages -> Source: GitHub Actions.
 on:
   push:
     branches: [main]
@@ -24,7 +25,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run check
+      - run: npm run check # types, unit tests, formatting
       - run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

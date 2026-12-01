@@ -1,0 +1,11 @@
+title: Moat Walk
+artist: GuitarKnight original
+key: C
+tempo: 100
+practice: 70
+time: 4/4
+strum: Folk
+tags: original, colour chords
+notes: Walking bass! Hold the chord and move just the lowest note: C – B – A – G – F.
+Verse x2: C C/B Am Am/G | F C/E Dm7 G7
+Chorus: F G Em7 Am | Dm7 G7 C [C G/B]

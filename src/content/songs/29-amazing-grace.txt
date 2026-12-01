@@ -1,0 +1,21 @@
+title: Amazing Grace
+artist: John Newton (1779) / Traditional melody
+key: G
+tempo: 80
+practice: 65
+time: 3/4
+strum: Waltz
+tags: hymn, melody
+notes: The first bar is a pickup ("A-") before the song really starts.
+Verse x2: G G G C G G G D G G C G G D G
+~ r:2 D4 | G4:2 B4:0.5 G4:0.5 | B4:2 A4 | G4:2 E4 | D4:2 D4 | G4:2 B4:0.5 G4:0.5 | B4:2 A4 | D5:2 B4 | D5:2 B4:0.5 G4:0.5 | B4:2 A4 | G4:2 E4 | D4:2 D4 | G4:2 B4:0.5 G4:0.5 | B4:2 A4 | G4:3
+
+level: Sevenths and a minor
+strum: Waltz DU
+notes: G7 leads into C, Em adds a shadow, D7 leads home to G.
+Verse x2: G G G7 C G G Em D7 G G7 C G Em D7 G
+
+level: Fingerpicked
+strum: Arpeggio 3/4
+notes: Same chords as level 2, but picked one string at a time: bass note, then strings 3-2-1-2-3.
+Verse x2: G G G7 C G G Em D7 G G7 C G Em D7 G

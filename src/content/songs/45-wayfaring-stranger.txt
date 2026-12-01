@@ -1,0 +1,16 @@
+title: Wayfaring Stranger
+artist: Traditional (American spiritual)
+key: Am
+tempo: 90
+practice: 70
+time: 4/4
+strum: Folk
+tags: folk, spiritual, minor
+Verse: Am Am Am Am | Dm Dm Am Am | Am Am Am Am | Dm E7 Am Am
+Chorus: F F C C | F F E E7 | Am Am Am Am | Dm E7 Am Am
+
+level: Sus colours
+strum: D-DU-UDU
+notes: Esus4 to E7 is a classic "hold your breath... and let go" move.
+Verse: Am Asus2 Am Am | Dm Dm7 Am Am | Am Asus2 Am Am | Dm7 E7 Am Am
+Chorus: Fmaj7 Fmaj7 C C | Fmaj7 Fmaj7 Esus4 E7 | Am Asus2 Am Am | Dm7 E7 Am Am
