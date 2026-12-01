@@ -6,6 +6,11 @@ rhythm trainer, an ear-training game, practice rooms that build a character for 
 a trophy room, and a notation editor for writing songs. Everything stays on the device; it works
 offline and installs to a tablet's home screen.
 
+Underneath is a learning engine: every skill the course teaches is tracked against a clear target,
+practice is rated (with microphone checks for timing and melody notes), reviews come back before
+skills fade, tempos adapt to keep practice challenging but doable, a placement check lets players who
+already play skip ahead, and a page for grown-ups shows progress and how to help.
+
 ## Develop
 
 ```

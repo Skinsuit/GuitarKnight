@@ -2,7 +2,11 @@
   // The start screen: pick who is playing, and add, edit or remove players.
   import type { Profile } from '../../storage/saveData';
 
-  let { profiles = $bindable(), onpick }: { profiles: Profile[]; onpick: (p: Profile) => void } = $props();
+  let {
+    profiles = $bindable(),
+    onpick,
+    onparents
+  }: { profiles: Profile[]; onpick: (p: Profile) => void; onparents?: () => void } = $props();
   let editing = $state<number | null>(null);
   let removing = $state<number | null>(null); // id of a player waiting for "really remove?"
   const COLORS = ['#e4572e', '#2e86ab', '#3bb273', '#f2c14e', '#8e44ad', '#e67e22', '#16a085', '#d35480'];
@@ -86,8 +90,23 @@
     <span class="name">Add a player</span>
   </button>
 </div>
+{#if onparents}
+  <p class="grownups"><button onclick={onparents}>👪 For grown-ups: progress and how to help</button></p>
+{/if}
 
 <style>
+  .grownups {
+    text-align: center;
+    margin-top: 28px;
+  }
+  .grownups button {
+    background: none;
+    border: 1px solid #444;
+    color: inherit;
+    padding: 12px 20px;
+    border-radius: 14px;
+    font-size: 1rem;
+  }
   h1 {
     text-align: center;
     font-size: 2.2rem;

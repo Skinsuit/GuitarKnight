@@ -13,10 +13,11 @@ live with the Web Audio API (no audio files), and the microphone is analysed on 
 Code is arranged in layers. A layer may use the layers below it, never the ones above.
 
 ```
-features/   screens: quest map, lessons, practice tools, songs, editor, trophies, players
-ui/         shared drawing pieces: staff notation, chord boxes, reward figures, the barre switch
-content/    the course and the built-in songs, as data
-learning/   song workouts, practice-room challenges, the warm-up review
+features/   screens: quest map, lessons, practice tools, songs, editor, trophies, players, placement, grown-ups
+ui/         shared drawing pieces: staff notation, chord boxes, reward figures, the barre switch, small charts
+content/    the course, the built-in songs and the course's skill map, as data
+learning/   the learning engine: skills, ratings, reviews, adaptive tempo, placement, mic-check scoring,
+            the grown-ups' report; plus song workouts and practice-room challenges
 rewards/    the buildable figures (robot, rocket, Herald, Angel, ...)
 audio/      the synthesiser, the song player (backing band), microphone listening
 storage/    the save file and its upgrades; the player's own songs
@@ -32,18 +33,24 @@ be unit-tested thoroughly.
 
 ## Where to look for…
 
-| I want to…                         | Look in                                                                |
-| ---------------------------------- | ---------------------------------------------------------------------- |
-| Understand a song's text format    | `src/music/songFormat.ts` (top comment), `src/music/melody.ts`         |
-| See what a lesson step can be      | `src/content/curriculum/types.ts`                                      |
-| Add or change a lesson             | `src/content/curriculum/` — see `CONTENT_GUIDE.md`                     |
-| Add a song                         | `src/content/songs/` — see `CONTENT_GUIDE.md`                          |
-| Change how a chord is fingered     | `src/music/chords.ts` (`SHAPES`, and the barre sizes)                  |
-| Change the backing band            | `src/audio/songPlayer.ts` (timing), `src/audio/synth.ts` (instruments) |
-| Change what's saved, or its format | `src/storage/saveData.ts` (add a migration step)                       |
-| Change practice-room challenges    | `src/learning/mastery.ts`                                              |
-| Change how a song workout is built | `src/learning/songWorkout.ts`                                          |
-| Change a screen                    | `src/features/<area>/`                                                 |
+| I want to…                          | Look in                                                                        |
+| ----------------------------------- | ------------------------------------------------------------------------------ |
+| Understand a song's text format     | `src/music/songFormat.ts` (top comment), `src/music/melody.ts`                 |
+| See what a lesson step can be       | `src/content/curriculum/types.ts`                                              |
+| Add or change a lesson              | `src/content/curriculum/` — see `CONTENT_GUIDE.md`                             |
+| Add a song                          | `src/content/songs/` — see `CONTENT_GUIDE.md`                                  |
+| Change how a chord is fingered      | `src/music/chords.ts` (`SHAPES`, and the barre sizes)                          |
+| Change the backing band             | `src/audio/songPlayer.ts` (timing), `src/audio/synth.ts` (instruments)         |
+| Change what's saved, or its format  | `src/storage/saveData.ts` (add a migration step)                               |
+| Change practice-room challenges     | `src/learning/mastery.ts`                                                      |
+| Change what counts as a skill       | `src/learning/skills.ts` (ids, names, targets)                                 |
+| Change review timing or tempo steps | `src/learning/skillState.ts`                                                   |
+| Change how the warm-up is picked    | `src/learning/review.ts`                                                       |
+| Change the placement check          | `src/learning/placement.ts` (deciding), `src/features/placement/`              |
+| Change the microphone checks        | `src/learning/micChecks.ts` (scoring), `src/audio/onsets.ts`, `micListener.ts` |
+| Change the grown-ups' page          | `src/learning/report.ts` (the numbers), `src/features/parents/`                |
+| Change how a song workout is built  | `src/learning/songWorkout.ts`                                                  |
+| Change a screen                     | `src/features/<area>/`                                                         |
 
 ## Key ideas
 
@@ -64,12 +71,44 @@ placement inside a bar is in `src/music/barEdit.ts`.
 A lesson is a list of `Step`s: a tip, the tuner, a strum pattern, a chord-change drill, a song (with
 modes such as from-memory, jump-in or performance), a tempo ladder, a quiz, the Echo ear game, or the
 barre finger gym. `features/lesson/Lesson.svelte` shows one step at a time and moves on when the
-player checks it off. Lessons in the course, the warm-up review and every practice-room challenge all
-use this same runner.
+player rates it (see the learning engine, below). Lessons in the course, the warm-up review and every
+practice-room challenge all use this same runner.
 
 Some lessons are generated from a song's chart (`songWorkout`): the chord changes that song really
 uses are found, scored by how often they happen and how far the fingers move, and drilled easiest
 first. Because they are generated, they always match the song.
+
+### The learning engine
+
+The course knows which skills each player has, measures them where it can, schedules reviews before
+they fade, and counts a skill as learned only when it meets a real target.
+
+- **Skills** (`learning/skills.ts`) are read off the course, not listed by hand: `stepSkills(step)`
+  says which skills a step practises, by id: `change:C|G`, `strum:4/Folk`, `notes:2` (the B string),
+  `ear:1`, `gym:5x2`, `song:<id>@<level>`, `tune:<id>`. `buildSkillMap` walks the course in order, so
+  each lesson knows the skills it teaches first and the older ones it needs; `content/skillMap.ts`
+  holds the course's map. Each skill has a **target**: a measure (changes a minute, BPM, or just
+  clean) to reach cleanly on a number of different days.
+- **Ratings.** After a step the player taps Clean, A few slips or Had to stop. The lesson runner
+  records the run (with the tempo actually played, reported by the practice tool) against every skill
+  the step practises.
+- **Skill records** (`learning/skillState.ts`, saved in `progress.skills`) keep recent runs and drive
+  three things: mastery (target met on enough days), **spaced review** (the review gap doubles after a
+  clean run, grows a little after slips, and returns to one day after a stop), and **adaptive tempo**
+  (up a step after 3 clean runs in a row, down a step after a stop: a "3 up, 1 down" rule that settles
+  around 80% clean runs). A lesson step starts slower only if the player struggled with that skill last
+  time.
+- **The warm-up** (`learning/review.ts`) is built from skills that are due or shaky, at most five,
+  mixed by kind, each at the player's working tempo, plus a minute of barre gym.
+- **Placement** (`learning/placement.ts`): a new player who already plays answers four quick screens.
+  Lessons whose technique skills they know are marked `placed` (📍) and those skills get early reviews,
+  which show whether they really are known.
+- **Microphone checks** give the rating buttons a hint. The metronome's steady-beat check plays one
+  bar of click, then goes quiet while `audio/onsets.ts` hears each strum; the song player's note check
+  uses `audio/micListener.ts`. The scoring is pure and tested (`learning/micChecks.ts`); it measures
+  the mic's delay first, so it judges steadiness rather than the device.
+- **The grown-ups' page** (`features/parents/`, numbers from `learning/report.ts`): minutes per day,
+  skills by status, what is getting faster, and what to help with. It has no PIN, by request.
 
 ### Barre chords come in three sizes
 
@@ -87,10 +126,13 @@ steady even when the screen is busy. All sound goes through one shared `AudioCon
 
 ### The save file
 
-`src/storage/saveData.ts` defines everything saved (`Profile`, `Progress`, `SongMastery`) and stores
-it as `{ version, profiles }`. When the shape changes, bump `SAVE_VERSION` and add a step to
-`MIGRATIONS`; `loadProfiles` upgrades older saves automatically. The very first format is still read
-and upgraded, and left in place as a backup.
+`src/storage/saveData.ts` defines everything saved (`Profile`, `Progress`, `SongMastery`,
+`SkillRecord`) and stores it as `{ version, profiles }`. When the shape of existing data changes, bump
+`SAVE_VERSION` and add a step to `MIGRATIONS`; `loadProfiles` upgrades older saves automatically. The
+very first format is still read and upgraded, and left in place as a backup. A new optional field
+needs no version bump: `skills`, `days` (minutes per day) and `placement` were added that way, and a
+player who finished lessons before skills existed gets their skills seeded from those lessons
+(`seedFromLessons`).
 
 Svelte's reactive state wraps the profiles, and `App.svelte` saves after every change.
 

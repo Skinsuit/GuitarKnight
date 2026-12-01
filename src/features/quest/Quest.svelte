@@ -18,10 +18,12 @@
   import { emptyProgress, type Profile } from '../../storage/saveData';
   import BuildView from '../../ui/BuildView.svelte';
   import Lesson from '../lesson/Lesson.svelte';
+  import Placement from '../placement/Placement.svelte';
 
   type View =
     | { name: 'map' }
     | { name: 'pick' }
+    | { name: 'placement' }
     | { name: 'lesson'; lesson: LessonData & { unit: Unit } }
     | { name: 'test'; unit: Unit }
     | { name: 'review'; steps: Step[] }
@@ -39,12 +41,18 @@
 
   const status = (id: string) => P.lessons[id];
   const unitDone = (u: Unit) => u.lessons.filter((l) => status(l.id) === 'done').length;
-  // Up next: the first untouched lesson after the furthest one the player has reached, so lessons
-  // added to earlier units later on don't drag anyone backwards. (They stay open on the map.)
+  // Up next: the first untouched lesson after the furthest one the player has finished or skipped, so
+  // lessons added to earlier units later on don't drag anyone backwards. (They stay open on the map.)
+  // Lessons the placement check passed over (📍) don't count as reached: gaps before them come first.
   const next = $derived.by(() => {
-    const reached = ALL_LESSONS.findLastIndex((l) => status(l.id));
+    const reached = ALL_LESSONS.findLastIndex((l) => status(l.id) === 'done' || status(l.id) === 'skipped');
     return ALL_LESSONS.find((l, i) => i > reached && !status(l.id)) ?? ALL_LESSONS.find((l) => !status(l.id));
   });
+  // A brand-new player is asked whether they have played before.
+  const isNew = $derived(!P.placement && !Object.keys(P.lessons).length);
+  function startFresh() {
+    P.placement = { when: Date.now(), experienced: false, lesson: ALL_LESSONS[0].id };
+  }
   const review = $derived(buildReview(P, SKILL_MAP));
   const totalDone = $derived(ALL_LESSONS.filter((l) => status(l.id) === 'done').length);
 
@@ -89,7 +97,9 @@
   }
 </script>
 
-{#if view.name === 'lesson'}
+{#if view.name === 'placement'}
+  <Placement progress={P} name={profile.name} onclose={() => (view = { name: 'map' })} />
+{:else if view.name === 'lesson'}
   {@const l = view.lesson}
   <Lesson
     title={l.title}
@@ -147,6 +157,18 @@
     <button class="go" onclick={() => (view = { name: 'map' })}>Back to the quest →</button>
   </div>
 {:else}
+  {#if isNew}
+    <div class="welcome">
+      <h2>👋 Welcome, {profile.name}!</h2>
+      <p>Have you played guitar before?</p>
+      <div class="choices">
+        <button class="go" onclick={startFresh}>🌱 I'm new<small>Start at the beginning</small></button>
+        <button class="go alt" onclick={() => (view = { name: 'placement' })}>
+          🎸 I can play a bit<small>A quick check finds your level</small>
+        </button>
+      </div>
+    </div>
+  {/if}
   <div class="hero">
     <div class="buildbox">
       {#if P.build}
@@ -189,6 +211,9 @@
         </button>
       {/if}
       <div class="sw"><BarreSwitch /></div>
+      {#if !isNew}
+        <button class="link" onclick={() => (view = { name: 'placement' })}>📍 Placement check</button>
+      {/if}
     </div>
   </div>
 
@@ -227,8 +252,10 @@
           <div class="lessons">
             {#each u.lessons as l, li}
               {@const st = status(l.id)}
-              <div class="lesson" class:done={st === 'done'} class:skipped={st === 'skipped'}>
-                <span class="mark">{st === 'done' ? '✓' : st === 'skipped' ? '⏭' : li + 1}</span>
+              <div class="lesson" class:done={st === 'done'} class:skipped={st === 'skipped' || st === 'placed'}>
+                <span class="mark" title={st === 'placed' ? 'Passed over by the placement check' : undefined}>
+                  {st === 'done' ? '✓' : st === 'skipped' ? '⏭' : st === 'placed' ? '📍' : li + 1}
+                </span>
                 <span class="lt">
                   {l.title}<small>
                     {l.quest ? "🎯 built from this song's own chord changes · " : ''}{l.steps.length} steps
@@ -252,6 +279,30 @@
 {/if}
 
 <style>
+  .welcome {
+    background: linear-gradient(135deg, #2e86ab44, #3bb27344);
+    border: 2px solid #3bb273;
+    border-radius: 20px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  .welcome h2 {
+    margin: 0 0 4px;
+  }
+  .welcome p {
+    margin: 0 0 12px;
+    font-size: 1.1rem;
+  }
+  .choices {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .go.alt {
+    background: #2e86ab;
+  }
   .hero {
     display: grid;
     grid-template-columns: auto 1fr;

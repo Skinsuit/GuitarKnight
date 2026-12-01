@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The app shell: the player picker, the tab bar, and screen-size fitting.
+  // The app shell: the player picker (and the grown-ups' page), the tab bar, and screen-size fitting.
   import { loadProfiles, saveProfiles, type Profile } from '../storage/saveData';
   import ProfilePicker from '../features/players/ProfilePicker.svelte';
   import Metronome from '../features/practice/Metronome.svelte';
@@ -8,11 +8,13 @@
   import Echo from '../features/practice/Echo.svelte';
   import Quest from '../features/quest/Quest.svelte';
   import Trophies from '../features/trophies/Trophies.svelte';
+  import ParentPage from '../features/parents/ParentPage.svelte';
   import { session } from './session.svelte.js';
   import { logMinutes } from '../learning/skillState';
 
   let profiles = $state(loadProfiles());
   let current = $state<Profile | null>(null);
+  let grownups = $state(false); // the parent page is open
   let tab = $state<'quest' | 'tuner' | 'rhythm' | 'songs' | 'echo' | 'trophies'>('quest');
 
   // save after every change to any player (progress, name, settings)
@@ -53,6 +55,8 @@
       />{:else if tab === 'rhythm'}<Metronome onminute={addMinute} />{:else if tab === 'songs'}<Songs
       />{:else if tab === 'trophies'}{#key current.id}<Trophies profile={current} />{/key}{:else}<Echo />{/if}
     <p class="stat">Practice time: <b>{Math.round(current.minutes)}</b> min</p>
+  {:else if grownups}
+    <ParentPage {profiles} onclose={() => (grownups = false)} />
   {:else}
     <ProfilePicker
       bind:profiles
@@ -60,6 +64,7 @@
         current = p;
         session.profile = p;
       }}
+      onparents={() => (grownups = true)}
     />
   {/if}
 </main>

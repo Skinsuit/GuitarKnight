@@ -101,3 +101,13 @@ be generated from the chart with `songQuest('id', 'Song title', level, [extra st
 Your editor will suggest the fields each step type needs (they're all in `types.ts`), and `npm test`
 catches any mistakes: a misspelt song title, a section number that doesn't exist, an unknown strum or
 chord.
+
+### Skills come for free
+
+You don't list skills anywhere. Each step's skills are read from the step itself
+(`src/learning/skills.ts`): a `change` step practises the change between each pair of its chords, a
+`rhythm` step its strum, a melody step the tune and the strings its notes are on, and so on. The first
+lesson in the course that practises a skill teaches it; `CURRICULUM.md` lists each lesson's new skills.
+So when you add a lesson, its drills feed straight into the player's skill records, reviews and the
+grown-ups' page. A skill's target (for example 30 clean changes a minute, on 2 different days) is set
+by its kind in `describeSkill`.

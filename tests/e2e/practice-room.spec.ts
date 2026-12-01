@@ -18,7 +18,7 @@ test('finishing practice-room challenges builds the song character and fills the
     await page.locator('.quiz .go').click();
   }
   await expect(page.locator('.quiz .big')).toContainText('/ 6');
-  await tap(page, /I nailed it/);
+  await tap(page, /Done ✓/);
   await expect(page.locator('.reward')).toContainText('+1 part for your Angel');
   await tap(page, /Back to the practice room/);
 
