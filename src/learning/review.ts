@@ -1,90 +1,163 @@
-// Warm-up review: a short lesson mixed from lessons the player has already finished, so old chord
-// changes, strums and songs keep coming back. Least-recently-reviewed first.
-import type { Step, Unit } from '../content/curriculum/types';
-import type { Progress } from '../storage/saveData';
+// The daily warm-up: a short mix of the player's skills that are due for review (see skillState.ts).
+//
+//   * Shaky skills come first, then the most overdue.
+//   * Different kinds are mixed (a couple of chord changes, a strum, a song, an ear game…): mixing
+//     old skills, rather than repeating one, is what makes them stick.
+//   * Each item starts at the player's working tempo, so it keeps stretching them a little.
+//   * A minute of barre gym is added whenever the player has reached the finger gym, because finger
+//     strength grows a little every day.
+//   * If nothing is due, the warm-up keeps the least recently practised skills fresh instead.
+//
+// Items are rebuilt from the course step that last practised each skill (SkillMap.steps), so the
+// warm-up always matches the course.
+import type { ChangeStep, Step } from '../content/curriculum/types';
+import type { Progress, SkillRecord } from '../storage/saveData';
+import { describeSkill, type SkillKind, type SkillMap } from './skills';
+import { cpmToBpm, dayKey, reviewStart, skillStatus } from './skillState';
 
-type ReviewKind = 'change' | 'rhythm' | 'song' | 'gym';
+/** The most of each kind in one warm-up. (Note reading is practised through tunes.) */
+const PER_KIND: Record<SkillKind, number> = { change: 2, strum: 1, song: 1, tune: 1, ear: 1, gym: 1, notes: 0 };
+const MAX_ITEMS = 5;
+
+export interface Review {
+  /** The skills in this warm-up. */
+  skills: string[];
+  steps: Step[];
+  /** How many of the player's skills are due or shaky (there may be more than fit in one warm-up). */
+  due: number;
+}
+
 interface Candidate {
-  key: string;
-  step: Step;
-  /** The lesson it came from. */
-  from: string;
-  /** Position in the course; later lessons have higher numbers. */
+  id: string;
+  kind: SkillKind;
+  rec: SkillRecord;
+  status: ReturnType<typeof skillStatus>;
+  /** Course order (later lessons have higher numbers). */
   order: number;
 }
 
-/** A key that identifies the same practice item across lessons (null = not reviewable). */
-function reviewKey(step: Step): string | null {
-  switch (step.type) {
-    case 'change':
-      return step.chords.length <= 3 ? `c:${step.chords.join('|')}` : null;
-    case 'rhythm':
-      return `r:${step.timeSig ?? 4}:${step.pattern}`;
-    case 'song':
-      return step.mode === 'chords' && step.loop == null ? `s:${step.song}@${step.level ?? 0}` : null;
-    case 'gym':
-      return `g:${step.fret}x${step.strings}`;
-    default:
-      return null;
-  }
-}
+const lastRun = (rec: SkillRecord) => rec.runs.at(-1)?.t ?? 0;
 
-/** Today's warm-up, or null if the player hasn't finished enough lessons yet. */
-export function buildReview(progress: Progress, units: Unit[]): { keys: string[]; steps: Step[] } | null {
-  const seen = progress.review?.seen ?? {};
-  const pool: Record<ReviewKind, Map<string, Candidate>> = {
-    change: new Map(),
-    rhythm: new Map(),
-    song: new Map(),
-    gym: new Map()
-  };
-  let order = 0;
-  for (const unit of units) {
-    for (const lesson of unit.lessons) {
-      if (progress.lessons[lesson.id] !== 'done') continue;
-      for (const step of lesson.steps) {
-        const key = reviewKey(step);
-        // a later lesson's version of the same item wins
-        if (key) pool[step.type as ReviewKind].set(key, { key, step, from: lesson.title, order: order++ });
-      }
-    }
+/** Today's warm-up, or null when the player has fewer than two skills to practise. */
+export function buildReview(progress: Progress, map: SkillMap, now = Date.now()): Review | null {
+  const records = progress.skills ?? {};
+  const today = dayKey(now);
+  const order = [...map.skills.keys()];
+  const candidates: Candidate[] = [];
+  for (const [id, rec] of Object.entries(records)) {
+    const skill = map.skills.get(id);
+    if (!skill || !map.steps.has(id)) continue;
+    candidates.push({ id, kind: skill.kind, rec, status: skillStatus(rec, now), order: order.indexOf(id) });
   }
-  const oldest = (kind: ReviewKind) =>
-    [...pool[kind].values()].sort((a, b) => (seen[a.key] ?? 0) - (seen[b.key] ?? 0) || a.order - b.order);
-  const newest = (kind: ReviewKind) => [...pool[kind].values()].sort((a, b) => b.order - a.order)[0];
+  const isDueNow = (c: Candidate) => c.status === 'shaky' || c.rec.due <= now;
+  const due = candidates.filter(isDueNow);
+  due.sort(
+    (a, b) => Number(b.status === 'shaky') - Number(a.status === 'shaky') || a.rec.due - b.rec.due || b.order - a.order
+  );
 
   const picks: Candidate[] = [];
-  const add = (item: Candidate | undefined) => {
-    if (item && !picks.includes(item)) picks.push(item);
+  const count = (kind: SkillKind) => picks.filter((p) => p.kind === kind).length;
+  const add = (c: Candidate | undefined) => {
+    if (c && !picks.includes(c) && picks.length < MAX_ITEMS && count(c.kind) < PER_KIND[c.kind]) picks.push(c);
   };
-  add(newest('gym')); // today's strength work: the latest gym the player reached
-  const changes = oldest('change');
-  add(changes[0]);
-  add(newest('change')); // keep the newest change fresh too
-  add(changes[1]);
-  add(oldest('rhythm')[0]);
-  add(oldest('song')[0]);
+  due.forEach(add);
+
+  // daily strength: the furthest gym the player has reached, unless done today
+  const gyms = candidates.filter((c) => c.kind === 'gym').sort((a, b) => b.order - a.order);
+  if (gyms.length && !gyms.some((g) => picks.includes(g)) && dayKey(lastRun(gyms[0].rec)) !== today) {
+    if (picks.length >= MAX_ITEMS) picks.pop();
+    add(gyms[0]);
+  }
+
+  // nothing much due: keep the least recently practised skills fresh
+  if (picks.length < 3) {
+    candidates
+      .filter((c) => !picks.includes(c) && dayKey(lastRun(c.rec)) !== today)
+      .sort((a, b) => lastRun(a.rec) - lastRun(b.rec) || b.order - a.order)
+      .forEach((c) => picks.length < 3 && add(c));
+  }
   if (picks.length < 2) return null;
 
+  // shaky and due items first, then the rest, but never two of a kind in a row where avoidable
   return {
-    keys: picks.map((p) => p.key),
-    steps: picks.map(({ step, from }): Step =>
-      step.type === 'echo'
-        ? step
-        : {
-            ...step,
-            goal: `Flashback from “${from}”. ${step.type === 'change' ? 'One smooth minute.' : (step.goal ?? '')}`.trim()
-          }
-    )
+    skills: picks.map((p) => p.id),
+    steps: interleave(picks).map((c) => reviewStep(c, map, now)),
+    due: due.length
   };
 }
 
-/** Records a finished review. True the first time on a given day (that earns a build part). */
-export function finishReview(progress: Progress, keys: string[]): boolean {
-  const r = (progress.review ??= { n: 0, seen: {}, day: '' });
+/** Orders items so the same kind doesn't come twice in a row, if it can be helped. */
+function interleave(items: Candidate[]): Candidate[] {
+  const rest = [...items];
+  const out: Candidate[] = [];
+  while (rest.length) {
+    const k = rest.findIndex((c) => c.kind !== out.at(-1)?.kind);
+    out.push(rest.splice(Math.max(0, k), 1)[0]);
+  }
+  return out;
+}
+
+/** The warm-up step for one skill, rebuilt from its course step at the player's working tempo. */
+function reviewStep(c: Candidate, map: SkillMap, now: number): Step {
+  const { step, lesson } = map.steps.get(c.id)!;
+  const target = map.skills.get(c.id)?.target ?? describeSkill(c.id, []).target;
+  const why =
+    c.status === 'shaky'
+      ? 'This was tricky last time: nice and steady.'
+      : c.status === 'placed'
+        ? 'Show you know this one!'
+        : c.rec.due <= now
+          ? 'Time to check it is still there.'
+          : 'Keeping it fresh.';
+  const goal = `From “${lesson}”. ${why}`;
+  switch (step.type) {
+    case 'change': {
+      // a drill around several chords becomes just this skill's pair
+      const [a, b] = c.id.slice('change:'.length).split('|');
+      const pick = (name: string) => step.chords.find((x) => x.replace(/:(easy|mini|full)$/, '') === name) ?? name;
+      const chords = step.chords.length === 2 ? step.chords : [pick(a), pick(b)];
+      const cpm = reviewStart(c.rec, target, step.bpm / step.beats);
+      // slow change rates switch every 4 beats rather than crawl along at a very slow click
+      let beats = step.beats;
+      while (cpm * beats < 50 && beats < 4) beats *= 2;
+      const drill: ChangeStep = {
+        type: 'change',
+        title: chords.map((x) => x.replace(/:(easy|mini|full)$/, '')).join(' ↔ '),
+        chords,
+        beats,
+        bpm: cpm === step.bpm / step.beats ? step.bpm : cpmToBpm(cpm, beats),
+        goal
+      };
+      return drill;
+    }
+    case 'rhythm':
+      return { ...step, bpm: reviewStart(c.rec, target, step.bpm), goal };
+    case 'song':
+    case 'ladder': {
+      const from = step.type === 'song' ? step.bpm : step.rungs[0];
+      return {
+        type: 'song',
+        title: step.title.replace(/^(Play|Melody|Chords|Ladder)\s*:\s*/i, 'Play: '),
+        song: step.song,
+        level: step.level,
+        mode: c.kind === 'tune' ? 'melody' : 'chords',
+        bpm: reviewStart(c.rec, target, from),
+        goal
+      };
+    }
+    case 'echo':
+      return step; // its goal is the number of perfect rounds
+    default:
+      return { ...step, goal } as Step;
+  }
+}
+
+/** Records a finished warm-up. True the first time on a given day (that earns a build part). */
+export function finishReview(progress: Progress, now = Date.now()): boolean {
+  if (!progress.review) progress.review = { n: 0, seen: {}, day: '' };
+  const r = progress.review; // read back: Svelte's reactive copy
   r.n++;
-  keys.forEach((k) => (r.seen[k] = r.n));
-  const today = new Date().toDateString();
+  const today = new Date(now).toDateString();
   const first = r.day !== today;
   r.day = today;
   return first;

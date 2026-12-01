@@ -1,7 +1,19 @@
 <script lang="ts">
-  // Runs one lesson (or a unit test): a list of steps, each checked off with "I nailed it".
-  import { untrack } from 'svelte';
+  // Runs one lesson (or a unit test, the warm-up, or a practice-room challenge): a list of steps,
+  // shown one at a time.
+  //
+  // After a step that practises a skill, the player rates how it went: clean, a few slips, or had to
+  // stop. The rating is recorded against the step's skills (learning/skillState.ts), which updates
+  // mastery, the next review date and the adaptive tempo. A run that had to stop can be tried again a
+  // little slower. A step starts at the player's comfortable tempo if this skill was a struggle last
+  // time. Time spent in the lesson is added to the player's practice minutes.
+  import { onDestroy, untrack } from 'svelte';
+  import { session } from '../../app/session.svelte.js';
   import { library } from '../../content/songs';
+  import { allSongs, skillOf } from '../../content/skillMap';
+  import { measureUnit, stepSkills, targetText } from '../../learning/skills';
+  import { RATINGS, cpmToBpm, lessonStart, logMinutes, recordRun } from '../../learning/skillState';
+  import { emptyProgress, type Rating } from '../../storage/saveData';
   import Tuner from '../practice/Tuner.svelte';
   import Metronome from '../practice/Metronome.svelte';
   import ChangeDrill from '../practice/ChangeDrill.svelte';
@@ -26,10 +38,16 @@
     onexit: () => void;
   }
   let { title, subtitle, steps, isTest = false, backLabel = 'Quest', onfinish, onskip, onexit }: Props = $props();
+  const songs = allSongs();
   let i = $state(0);
   let done = $state(untrack(() => steps.map(() => false)));
   let reached = $state(false); // an auto-checked goal (echo rounds, quiz score) was reached
   let rung = $state(0); // tempo ladder: which rung we're on
+  let attempt = $state(0); // bumped to restart the current step's activity
+  let slower = $state<number | null>(null); // a retry's tempo (or changes a minute)
+  let played = $state<number | null>(null); // the tempo (or changes a minute) as last set in the activity
+  let micScore = $state<number | null>(null); // the microphone check's score, if one ran
+  let retry = $state<{ rating: Rating; tempo: number | null } | null>(null); // the "try again?" offer
 
   const step = $derived(steps[i]);
   const song = $derived(
@@ -37,25 +55,104 @@
   );
   const lastRung = $derived(step.type === 'ladder' ? step.rungs.length - 1 : 0);
 
-  function nail() {
-    // a tempo ladder is done one rung at a time
-    if (step.type === 'ladder' && rung < lastRung) {
-      rung++;
-      return;
-    }
-    done[i] = true;
+  // The skills this step practises; the first is the one its rating measures.
+  const skills = $derived(stepSkills(step, songs));
+  const main = $derived(skills.length ? skillOf(skills[0]) : null);
+  const record = $derived(main ? session.profile?.progress?.skills?.[main.id] : undefined);
+
+  /** The step's own measure: its tempo, or changes a minute for a chord-change drill. Ladders set their own. */
+  function ownMeasure(s: Step): number | null {
+    if (s.type === 'change') return s.bpm / s.beats;
+    if (s.type === 'rhythm' || s.type === 'song') return s.bpm;
+    return null;
+  }
+  // Worked out once per attempt (not live), so recording a rating doesn't restart the activity.
+  const start = $derived.by(() => {
+    void attempt;
+    const own = ownMeasure(step);
+    if (own == null) return null;
+    const measure = slower ?? untrack(() => lessonStart(record, own));
+    const bpm = step.type === 'change' ? (measure === own ? step.bpm : cpmToBpm(measure, step.beats)) : measure;
+    return { own, measure, bpm };
+  });
+
+  // The rating the activity's own check points to: a reached goal, or the microphone's score.
+  const suggested = $derived<Rating | null>(
+    reached ? 3 : micScore == null ? null : micScore >= 85 ? 3 : micScore >= 60 ? 2 : 1
+  );
+
+  function resetStep() {
     reached = false;
+    played = null;
+    micScore = null;
+    retry = null;
+  }
+
+  function markDone() {
+    done[i] = true;
     rung = 0;
+    slower = null;
+    resetStep();
     const next = done.findIndex((d) => !d);
     if (next === -1) onfinish();
     else i = next;
   }
+
+  /** The player's rating (or null for steps with nothing to rate). */
+  function rate(r: Rating | null) {
+    if (r != null && main && session.profile) {
+      if (!session.profile.progress) session.profile.progress = emptyProgress();
+      const value = played ?? start?.measure ?? undefined;
+      const now = Date.now();
+      for (const id of skills) {
+        const skill = skillOf(id);
+        const measured = skill.target.measure === main.target.measure ? value : undefined;
+        recordRun(session.profile.progress, skill, r, measured, now, micScore ?? undefined);
+      }
+    }
+    const ladder = step.type === 'ladder';
+    if (r === 1 || (ladder && r === 2)) {
+      const tempo = !ladder && main?.target.measure !== 'clean' ? (record?.tempo ?? null) : null;
+      retry = { rating: r, tempo };
+      return;
+    }
+    if (ladder && rung < lastRung) {
+      rung++;
+      resetStep();
+      return;
+    }
+    markDone();
+  }
+  function tryAgain() {
+    if (retry?.tempo != null) slower = retry.tempo;
+    resetStep();
+    attempt++;
+  }
   function go(k: number) {
     i = k;
-    reached = false;
     rung = 0;
+    slower = null;
+    resetStep();
   }
+  const show = (measure: number) =>
+    step.type === 'change' ? `${cpmToBpm(measure, step.beats)} BPM` : `${Math.round(measure)} BPM`;
+
+  // Practice time: counted while the lesson is open and the screen is showing, at most 30 minutes a visit.
+  let activeMs = 0;
+  let since: number | null = performance.now();
+  function onVisibility() {
+    if (document.hidden && since != null) {
+      activeMs += performance.now() - since;
+      since = null;
+    } else if (!document.hidden && since == null) since = performance.now();
+  }
+  onDestroy(() => {
+    if (since != null) activeMs += performance.now() - since;
+    if (session.profile) logMinutes(session.profile, Math.min(30, activeMs / 60_000));
+  });
 </script>
+
+<svelte:document onvisibilitychange={onVisibility} />
 
 <div class="top">
   <button class="ghost" onclick={onexit}>← {backLabel}</button>
@@ -76,7 +173,17 @@
 
 <div class="body">
   {#if step.goal}<p class="goal">🎯 {step.goal}</p>{/if}
-  {#key i}
+  {#if main}
+    <p class="skill">
+      📈 <b>{main.name}</b> · aim: {targetText(main.target)}{#if record?.best && main.target.measure !== 'clean'}
+        · your best: {Math.round(record.best)} {measureUnit(main.target)}{/if}{#if record?.learned}
+        · ✅ learned{/if}
+    </p>
+  {/if}
+  {#if start && start.measure < start.own}
+    <p class="slow">🐢 Starting at your comfortable speed, {show(start.measure)}. Speed comes from clean runs!</p>
+  {/if}
+  {#key `${i}-${attempt}`}
     {#if step.type === 'tip'}
       <div class="tip">
         <h3>💡 {step.title}</h3>
@@ -85,9 +192,18 @@
     {:else if step.type === 'tune'}
       <Tuner />
     {:else if step.type === 'rhythm'}
-      <Metronome preset={{ timeSig: step.timeSig ?? 4, pattern: step.pattern, bpm: step.bpm, chord: step.chord }} />
+      <Metronome
+        preset={{ timeSig: step.timeSig ?? 4, pattern: step.pattern, bpm: start?.bpm ?? step.bpm, chord: step.chord }}
+        ontempo={(bpm) => (played = bpm)}
+        oncheck={(score) => (micScore = score)}
+      />
     {:else if step.type === 'change'}
-      <ChangeDrill chords={step.chords} bpm={step.bpm} beats={step.beats} />
+      <ChangeDrill
+        chords={step.chords}
+        bpm={start?.bpm ?? step.bpm}
+        beats={step.beats}
+        ontempo={(bpm, beats) => (played = bpm / beats)}
+      />
     {:else if step.type === 'echo'}
       <Echo
         presetLevel={step.level}
@@ -113,12 +229,14 @@
         <SongPlay
           {song}
           initialMode={step.mode ?? 'chords'}
-          initialTempo={step.type === 'ladder' ? step.rungs[rung] : step.bpm}
+          initialTempo={step.type === 'ladder' ? step.rungs[rung] : (start?.bpm ?? step.bpm)}
           initialLoop={step.loop ?? null}
           initialLevel={step.level ?? 0}
           memory={!!s?.memory}
           jumpIn={!!s?.jump}
           stage={!!s?.stage}
+          ontempo={(bpm) => (played = bpm)}
+          oncheck={(score) => (micScore = score)}
         />
       {/key}
     {:else if step.type === 'gym'}
@@ -131,15 +249,34 @@
 
 <div class="foot">
   {#if reached}<p class="yay">Goal reached! 🎉</p>{/if}
-  <button class="nail" onclick={nail}>
-    {step.type === 'tip'
-      ? 'Got it 👍'
-      : step.type === 'tune'
-        ? 'All tuned ✓'
-        : step.type === 'ladder' && rung < lastRung
-          ? `Nailed ${step.rungs[rung]}! Up a rung ↑`
-          : 'I nailed it! ✓'}
-  </button>
+  {#if retry}
+    <div class="retry">
+      <p>
+        {retry.rating === 1 ? 'That happens to everyone — it is how practice works!' : 'Nearly there!'}
+        {retry.tempo != null ? `Try again a little slower, at ${show(retry.tempo)}?` : 'Have another go?'}
+      </p>
+      <div class="rate">
+        <button class="nail again" onclick={tryAgain}>🔁 Try again</button>
+        <button class="later" onclick={markDone}>Move on →</button>
+      </div>
+    </div>
+  {:else if main}
+    <p class="ask">
+      How did it go?{#if micScore != null}<small>🎤 The mic heard {micScore}%</small>{/if}
+    </p>
+    <div class="rate">
+      {#each RATINGS as x}
+        <button class="r{x.r}" class:nail={x.r === 3} class:hint={suggested === x.r} onclick={() => rate(x.r)}>
+          <span>{x.emoji}</span>{x.label}
+        </button>
+      {/each}
+    </div>
+    {#if step.type === 'ladder'}<small class="note">A clean run climbs to the next rung.</small>{/if}
+  {:else}
+    <button class="nail" onclick={() => rate(null)}>
+      {step.type === 'tip' ? 'Got it 👍' : step.type === 'tune' ? 'All tuned ✓' : 'Done ✓'}
+    </button>
+  {/if}
 </div>
 
 <style>
@@ -262,6 +399,92 @@
   }
   .ladder small {
     flex-basis: 100%;
+    opacity: 0.7;
+  }
+  .skill,
+  .slow {
+    margin: 6px 0;
+    font-size: 0.9rem;
+    opacity: 0.85;
+  }
+  .slow {
+    color: #9fd3f0;
+    opacity: 1;
+  }
+  .ask {
+    margin: 0;
+    font-weight: 800;
+    font-size: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .ask small {
+    font-weight: 400;
+    opacity: 0.8;
+  }
+  .rate {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .rate button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 128px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    padding: 12px 18px;
+    border-radius: 18px;
+    border: 3px solid transparent;
+    background: #2c303b;
+    color: inherit;
+  }
+  .rate button span {
+    font-size: 1.8rem;
+  }
+  .rate .r3 {
+    background: #3bb273;
+    color: #fff;
+  }
+  .rate .r2 {
+    background: #c9a227;
+    color: #14161c;
+  }
+  .rate .r1 {
+    background: #b5523b;
+    color: #fff;
+  }
+  .rate .hint {
+    border-color: #fff;
+    box-shadow: 0 0 0 3px #ffffff55;
+  }
+  .rate .again {
+    background: #f2c14e;
+    color: #14161c;
+    flex-direction: row;
+  }
+  .rate .later {
+    background: none;
+    border: 2px solid #444;
+    flex-direction: row;
+  }
+  .retry {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+  }
+  .retry p {
+    margin: 0;
+    font-weight: 700;
+    max-width: 520px;
+  }
+  .note {
     opacity: 0.7;
   }
   .nail {

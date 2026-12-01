@@ -1,7 +1,13 @@
 <script lang="ts">
   // The song player: the band backing, chord boxes and strum pattern, sheet music, levels, loops,
   // mix switches, and the practice modes (from memory, jump in, performance).
+  //
+  // The melody note check: in melody mode, the microphone listens while the player plays the tune
+  // and each note is compared with the sheet music (learning/micChecks.ts). While it listens the band
+  // plays only drums, so the mic hears the player, not the band.
   import { onDestroy, untrack } from 'svelte';
+  import { startNoteListener } from '../../audio/micListener';
+  import { scoreNotes, type NotesResult, type TimedNote } from '../../learning/micChecks';
   import { chord as getChord, isBarreChord } from '../../music/chords';
   import { SongPlayer } from '../../audio/songPlayer';
   import ChordDiagram from '../../ui/ChordDiagram.svelte';
@@ -37,6 +43,10 @@
     memory?: boolean;
     jumpIn?: boolean;
     stage?: boolean;
+    /** Told the tempo whenever it changes, so a lesson can record the speed it was played at. */
+    ontempo?: (bpm: number) => void;
+    /** Told the melody note check's score (0–100) when one finishes. */
+    oncheck?: (score: number) => void;
   }
   let {
     song: base,
@@ -49,13 +59,16 @@
     initialLevel = 0,
     memory = false, // play from memory: chord names and notes hidden (with a Peek button)
     jumpIn = false, // start from a random part of the song, like jumping back in after a slip
-    stage = false // performance: whole song, no loops, applause at the end
+    stage = false, // performance: whole song, no loops, applause at the end
+    ontempo,
+    oncheck
   }: Props = $props();
   // The props give starting values (the parent rebuilds this screen for a new song or lesson step).
   const initial = untrack(() => ({ base, initialMode, initialTempo, initialLoop, initialLevel, memory, jumpIn }));
   let level = $state(Math.min(initial.initialLevel, levelCount(initial.base) - 1)); // 0 = basic, 1+ = harder arrangements
   const song = $derived(arrangement(base, level));
   let tempo = $state(initial.initialTempo ?? arrangement(initial.base, initial.initialLevel).practiceTempo);
+  $effect(() => ontempo?.(tempo));
   let loop = $state<number | null>(initial.initialLoop); // section index, or null = whole song
   let byEar = $state(initial.memory); // hide chord names
   let peek = $state(false); // memory mode: show everything while held
@@ -118,7 +131,7 @@
     loop = k;
     if (playing) {
       stop();
-      play();
+      void play();
     }
   }
   if (initial.jumpIn) newSpot();
@@ -127,16 +140,79 @@
     pos && !pos.countIn && pos.section === sheetSection ? { bar: pos.bar!, step: pos.step } : null
   );
 
-  function play() {
+  // The melody note check: armed with the 🎤 button, it runs for one play-through.
+  const canListen = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
+  let checkNotes = $state(false);
+  let listening = $state(false);
+  let noteResult = $state<NotesResult | null>(null);
+  let micError = $state('');
+  let stopMic: (() => void) | null = null;
+  let due: TimedNote[] = [];
+  let heard: TimedNote[] = [];
+  let savedMix: Mix | null = null;
+  const seconds = () => performance.now() / 1000;
+
+  /** Notes the tune plays during this eighth-note step, with when each is due. */
+  function noteDue(info: StepInfo) {
+    if (info.countIn || info.section == null || info.bar == null) return;
+    const sec = song.sections[info.section];
+    if (!sec.melody) return;
+    const bar = parseMelody(sec.melody, song.timeSig, sec.name, sec.bars.length).bars[info.bar] ?? [];
+    const from = info.step / 2;
+    for (const n of bar)
+      if (n.midi !== null && n.start >= from && n.start < from + 0.5)
+        due.push({ t: seconds() + ((n.start - from) * 60) / tempo, midi: n.midi });
+  }
+
+  async function startListening() {
+    due = [];
+    heard = [];
+    noteResult = null;
+    try {
+      stopMic = await startNoteListener((midi) => heard.push({ t: seconds(), midi }));
+    } catch {
+      micError = 'The microphone is not available here.';
+      checkNotes = false;
+      return false;
+    }
+    savedMix = { ...mix };
+    Object.assign(mix, { drums: true, bass: false, guitar: false, melody: false, click: false });
+    listening = true;
+    return true;
+  }
+  function finishListening() {
+    if (!listening) return;
+    stopMic?.();
+    stopMic = null;
+    listening = false;
+    if (savedMix) Object.assign(mix, savedMix);
+    savedMix = null;
+    const now = seconds();
+    const r = scoreNotes(
+      due.filter((n) => n.t < now - 0.9),
+      heard
+    );
+    if (r.expected) {
+      noteResult = r;
+      oncheck?.(r.score);
+    }
+  }
+
+  async function play() {
+    if (checkNotes && mode === 'melody' && !(await startListening())) return;
     player = new SongPlayer(song, {
       getTempo: () => tempo,
       getMix: () => mix,
       getLoop: () => loop,
       getBarre: barreStage,
-      onStep: (info) => (pos = info),
+      onStep: (info) => {
+        pos = info;
+        if (listening) noteDue(info);
+      },
       onEnd: () => {
         playing = false;
         pos = null;
+        finishListening();
         if (stage) {
           bow = true;
           const ctx = snd.audioContext();
@@ -152,12 +228,13 @@
     player?.stop();
     playing = false;
     pos = null;
+    finishListening();
   }
   function toggleLoop(i: number) {
     loop = loop === i ? null : i;
     if (playing) {
       stop();
-      play();
+      void play();
     }
   }
   onDestroy(stop);
@@ -298,6 +375,21 @@
 {:else if mode === 'melody'}
   <div class="melwrap">{@render sheetPanel(4)}</div>
   <p class="hint">You play the tune. Tap 🎼 Melody below to hear it first.</p>
+  {#if canListen}
+    <div class="notecheck">
+      {#if listening}
+        <p class="live">🎤 <b>Listening to your notes…</b> the band plays just drums.</p>
+      {:else}
+        {#if noteResult}
+          <p>🎤 <b>{noteResult.right} of {noteResult.expected} notes right</b> ({noteResult.score}%)</p>
+        {/if}
+        <button class="mic" class:sel={checkNotes} disabled={playing} onclick={() => (checkNotes = !checkNotes)}>
+          🎤 {checkNotes ? 'Note check on — press Play' : 'Check my notes'}
+        </button>
+      {/if}
+      {#if micError}<p class="err">{micError}</p>{/if}
+    </div>
+  {/if}
 {:else}
   <div class="duet">
     <div class="part">
@@ -349,10 +441,41 @@
     <button onclick={() => (tempo = Math.min(160, tempo + 5))}>+</button>
   </div>
 
-  <button class="go" class:stop={playing} onclick={playing ? stop : play}>{playing ? 'Stop' : '▶ Play'}</button>
+  <button class="go" class:stop={playing} onclick={() => (playing ? stop() : void play())}>
+    {playing ? 'Stop' : '▶ Play'}
+  </button>
 </div>
 
 <style>
+  .notecheck {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0 10px;
+    text-align: center;
+  }
+  .notecheck p {
+    margin: 0;
+  }
+  .notecheck .live {
+    color: #f2c14e;
+  }
+  .notecheck .err {
+    color: #e4572e;
+  }
+  .mic {
+    padding: 8px 16px;
+    border-radius: 14px;
+    border: 2px solid #2e86ab;
+    background: none;
+    color: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+  .mic.sel {
+    background: #2e86ab55;
+  }
   h2 {
     margin: 8px 0;
   }

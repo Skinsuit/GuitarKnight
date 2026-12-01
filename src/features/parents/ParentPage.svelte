@@ -1,0 +1,312 @@
+<script lang="ts">
+  // The page for grown-ups (no PIN, by request): for each player, practice time over the last two
+  // weeks, how their skills stand, what is getting faster, and what a grown-up could help with.
+  // The numbers come from learning/report.ts; nothing here leaves the device.
+  import { ALL_LESSONS } from '../../content/curriculum';
+  import { skillOf } from '../../content/skillMap';
+  import { playerReport } from '../../learning/report';
+  import { KIND_LABEL, type SkillKind } from '../../learning/skills';
+  import { STATUS_LABEL, type SkillStatus } from '../../learning/skillState';
+  import type { Profile } from '../../storage/saveData';
+  import MinutesChart from '../../ui/MinutesChart.svelte';
+  import Sparkline from '../../ui/Sparkline.svelte';
+
+  let { profiles, onclose }: { profiles: Profile[]; onclose: () => void } = $props();
+  let chosen = $state(0);
+  const player = $derived(profiles[Math.min(chosen, profiles.length - 1)]);
+  const report = $derived(playerReport(player.progress, skillOf));
+  const lessonsDone = $derived(ALL_LESSONS.filter((l) => player.progress?.lessons[l.id] === 'done').length);
+  const startedAt = $derived.by(() => {
+    const id = player.progress?.placement?.lesson;
+    return id ? ALL_LESSONS.find((l) => l.id === id)?.title : null;
+  });
+
+  const STATUS_ICON: Record<SkillStatus, string> = {
+    learned: '✅',
+    due: '⏰',
+    learning: '🌱',
+    shaky: '⚠️',
+    placed: '📍',
+    new: '·'
+  };
+  const STATUS_ORDER: SkillStatus[] = ['shaky', 'due', 'learning', 'placed', 'learned'];
+  const KINDS = Object.keys(KIND_LABEL) as SkillKind[];
+  const byKind = $derived(
+    KINDS.map((kind) => ({
+      kind,
+      lines: report.skills
+        .filter((s) => s.kind === kind)
+        .sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status))
+    })).filter((g) => g.lines.length)
+  );
+  const learnedCount = $derived(report.counts.learned + report.counts.due);
+</script>
+
+<div class="page">
+  <div class="top">
+    <button class="ghost" onclick={onclose}>← Players</button>
+    <h2>👪 For grown-ups</h2>
+  </div>
+  <p class="intro">
+    What each player has practised, which skills are solid or shaky, and how you can help. Everything stays on this
+    device.
+  </p>
+
+  {#if profiles.length > 1}
+    <div class="who">
+      {#each profiles as p, k (p.id)}
+        <button class:sel={k === chosen} style="--c:{p.color}" onclick={() => (chosen = k)}>
+          {p.avatar ?? '🎸'}
+          {p.name}
+        </button>
+      {/each}
+    </div>
+  {/if}
+
+  <div class="kpis">
+    <div class="kpi"><b>{report.minutesThisWeek}</b><span>minutes this week</span></div>
+    <div class="kpi"><b>{report.streak}</b><span>{report.streak === 1 ? 'day' : 'days'} in a row</span></div>
+    <div class="kpi"><b>{learnedCount}</b><span>skills learned</span></div>
+    <div class="kpi"><b>{report.counts.due + report.counts.shaky}</b><span>due or shaky</span></div>
+  </div>
+
+  <section class="card">
+    <h3>Minutes practised, last 14 days</h3>
+    <MinutesChart days={report.days} />
+  </section>
+
+  <div class="cols">
+    <section class="card">
+      <h3>🤝 How you can help</h3>
+      {#if report.helpWith.length}
+        {#each report.helpWith as h (h.id)}
+          <div class="help">
+            <b>{STATUS_ICON[h.status]} {h.name}</b>
+            <small>{h.why}</small>
+            <p>{h.tip}</p>
+          </div>
+        {/each}
+      {:else}
+        <p class="quiet">Nothing tricky right now. Ask for a mini concert of their favourite song!</p>
+      {/if}
+    </section>
+    <section class="card">
+      <h3>🚀 Getting faster</h3>
+      {#if report.faster.length}
+        {#each report.faster as f (f.id)}
+          <div class="fast">
+            <span class="fname">{f.name}</span>
+            <Sparkline
+              values={f.values.map((v) => v.v)}
+              label="{f.name}: from {Math.round(f.first)} to {Math.round(f.best)} {f.unit}"
+            />
+            <span class="fnum">{Math.round(f.first)} → <b>{Math.round(f.best)}</b> <small>{f.unit}</small></span>
+          </div>
+        {/each}
+      {:else}
+        <p class="quiet">Tempos show up here after a skill has been practised a couple of times.</p>
+      {/if}
+    </section>
+  </div>
+
+  <section class="card">
+    <h3>🎸 Skills</h3>
+    {#if byKind.length}
+      <p class="legend">
+        {#each STATUS_ORDER as st}<span>{STATUS_ICON[st]} {STATUS_LABEL[st]}</span>{/each}
+      </p>
+      {#each byKind as g (g.kind)}
+        <h4>{KIND_LABEL[g.kind]} <small>{g.lines.length}</small></h4>
+        <div class="chips">
+          {#each g.lines as s (s.id)}
+            <span class="chip {s.status}" title={STATUS_LABEL[s.status]}>
+              {STATUS_ICON[s.status]}
+              {s.name}{#if s.best}<small>{` · ${s.best}`}</small>{/if}
+            </span>
+          {/each}
+        </div>
+      {/each}
+    {:else}
+      <p class="quiet">No skills practised yet. They appear here as {player.name} rates lessons.</p>
+    {/if}
+  </section>
+
+  {#if report.recent.length}
+    <section class="card">
+      <h3>📅 This week</h3>
+      {#each report.recent as d (d.day)}
+        <p class="day"><b>{d.label}</b> {d.names.join(' · ')}</p>
+      {/each}
+    </section>
+  {/if}
+
+  <p class="facts">
+    {[
+      `${lessonsDone} of ${ALL_LESSONS.length} quest lessons done`,
+      startedAt && `placement check: started at “${startedAt}”`,
+      report.chords.length && `chords practised: ${report.chords.join(', ')}`
+    ]
+      .filter(Boolean)
+      .join(' · ')}
+  </p>
+</div>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .top h2 {
+    margin: 0;
+  }
+  .intro {
+    margin: 0;
+    opacity: 0.8;
+  }
+  .ghost {
+    background: none;
+    border: 1px solid #444;
+    color: inherit;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 0.95rem;
+  }
+  .who {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .who button {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 2px solid var(--c);
+    background: none;
+    color: inherit;
+    font-weight: 700;
+    font-size: 1rem;
+  }
+  .who button.sel {
+    background: var(--c);
+  }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .kpi {
+    background: #1f222b;
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+  }
+  .kpi b {
+    font-size: 2rem;
+  }
+  .kpi span {
+    opacity: 0.7;
+    font-size: 0.9rem;
+  }
+  .card {
+    background: #1f222b;
+    border-radius: 18px;
+    padding: 14px 16px;
+  }
+  .card h3 {
+    margin: 0 0 10px;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 700px) {
+    .cols {
+      grid-template-columns: 1fr;
+    }
+  }
+  .help {
+    border-left: 3px solid #4a4f5c;
+    padding: 2px 0 2px 10px;
+    margin-bottom: 10px;
+  }
+  .help small {
+    display: block;
+    opacity: 0.7;
+  }
+  .help p {
+    margin: 4px 0 0;
+  }
+  .fast {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    border-bottom: 1px solid #2c303b;
+  }
+  .fname {
+    font-size: 0.95rem;
+  }
+  .fnum {
+    white-space: nowrap;
+  }
+  .fnum small {
+    opacity: 0.7;
+  }
+  .quiet {
+    opacity: 0.7;
+    margin: 0;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    font-size: 0.85rem;
+    opacity: 0.8;
+    margin: 0 0 6px;
+  }
+  h4 {
+    margin: 12px 0 6px;
+  }
+  h4 small {
+    opacity: 0.6;
+    font-weight: 400;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    background: #2c303b;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.85rem;
+  }
+  .chip small {
+    opacity: 0.7;
+  }
+  .chip.shaky {
+    outline: 1px solid #c9a227;
+  }
+  .day {
+    margin: 4px 0;
+    font-size: 0.95rem;
+  }
+  .day b {
+    display: inline-block;
+    min-width: 56px;
+  }
+  .facts {
+    opacity: 0.7;
+    font-size: 0.9rem;
+    margin: 0;
+  }
+</style>

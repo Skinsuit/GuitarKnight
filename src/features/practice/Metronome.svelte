@@ -1,6 +1,13 @@
 <script lang="ts">
   // The rhythm trainer: a click plus a strum pattern, at any tempo, in 3/4 or 4/4.
+  //
+  // The steady-beat check: the click plays one bar, then goes quiet for CHECK_BARS bars while the
+  // player keeps strumming and the microphone listens. Each strum is compared with the pattern
+  // (learning/micChecks.ts) and the score is shown, and passed to `oncheck` (a lesson uses it to
+  // suggest a rating).
   import { onDestroy, untrack } from 'svelte';
+  import { startOnsetListener } from '../../audio/onsets';
+  import { scoreTiming, type TimingResult } from '../../learning/micChecks';
   import { STRUMS, STRUM_INFO } from '../../music/strums';
   import { chord } from '../../music/chords';
   import * as snd from '../../audio/synth';
@@ -11,8 +18,14 @@
     onminute?: () => void;
     /** Starting settings, e.g. from a lesson step. */
     preset?: { timeSig?: 3 | 4; pattern?: string; bpm?: number; chord?: string };
+    /** Told the tempo whenever it changes, so a lesson can record the speed it was played at. */
+    ontempo?: (bpm: number) => void;
+    /** Told the steady-beat check's score (0–100) when one finishes. */
+    oncheck?: (score: number) => void;
   }
-  let { onminute, preset = {} }: Props = $props();
+  let { onminute, preset = {}, ontempo, oncheck }: Props = $props();
+  const CHECK_BARS = 4;
+  const canListen = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
 
   // `preset` gives starting values; after that the player is in charge
   const startingValues = untrack(() => preset);
@@ -29,6 +42,7 @@
   ];
   let beat = $state(-1);
   let slot = $state(-1);
+  $effect(() => ontempo?.(bpm));
 
   const slots = $derived(STRUMS[timeSig][pattern]);
   const info = $derived(STRUM_INFO[pattern] ?? { level: 1, tip: '' });
@@ -51,24 +65,46 @@
     elapsed = 0,
     lastMinute = 0;
 
+  // the steady-beat check
+  let check = $state<'off' | 'count' | 'listen' | 'result'>('off');
+  let result = $state<TimingResult | null>(null);
+  let micError = $state('');
+  let stopMic: (() => void) | null = null;
+  let strokes = { required: [] as number[], optional: [] as number[] };
+  let heard: number[] = [];
+  let ending = false;
+
   function scheduler() {
     const beatDur = 60 / bpm;
     while (nextTime < ctx.currentTime + 0.1) {
       const n = slots.length;
       const s = step % n;
+      const bar = Math.floor(step / n);
+      if (check !== 'off' && bar >= 1 + CHECK_BARS) {
+        // the check's quiet bars are all scheduled: score them once the last one has sounded
+        if (!ending) {
+          ending = true;
+          setTimeout(finishCheck, (nextTime - ctx.currentTime + 0.4) * 1000);
+        }
+        return;
+      }
+      const quiet = check !== 'off' && bar >= 1; // after the check's count-in bar
       const swing = STRUM_INFO[pattern]?.swing;
       const dur = swing ? (s % 2 === 0 ? (beatDur * 2) / 3 : beatDur / 3) : beatDur / 2;
       const isBeat = s % 2 === 0;
-      if (isBeat) snd.click(ctx, out, nextTime, s === 0);
-      if (hearStrums && slots[s]) {
+      if (isBeat && !quiet) snd.click(ctx, out, nextTime, s === 0);
+      if (hearStrums && slots[s] && !quiet) {
         const c = chord(chordName, barreStage());
         snd.strum(ctx, out, nextTime, c.midi, slots[s], c.strings);
       }
+      if (quiet && slots[s]) (isBeat ? strokes.required : strokes.optional).push(nextTime);
       const delay = Math.max(0, (nextTime - ctx.currentTime) * 1000);
+      const listenNow = quiet && s === 0 && bar === 1;
       setTimeout(() => {
         if (playing) {
           slot = s;
           if (isBeat) beat = s / 2;
+          if (listenNow) check = 'listen';
         }
       }, delay);
       nextTime += dur;
@@ -81,7 +117,9 @@
     }
   }
 
-  function start() {
+  /** Starts playing; `checking` = this is the steady-beat check (otherwise any old check is over). */
+  function start(checking = false) {
+    if (!checking && check !== 'off') check = 'off';
     ctx = snd.audioContext();
     out = ctx.createGain();
     out.gain.value = 0.9;
@@ -99,6 +137,37 @@
     playing = false;
     beat = -1;
     slot = -1;
+    stopMic?.();
+    stopMic = null;
+    if (check === 'count' || check === 'listen') check = 'off';
+  }
+
+  async function startCheck() {
+    stop();
+    micError = '';
+    result = null;
+    heard = [];
+    strokes = { required: [], optional: [] };
+    ending = false;
+    try {
+      stopMic = await startOnsetListener((t) => heard.push(t));
+    } catch {
+      micError = 'The microphone is not available here.';
+      return;
+    }
+    check = 'count';
+    start(true);
+  }
+  function finishCheck() {
+    if (check === 'off') return;
+    const { required, optional } = strokes;
+    // patterns with nothing on the beat (offbeat) are judged on their in-between strokes
+    const [must, may] = required.length ? [required, optional] : [optional, []];
+    const r = scoreTiming(must, may, heard);
+    stop();
+    result = r;
+    check = 'result';
+    oncheck?.(r.score);
   }
   onDestroy(stop);
 </script>
@@ -155,10 +224,65 @@
     ↓ down · ↑ up · ⇣ palm-muted · ✕ chuck (palm slap) · · miss the strings · B bass note · 1–6 pick that string
   </p>
 
-  <button class="go" class:stop={playing} onclick={playing ? stop : start}>{playing ? 'Stop' : 'Start'}</button>
+  <button class="go" class:stop={playing} onclick={() => (playing ? stop() : start())}>
+    {playing ? 'Stop' : 'Start'}
+  </button>
+
+  {#if canListen}
+    <div class="check">
+      {#if check === 'count'}
+        <p><b>🎤 Get ready…</b> one bar with the click, then it goes quiet.</p>
+      {:else if check === 'listen'}
+        <p class="live"><b>🎤 Keep strumming!</b> The mic is listening for {CHECK_BARS} bars.</p>
+      {:else}
+        {#if result}
+          <p class="res">
+            🎤 <b>{result.score}% steady</b> — {result.hits} of {result.expected} beats in time{result.extras
+              ? `, ${result.extras} extra ${result.extras === 1 ? 'strum' : 'strums'}`
+              : ''}.
+          </p>
+        {/if}
+        <button class="mic" onclick={startCheck}>🎤 {result ? 'Check again' : 'Check my timing'}</button>
+        <small>The click plays one bar, then goes quiet for {CHECK_BARS} bars. Keep the beat going on your own!</small>
+      {/if}
+      {#if micError}<p class="err">{micError}</p>{/if}
+    </div>
+  {/if}
 </section>
 
 <style>
+  .check {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+  }
+  .check p {
+    margin: 0;
+  }
+  .check small {
+    opacity: 0.7;
+    max-width: 420px;
+  }
+  .check .live {
+    color: #f2c14e;
+  }
+  .check .res {
+    font-size: 1.1rem;
+  }
+  .check .err {
+    color: #e4572e;
+  }
+  .mic {
+    padding: 10px 18px;
+    border-radius: 14px;
+    border: 2px solid #2e86ab;
+    background: #2e86ab33;
+    color: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+  }
   section {
     display: flex;
     flex-direction: column;

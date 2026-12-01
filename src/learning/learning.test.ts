@@ -6,6 +6,8 @@ import { textToSong } from '../music/songFormat';
 import { emptyProgress } from '../storage/saveData';
 import { completeChallenge, ladderRungs, masteryOf, partsFor, songChallenges } from './mastery';
 import { buildReview, finishReview } from './review';
+import { recordRun, seedFromLessons } from './skillState';
+import { SKILL_MAP } from '../content/skillMap';
 import { analyseSong, keyChanges, songWorkout } from './songWorkout';
 import { arrangement } from '../music/songFormat';
 
@@ -68,16 +70,73 @@ describe('practice room', () => {
 });
 
 describe('warm-up review', () => {
-  it('waits until a few lessons are done', () => {
-    expect(buildReview(emptyProgress(), UNITS)).toBeNull();
-  });
-
-  it('mixes items from finished lessons and earns a part once a day', () => {
+  const T0 = new Date(2026, 11, 1, 9).getTime();
+  const DAY = 86_400_000;
+  const skill = (id: string) => SKILL_MAP.skills.get(id)!;
+  /** A player who has finished units 1 and 2 (skills seeded from those lessons). */
+  function veteran() {
     const progress = emptyProgress();
     for (const lesson of UNITS[0].lessons.concat(UNITS[1].lessons)) progress.lessons[lesson.id] = 'done';
-    const review = buildReview(progress, UNITS)!;
-    expect(review.steps.length).toBeGreaterThanOrEqual(3);
-    expect(finishReview(progress, review.keys)).toBe(true);
-    expect(finishReview(progress, review.keys)).toBe(false);
+    seedFromLessons(progress, SKILL_MAP, T0);
+    return progress;
+  }
+
+  it('waits until the player has skills to review', () => {
+    expect(buildReview(emptyProgress(), SKILL_MAP, T0)).toBeNull();
+  });
+
+  it('mixes due skills of different kinds, at most five, and earns a part once a day', () => {
+    const progress = veteran();
+    const review = buildReview(progress, SKILL_MAP, T0 + 5 * DAY)!;
+    expect(review.steps.length).toBe(5);
+    expect(review.due).toBeGreaterThan(5);
+    const kinds = review.skills.map((id) => skill(id).kind);
+    expect(kinds.filter((k) => k === 'change').length).toBeLessThanOrEqual(2);
+    expect(new Set(kinds).size).toBeGreaterThanOrEqual(3);
+    for (let k = 1; k < review.steps.length; k++) expect(review.steps[k].type).not.toBe(review.steps[k - 1].type);
+    expect(finishReview(progress, T0)).toBe(true);
+    expect(finishReview(progress, T0 + 3600_000)).toBe(false);
+    expect(finishReview(progress, T0 + DAY)).toBe(true);
+  });
+
+  it('puts shaky skills first and drills them at the slower working tempo', () => {
+    const progress = veteran();
+    recordRun(progress, skill('change:C|D'), 1, 15, T0); // C ↔ D had to stop: tempo comes down to 11
+    const review = buildReview(progress, SKILL_MAP, T0 + DAY)!;
+    expect(review.skills[0]).toBe('change:C|D');
+    const drill = review.steps.find((s) => s.type === 'change' && s.chords.join() === 'C,D')!;
+    expect(drill).toMatchObject({ bpm: 45, beats: 4 });
+    expect(drill.goal).toContain('tricky');
+  });
+
+  it('a drill of several chords is reviewed as just the pair that is due', () => {
+    const progress = emptyProgress();
+    recordRun(progress, skill('change:F|G'), 3, 15, T0);
+    recordRun(progress, skill('change:C|G'), 3, 15, T0);
+    const review = buildReview(progress, SKILL_MAP, T0 + 2 * DAY)!;
+    const drills = review.steps.filter((s) => s.type === 'change');
+    expect(drills.map((d) => (d.type === 'change' ? [...d.chords].sort().join() : ''))).toEqual(
+      expect.arrayContaining(['F,G', 'C,G'])
+    );
+  });
+
+  it('adds a minute of barre gym every day once the player has reached the gym', () => {
+    const progress = emptyProgress();
+    recordRun(progress, skill('gym:5x2'), 3, undefined, T0);
+    recordRun(progress, skill('change:C|G'), 3, 15, T0);
+    recordRun(progress, skill('strum:4/Folk'), 3, 80, T0);
+    const tomorrow = buildReview(progress, SKILL_MAP, T0 + DAY)!;
+    expect(tomorrow.skills).toContain('gym:5x2');
+  });
+
+  it('keeps skills fresh when nothing is due, but not ones practised today', () => {
+    const progress = emptyProgress();
+    for (const t of [T0, T0 + DAY]) {
+      for (const id of ['change:C|G', 'strum:4/Folk', 'change:D|G']) recordRun(progress, skill(id), 3, 80, t);
+    }
+    expect(buildReview(progress, SKILL_MAP, T0 + DAY + 3600_000)).toBeNull(); // all practised today
+    const next = buildReview(progress, SKILL_MAP, T0 + 2 * DAY)!; // nothing due until the day after
+    expect(next.due).toBe(0);
+    expect(next.steps.length).toBe(3);
   });
 });

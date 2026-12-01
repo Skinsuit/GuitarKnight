@@ -12,8 +12,10 @@
     bpm?: number;
     /** Beats between changes. */
     beats?: number;
+    /** Told the tempo and beats between changes whenever they change, so a lesson can record the speed. */
+    ontempo?: (bpm: number, beats: number) => void;
   }
-  let { chords = ['G', 'C'], bpm: startBpm = 60, beats: startBeats = 4 }: Props = $props();
+  let { chords = ['G', 'C'], bpm: startBpm = 60, beats: startBeats = 4, ontempo }: Props = $props();
   let bpm = $state(untrack(() => startBpm)); // the props are starting values; the player can change them
   let beatsPer = $state(untrack(() => startBeats));
   let hear = $state(true);
@@ -22,6 +24,7 @@
   let beat = $state(-1);
   let changes = $state(0);
   let seconds = $state(0);
+  $effect(() => ontempo?.(bpm, beatsPer));
 
   let ctx: AudioContext, out: GainNode, timer: ReturnType<typeof setInterval> | undefined;
   let next = 0,

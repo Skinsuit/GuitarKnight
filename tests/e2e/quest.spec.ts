@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test';
 import { startAs, tap, watchErrors } from './helpers';
 
-test('the recital unit has its lessons, and a tempo ladder climbs rung by rung', async ({ page }) => {
+test('the recital unit has its lessons, and a clean run climbs the tempo ladder', async ({ page }) => {
   const errors = watchErrors(page);
   await startAs(page);
   await page.getByText('Recital: Heralds & Angels').click();
@@ -10,7 +10,7 @@ test('the recital unit has its lessons, and a tempo ladder climbs rung by rung',
   await page.locator('.lesson', { hasText: 'The real Gloria' }).getByRole('button', { name: 'Start' }).click();
   await page.locator('.stepper button').nth(2).click();
   await expect(page.locator('.ladder b.on')).toHaveText('50');
-  await tap(page, /Up a rung/);
+  await page.locator('.rate .r3').click(); // a clean run climbs a rung
   await expect(page.locator('.ladder b.on')).toHaveText('60');
   expect(errors).toEqual([]);
 });

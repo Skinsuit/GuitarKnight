@@ -6,6 +6,7 @@ import { BUILDS, PARTS_PER_BUILD } from '../rewards/builds';
 import { CHARACTERS } from '../rewards/characters';
 import { ALL_LESSONS, STAGES, UNITS, type StageId, type Step } from './curriculum';
 import { library } from './songs';
+import { SKILL_MAP } from './skillMap';
 
 const chordLabel = (name: string): string => {
   const p = parseChordName(name);
@@ -62,7 +63,9 @@ export function buildCurriculumDoc(): string {
     '- **Song levels** — many songs have ★★ / ★★★ arrangements with richer chords (sevenths, sus, add9, slash chords) or picking. The Knight stage returns to songs from the Squire stage at a higher level.',
     "- **Finger gym & the barre ladder** — barre strength is built a minute at a time from unit 4: two strings high up the neck, then more strings, then lower frets. Every barre chord comes in three sizes (easy shape → small shape → full barre) chosen with the player's Barre switch, so the full barre in the last unit is one more small step.",
     '',
-    'A **warm-up review** on the Quest screen mixes chord changes, strums and songs from finished lessons, least-recently-practised first.',
+    '**Skills.** Every lesson step practises named skills (a chord change, a strum, notes on a string, an ear-game level, a barre gym, a song or tune), listed under each lesson below as the skills it teaches for the first time. After each step the player rates it — clean, a few slips, or had to stop — and a skill counts as learned when its target (for example 30 clean changes a minute) is met on more than one day. Each skill has a review date that moves further out as it sticks, and the tempo adapts: up a step after 3 clean runs in a row, down a step after a stop.',
+    '',
+    'The **warm-up review** on the Quest screen is built from skills that are due or shaky, mixed by kind, at each skill’s working tempo, plus a minute of barre gym once the player has reached it. A **placement check** lets a player who already plays skip what they know (📍).',
     '',
     `Every song also has a **🏅 Practice room** (Songs tab): challenges made from the song — learn the chords, learn the tune, song quiz, tempo ladder, echo the tune, jump in, from memory, duet, each harder level, and a performance with applause. Each challenge builds that song's character (${Object.values(
       CHARACTERS
@@ -81,9 +84,12 @@ export function buildCurriculumDoc(): string {
       out.push(`# ${STAGES[stage].emoji} ${STAGES[stage].title} stage`, '', `_${STAGES[stage].about}_`, '');
     }
     out.push(`## Unit ${ui + 1}: ${unit.title} ${unit.emoji}`, '', unit.about, '');
-    unit.lessons.forEach((lesson, li) =>
-      out.push(`### ${ui + 1}.${li + 1} ${lesson.title}`, ...lesson.steps.map((s) => `- ${stepLine(s)}`), '')
-    );
+    unit.lessons.forEach((lesson, li) => {
+      const teaches = (SKILL_MAP.lessons.get(lesson.id)?.teaches ?? []).map((id) => SKILL_MAP.skills.get(id)!.name);
+      out.push(`### ${ui + 1}.${li + 1} ${lesson.title}`);
+      if (teaches.length) out.push(`_New skills: ${teaches.join(', ')}_`, '');
+      out.push(...lesson.steps.map((s) => `- ${stepLine(s)}`), '');
+    });
     out.push('**Unit test**', ...unit.test.map((s) => `- ${stepLine(s)}`), '');
   });
 
