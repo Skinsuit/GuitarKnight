@@ -4,6 +4,8 @@
 // format changes, bump SAVE_VERSION and add a step to MIGRATIONS that turns the old shape into the
 // new one, so nobody loses their progress. The very first format (version 1, a bare array under
 // "strumlab.profiles") is read once and upgraded; that old entry is left in place as a backup.
+// A new optional field (like `skills`) needs no new version: older saves just don't have it yet, and
+// the code that uses it fills it in (learning/skillState.ts seeds skills from finished lessons).
 
 /** Progress on one song in its practice room. */
 export interface SongMastery {
@@ -18,10 +20,45 @@ export interface SongMastery {
   mastered?: number;
 }
 
+/** How a practice run went: 3 = clean, 2 = a few slips, 1 = had to stop. */
+export type Rating = 1 | 2 | 3;
+
+/** One practice run of a skill. */
+export interface SkillRun {
+  /** When (ms since 1970). */
+  t: number;
+  r: Rating;
+  /** The tempo (BPM) or changes a minute it was played at, when that is measured. */
+  v?: number;
+  /** The microphone check's score (0–100), if one ran. */
+  mic?: number;
+}
+
+/** What the app knows about one skill for one player. See learning/skillState.ts. */
+export interface SkillRecord {
+  /** Practice runs, oldest first (only the latest ones are kept). */
+  runs: SkillRun[];
+  /** Days (YYYY-MM-DD) on which the skill's target was met cleanly. */
+  metOn: string[];
+  /** When the target had been met on enough days to count as learned. */
+  learned?: number;
+  /** Best measure in a clean run (BPM, or changes a minute). */
+  best?: number;
+  /** Adaptive tempo: the tempo (or changes a minute) to practise at next … */
+  tempo?: number;
+  /** … and how many clean runs in a row have been played since it last changed. */
+  streak: number;
+  /** Spaced review: days until the next review, and when that review falls due (ms since 1970). */
+  interval: number;
+  due: number;
+  /** Marked as known by the placement check (or by lessons finished before skills were tracked), not yet practised. */
+  placed?: boolean;
+}
+
 /** One player's progress through the quest and their rewards. */
 export interface Progress {
-  /** Lesson id → finished or skipped. */
-  lessons: Record<string, 'done' | 'skipped'>;
+  /** Lesson id → finished, skipped, or passed over by the placement check. */
+  lessons: Record<string, 'done' | 'skipped' | 'placed'>;
   /** Unit id → test passed. */
   tests: Record<string, boolean>;
   /** The build in progress (robot, airplane, ...), or null if none is chosen. */
@@ -37,6 +74,12 @@ export interface Progress {
   songs?: Record<string, number>;
   /** Song id → practice-room progress. */
   mastery?: Record<string, SongMastery>;
+  /** Skill id → what the player can do (see learning/skills.ts for the ids). */
+  skills?: Record<string, SkillRecord>;
+  /** Minutes practised on each day (YYYY-MM-DD). */
+  days?: Record<string, number>;
+  /** The placement check's result: when, whether the player had played before, and the lesson it placed them at. */
+  placement?: { when: number; experienced: boolean; lesson: string | null };
 }
 
 export interface Profile {

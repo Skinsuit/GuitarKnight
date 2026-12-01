@@ -4,6 +4,7 @@
 // A note counts once its pitch has been steady for a few frames. Playing the same note again counts
 // after a short silence or a fresh pluck (a jump in volume).
 import { PitchDetector } from 'pitchy';
+import { audioContext } from './synth';
 
 const SILENCE_RMS = 0.006; // quieter than this = silence
 const STEADY_FRAMES = 4; // frames a pitch must hold to count as a note
@@ -12,15 +13,14 @@ const NEW_PLUCK_JUMP = 2.2; // a volume jump this big = the same note played aga
 
 /** Starts listening. Resolves to a function that stops listening and releases the microphone. */
 export async function startNoteListener(onNote: (midi: number) => void): Promise<() => void> {
-  const Ctor =
-    window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-  const ctx = new Ctor();
+  const ctx = audioContext(); // the app's one shared context (iPad allows only a few)
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
   });
   const analyser = ctx.createAnalyser();
   analyser.fftSize = 2048;
-  ctx.createMediaStreamSource(stream).connect(analyser);
+  const source = ctx.createMediaStreamSource(stream);
+  source.connect(analyser);
   const buffer = new Float32Array(analyser.fftSize);
   const detector = PitchDetector.forFloat32Array(analyser.fftSize);
   detector.minVolumeDecibels = -50;
@@ -71,7 +71,7 @@ export async function startNoteListener(onNote: (midi: number) => void): Promise
 
   return () => {
     cancelAnimationFrame(frame);
+    source.disconnect();
     stream.getTracks().forEach((t) => t.stop());
-    void ctx.close();
   };
 }

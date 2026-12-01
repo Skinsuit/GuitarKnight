@@ -11,6 +11,8 @@
     type Unit
   } from '../../content/curriculum';
   import { buildReview, finishReview } from '../../learning/review';
+  import { seedFromLessons } from '../../learning/skillState';
+  import { SKILL_MAP } from '../../content/skillMap';
   import BarreSwitch from '../../ui/BarreSwitch.svelte';
   import { BUILDS, PARTS_PER_BUILD, awardPart, chooseBuild } from '../../rewards/builds';
   import { emptyProgress, type Profile } from '../../storage/saveData';
@@ -22,12 +24,13 @@
     | { name: 'pick' }
     | { name: 'lesson'; lesson: LessonData & { unit: Unit } }
     | { name: 'test'; unit: Unit }
-    | { name: 'review'; keys: string[]; steps: Step[] }
+    | { name: 'review'; steps: Step[] }
     | { name: 'reward'; title: string; parts: number; finished: string[]; test?: boolean; note?: string };
 
   let { profile }: { profile: Profile } = $props();
   untrack(() => {
     if (!profile.progress) profile.progress = emptyProgress(); // first visit: start a progress record
+    seedFromLessons(profile.progress, SKILL_MAP); // lessons finished before skills were tracked
   });
   const P = $derived(profile.progress!);
 
@@ -42,7 +45,7 @@
     const reached = ALL_LESSONS.findLastIndex((l) => status(l.id));
     return ALL_LESSONS.find((l, i) => i > reached && !status(l.id)) ?? ALL_LESSONS.find((l) => !status(l.id));
   });
-  const review = $derived(buildReview(P, UNITS));
+  const review = $derived(buildReview(P, SKILL_MAP));
   const totalDone = $derived(ALL_LESSONS.filter((l) => status(l.id) === 'done').length);
 
   $effect.pre(() => {
@@ -69,8 +72,8 @@
     if (P.lessons[lesson.id] !== 'done') P.lessons[lesson.id] = 'skipped';
     view = { name: 'map' };
   }
-  function finishReview_(keys: string[]) {
-    const first = finishReview(P, keys);
+  function finishWarmUp() {
+    const first = finishReview(P);
     view = {
       name: 'reward',
       title: 'Warm-up done!',
@@ -107,12 +110,11 @@
     onexit={() => (view = { name: 'map' })}
   />
 {:else if view.name === 'review'}
-  {@const keys = view.keys}
   <Lesson
     title="🔁 Warm-up review"
-    subtitle="Flashbacks from lessons you've finished"
+    subtitle="Skills that are due for practice, mixed up"
     steps={view.steps}
-    onfinish={() => finishReview_(keys)}
+    onfinish={finishWarmUp}
     onexit={() => (view = { name: 'map' })}
   />
 {:else if view.name === 'reward'}
@@ -176,8 +178,14 @@
         <p class="big">Quest complete! 🏰 You're a GuitarKnight.</p>
       {/if}
       {#if review}
-        <button class="warm" onclick={() => (view = { name: 'review', ...review })}>
-          🔁 Warm-up review <small>{review.steps.length} flashbacks from lessons you've finished</small>
+        <button class="warm" onclick={() => (view = { name: 'review', steps: review.steps })}>
+          🔁 Warm-up review
+          <small>
+            {review.due
+              ? `${review.due} ${review.due === 1 ? 'skill is' : 'skills are'} due`
+              : 'Keep your skills fresh'}
+            · {review.steps.length} quick items
+          </small>
         </button>
       {/if}
       <div class="sw"><BarreSwitch /></div>

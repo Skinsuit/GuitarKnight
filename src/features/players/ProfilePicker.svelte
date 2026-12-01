@@ -67,7 +67,7 @@
         <button class="pick" onclick={() => onpick(p)}>
           <span class="avatar">{p.avatar ?? '🎸'}</span>
           <span class="name">{p.name}</span>
-          <span class="mins">{p.minutes} min practiced</span>
+          <span class="mins">{Math.round(p.minutes)} min practiced</span>
         </button>
         <button
           class="small"

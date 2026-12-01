@@ -9,6 +9,7 @@
   import Quest from '../features/quest/Quest.svelte';
   import Trophies from '../features/trophies/Trophies.svelte';
   import { session } from './session.svelte.js';
+  import { logMinutes } from '../learning/skillState';
 
   let profiles = $state(loadProfiles());
   let current = $state<Profile | null>(null);
@@ -18,7 +19,7 @@
   $effect(() => saveProfiles($state.snapshot(profiles)));
 
   function addMinute() {
-    if (current) current.minutes += 1;
+    if (current) logMinutes(current, 1);
   }
 
   // Fit the whole app to the screen. It is laid out for a screen about 480–960 px wide:
@@ -51,7 +52,7 @@
     {#if tab === 'quest'}{#key current.id}<Quest profile={current} />{/key}{:else if tab === 'tuner'}<Tuner
       />{:else if tab === 'rhythm'}<Metronome onminute={addMinute} />{:else if tab === 'songs'}<Songs
       />{:else if tab === 'trophies'}{#key current.id}<Trophies profile={current} />{/key}{:else}<Echo />{/if}
-    <p class="stat">Practice time: <b>{current.minutes}</b> min</p>
+    <p class="stat">Practice time: <b>{Math.round(current.minutes)}</b> min</p>
   {:else}
     <ProfilePicker
       bind:profiles
