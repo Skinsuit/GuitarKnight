@@ -2,6 +2,7 @@
 // spaced review dates, adaptive tempo, placement marks and practice minutes. Runs on a fake clock.
 import { describe, expect, it } from 'vitest';
 import { UNITS } from '../content/curriculum';
+import { LEGACY_LESSON_SKILLS } from '../content/legacy';
 import { SKILL_MAP } from '../content/skillMap';
 import { library } from '../content/songs';
 import { textToSong } from '../music/songFormat';
@@ -97,11 +98,11 @@ describe('the course skill map', () => {
   });
 
   it('the first lesson teaches its skills; later lessons list them as needed', () => {
-    const first = SKILL_MAP.lessons.get('u1l2')!;
+    const first = SKILL_MAP.lessons.get('mv2')!;
     expect(first.teaches).toContain('change:C|G');
-    const later = [...SKILL_MAP.lessons.entries()].find(([id, l]) => id !== 'u1l2' && l.needs.includes('change:C|G'));
+    const later = [...SKILL_MAP.lessons.entries()].find(([id, l]) => id !== 'mv2' && l.needs.includes('change:C|G'));
     expect(later).toBeTruthy();
-    expect(SKILL_MAP.skills.get('change:C|G')!.firstLesson).toBe('u1l2');
+    expect(SKILL_MAP.skills.get('change:C|G')!.firstLesson).toBe('mv2');
   });
 
   it('remembers the latest step for each skill, to build reviews from', () => {
@@ -237,18 +238,25 @@ describe('skill records', () => {
     expect(skillStatus(p.skills!['change:C|G'], day(1))).toBe('learning');
   });
 
-  it('players with finished lessons get those lessons’ skills marked, once', () => {
+  it('players with finished lessons get those lessons’ skills marked, once (old-course lessons too)', () => {
     const p = emptyProgress();
     p.lessons = { u1l1: 'done', u1l2: 'done', u1l3: 'skipped' };
-    seedFromLessons(p, SKILL_MAP, day(0));
+    seedFromLessons(p, SKILL_MAP, day(0), LEGACY_LESSON_SKILLS);
     const mary = library.find((s) => s.title === 'Mary Had a Little Lamb')!;
     expect(Object.keys(p.skills!)).toEqual(
       expect.arrayContaining(['strum:4/All downs', 'change:C|G', `song:${mary.id}@0`])
     );
     expect(p.skills!['ear:0']).toBeUndefined(); // u1l3 was skipped
     p.lessons.u1l3 = 'done';
-    seedFromLessons(p, SKILL_MAP, day(1));
+    seedFromLessons(p, SKILL_MAP, day(1), LEGACY_LESSON_SKILLS);
     expect(p.skills!['ear:0']).toBeUndefined(); // already seeded: runs only once
+  });
+
+  it('lessons of the current course seed their skills too', () => {
+    const p = emptyProgress();
+    p.lessons = { mv2: 'done' };
+    seedFromLessons(p, SKILL_MAP, day(0));
+    expect(skillStatus(p.skills!['change:C|G'])).toBe('placed');
   });
 });
 

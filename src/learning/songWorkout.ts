@@ -71,6 +71,38 @@ export function keyChanges(arr: Arrangement, stage = 1, max = 4): ChordChange[] 
     .sort((a, b) => a.cost - b.cost);
 }
 
+/** A few bars of a song to loop: a section, and bars [from, to) of it. */
+export interface BarSpan {
+  section: number;
+  from: number;
+  to: number;
+  /** The chords in those bars, in order. */
+  chords: string[];
+}
+
+/**
+ * The hardest `width` bars of the song: the stretch where the fretting hand moves the most, counting
+ * the change back to the start when the bars loop. Deliberate practice loops just these.
+ */
+export function hardestBars(arr: Arrangement, stage = 1, width = 2): BarSpan | null {
+  let best: (BarSpan & { cost: number }) | null = null;
+  arr.sections.forEach((section, si) => {
+    const n = Math.min(width, section.bars.length);
+    for (let from = 0; from + n <= section.bars.length; from++) {
+      const chords = section.bars.slice(from, from + n).flat();
+      let cost = 0;
+      for (let k = 0; k < chords.length; k++) {
+        const next = chords[(k + 1) % chords.length];
+        if (chords[k] !== next) cost += changeCost(chords[k], next, stage);
+      }
+      if (!best || cost > best.cost) best = { section: si, from, to: from + n, chords, cost };
+    }
+  });
+  if (!best) return null;
+  const { cost: _cost, ...span } = best as BarSpan & { cost: number };
+  return span;
+}
+
 /** The workout lesson for `song` at `level`; `stage` is the player's barre size. */
 export function songWorkout(song: Song, level = 0, stage = 1): { title: string; steps: Step[] } {
   const arr = arrangement(song, level);

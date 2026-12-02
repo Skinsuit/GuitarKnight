@@ -23,6 +23,17 @@
   import SongQuiz from '../practice/SongQuiz.svelte';
 
   import type { Step } from '../../content/curriculum';
+  import type { LessonPart } from '../../content/curriculum/types';
+
+  /** The parts of the lesson pattern, in order. */
+  const PARTS: Record<LessonPart, { emoji: string; label: string; hint: string }> = {
+    watch: { emoji: '👀', label: 'Watch', hint: 'Just watch and listen: no need to play yet.' },
+    help: { emoji: '🤝', label: 'With help', hint: 'Play along: the app plays with you.' },
+    alone: { emoji: '🎸', label: 'On your own', hint: 'Your turn: the app leaves it to you.' },
+    song: { emoji: '🎵', label: 'In a song', hint: 'Use it in a real song!' },
+    mix: { emoji: '🔀', label: 'Mix it up', hint: 'Mix the new skill with ones you know.' },
+    ear: { emoji: '👂', label: 'By ear', hint: 'Listen, then play it back.' }
+  };
 
   interface Props {
     title: string;
@@ -32,8 +43,11 @@
     isTest?: boolean;
     /** Label of the back button. */
     backLabel?: string;
-    /** Called when every step is checked off. */
-    onfinish: () => void;
+    /**
+     * Called when every step is checked off. For a test (a checkpoint), `passed` says whether every
+     * rated step was clean at the test's own tempo, and `missed` lists the steps that weren't.
+     */
+    onfinish: (result: { passed: boolean; missed: string[] }) => void;
     onskip?: () => void;
     onexit: () => void;
   }
@@ -48,8 +62,12 @@
   let played = $state<number | null>(null); // the tempo (or changes a minute) as last set in the activity
   let micScore = $state<number | null>(null); // the microphone check's score, if one ran
   let retry = $state<{ rating: Rating; tempo: number | null } | null>(null); // the "try again?" offer
+  // Checkpoints: whether each step was passed (clean, at the test's tempo). Steps with nothing to rate pass.
+  let passed = $state(untrack(() => steps.map(() => true)));
 
   const step = $derived(steps[i]);
+  /** The pattern parts this lesson has, in order (none for older-style lessons). */
+  const parts = $derived([...new Set(steps.map((s) => s.part).filter((p): p is LessonPart => !!p))]);
   const song = $derived(
     'song' in step && step.song ? (step.songObj ?? library.find((s) => s.title === step.song) ?? null) : null
   );
@@ -71,7 +89,8 @@
     void attempt;
     const own = ownMeasure(step);
     if (own == null) return null;
-    const measure = slower ?? untrack(() => lessonStart(record, own));
+    // a checkpoint is played at its own tempo; a lesson may start slower after a struggle
+    const measure = slower ?? (isTest ? own : untrack(() => lessonStart(record, own)));
     const bpm = step.type === 'change' ? (measure === own ? step.bpm : cpmToBpm(measure, step.beats)) : measure;
     return { own, measure, bpm };
   });
@@ -94,15 +113,18 @@
     slower = null;
     resetStep();
     const next = done.findIndex((d) => !d);
-    if (next === -1) onfinish();
+    if (next === -1)
+      onfinish({ passed: passed.every(Boolean), missed: steps.filter((_, k) => !passed[k]).map((s) => s.title) });
     else i = next;
   }
 
   /** The player's rating (or null for steps with nothing to rate). */
   function rate(r: Rating | null) {
+    const value = played ?? start?.measure ?? undefined;
+    // a checkpoint step passes only when clean and at least as fast as the test asks
+    if (r != null && main) passed[i] = r === 3 && (start == null || (value ?? 0) >= start.own - 0.01);
     if (r != null && main && session.profile) {
       if (!session.profile.progress) session.profile.progress = emptyProgress();
-      const value = played ?? start?.measure ?? undefined;
       const now = Date.now();
       for (const id of skills) {
         const skill = skillOf(id);
@@ -112,7 +134,7 @@
     }
     const ladder = step.type === 'ladder';
     if (r === 1 || (ladder && r === 2)) {
-      const tempo = !ladder && main?.target.measure !== 'clean' ? (record?.tempo ?? null) : null;
+      const tempo = !ladder && !isTest && main?.target.measure !== 'clean' ? (record?.tempo ?? null) : null;
       retry = { rating: r, tempo };
       return;
     }
@@ -163,15 +185,30 @@
   {#if onskip}<button class="ghost" onclick={onskip}>{isTest ? 'Give up' : 'Skip lesson ⏭'}</button>{/if}
 </div>
 
+{#if parts.length > 1}
+  <div class="pattern" aria-label="Lesson pattern">
+    {#each parts as p, k}
+      {#if k}<span class="arrow">→</span>{/if}
+      <span class="part" class:on={step.part === p}>{PARTS[p].emoji} {PARTS[p].label}</span>
+    {/each}
+  </div>
+{/if}
+
 <div class="stepper">
   {#each steps as s, k}
     <button class:cur={k === i} class:ok={done[k]} onclick={() => go(k)}>
-      <span>{done[k] ? '✓' : k + 1}</span>{s.title}
+      <span>{done[k] ? '✓' : s.part ? PARTS[s.part].emoji : k + 1}</span>{s.title}
     </button>
   {/each}
 </div>
 
 <div class="body">
+  {#if isTest}
+    <p class="checkpoint">
+      🛡️ Checkpoint: rate each part honestly. To pass, every part must be clean at the tempo shown.
+    </p>
+  {/if}
+  {#if step.part}<p class="parthint">{PARTS[step.part].emoji} {PARTS[step.part].hint}</p>{/if}
   {#if step.goal}<p class="goal">🎯 {step.goal}</p>{/if}
   {#if main}
     <p class="skill">
@@ -193,12 +230,21 @@
       <Tuner />
     {:else if step.type === 'rhythm'}
       <Metronome
-        preset={{ timeSig: step.timeSig ?? 4, pattern: step.pattern, bpm: start?.bpm ?? step.bpm, chord: step.chord }}
+        simple
+        preset={{
+          timeSig: step.timeSig ?? 4,
+          pattern: step.pattern,
+          bpm: start?.bpm ?? step.bpm,
+          chord: step.chord,
+          hear: step.part === 'watch' || (step.hear ?? true)
+        }}
         ontempo={(bpm) => (played = bpm)}
         oncheck={(score) => (micScore = score)}
       />
     {:else if step.type === 'change'}
       <ChangeDrill
+        simple
+        hear={step.part === 'watch' || (step.hear ?? true)}
         chords={step.chords}
         bpm={start?.bpm ?? step.bpm}
         beats={step.beats}
@@ -228,6 +274,9 @@
         {@const s = step.type === 'song' ? step : null}
         <SongPlay
           {song}
+          simple
+          help={step.part === 'watch' ? true : s?.help}
+          initialBars={s?.bars ?? null}
           initialMode={step.mode ?? 'chords'}
           initialTempo={step.type === 'ladder' ? step.rungs[rung] : (start?.bpm ?? step.bpm)}
           initialLoop={step.loop ?? null}
@@ -274,7 +323,13 @@
     {#if step.type === 'ladder'}<small class="note">A clean run climbs to the next rung.</small>{/if}
   {:else}
     <button class="nail" onclick={() => rate(null)}>
-      {step.type === 'tip' ? 'Got it 👍' : step.type === 'tune' ? 'All tuned ✓' : 'Done ✓'}
+      {step.part === 'watch'
+        ? 'Watched it ✓'
+        : step.type === 'tip'
+          ? 'Got it 👍'
+          : step.type === 'tune'
+            ? 'All tuned ✓'
+            : 'Done ✓'}
     </button>
   {/if}
 </div>
@@ -319,6 +374,41 @@
     border-radius: 999px;
     padding: 6px 12px 6px 6px;
     font-size: 0.9rem;
+  }
+  .pattern {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin-top: 10px;
+    font-size: 0.95rem;
+  }
+  .pattern .part {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #1f222b;
+    opacity: 0.6;
+  }
+  .pattern .part.on {
+    background: #f2c14e;
+    color: #14161c;
+    opacity: 1;
+    font-weight: 800;
+  }
+  .pattern .arrow {
+    opacity: 0.4;
+  }
+  .checkpoint {
+    background: #8e44ad33;
+    border-left: 4px solid #8e44ad;
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin: 6px 0;
+  }
+  .parthint {
+    margin: 4px 0;
+    font-weight: 700;
+    font-size: 1.05rem;
   }
   .stepper span {
     width: 24px;

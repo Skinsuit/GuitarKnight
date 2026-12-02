@@ -7,6 +7,8 @@ import { arrangement, levelCount, songToText, textToSong } from '../music/songFo
 import { ALL_LESSONS, UNITS } from './curriculum';
 import { library } from './songs';
 import { validateCourse } from './validate';
+import { SKILL_MAP } from './skillMap';
+import { isTechnique } from '../learning/skills';
 
 const songDir = new URL('./songs/', import.meta.url);
 const songFiles = readdirSync(songDir).filter((f) => f.endsWith('.txt'));
@@ -54,5 +56,57 @@ describe('course', () => {
       expect(unit.test.length, unit.id).toBeGreaterThan(0);
     }
     expect(ALL_LESSONS.length).toBeGreaterThan(50);
+  });
+
+  it('lesson ids are unique', () => {
+    const ids = ALL_LESSONS.map((l) => l.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  const worldLessons = UNITS.filter((u) => u.world !== 'bonus').flatMap((u) => u.lessons);
+
+  it.each(worldLessons.map((l) => [l.id, l] as const))(
+    '%s follows the pattern: watch, then on your own, after any help',
+    (_id, lesson) => {
+      const parts = lesson.steps.map((s) => s.part).filter(Boolean);
+      expect(parts[0]).toBe('watch');
+      expect(parts).toContain('alone');
+      const order = ['watch', 'help', 'alone', 'song', 'mix', 'ear'];
+      const seen = parts.map((p) => order.indexOf(p!));
+      expect(seen).toEqual([...seen].sort((a, b) => a - b));
+    }
+  );
+
+  it('every chord-change and strum lesson uses its new skill in a real song straight away', () => {
+    for (const lesson of worldLessons) {
+      const watch = lesson.steps.find((s) => s.part === 'watch');
+      if (watch?.type === 'change' || watch?.type === 'rhythm')
+        expect(
+          lesson.steps.some((s) => s.part === 'song' && s.type === 'song'),
+          lesson.id
+        ).toBe(true);
+    }
+  });
+
+  it('on-your-own steps switch the help off; checkpoints are played on your own', () => {
+    for (const lesson of worldLessons)
+      for (const step of lesson.steps.filter((s) => s.part === 'alone')) {
+        if (step.type === 'change' || step.type === 'rhythm') expect(step.hear, lesson.id).toBe(false);
+        if (step.type === 'song') expect(step.help, lesson.id).toBe(false);
+      }
+    for (const unit of UNITS.filter((u) => u.world !== 'bonus'))
+      for (const step of unit.test) {
+        if (step.type === 'change' || step.type === 'rhythm') expect(step.hear, unit.id).toBe(false);
+        if (step.type === 'song') expect(step.help, unit.id).toBe(false);
+      }
+  });
+
+  it('each lesson brings at most two new techniques (one new thing at a time)', () => {
+    for (const lesson of worldLessons) {
+      const techniques = SKILL_MAP.lessons.get(lesson.id)!.teaches.filter(isTechnique);
+      // a reading lesson counts its new strings and echo level as one thing; song lessons may hold a change or two
+      const counted = techniques.filter((id) => !id.startsWith('notes:') && !id.startsWith('ear:'));
+      expect(counted.length, `${lesson.id}: ${counted.join(', ')}`).toBeLessThanOrEqual(2);
+    }
   });
 });

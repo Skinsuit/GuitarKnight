@@ -4,7 +4,7 @@ import { parseChordName, BARRE_LABEL } from '../music/chords';
 import { arrangement, levelCount, stars } from '../music/songFormat';
 import { BUILDS, PARTS_PER_BUILD } from '../rewards/builds';
 import { CHARACTERS } from '../rewards/characters';
-import { ALL_LESSONS, STAGES, UNITS, type StageId, type Step } from './curriculum';
+import { ALL_LESSONS, UNITS, WORLD_ORDER, type Step } from './curriculum';
 import { library } from './songs';
 import { SKILL_MAP } from './skillMap';
 
@@ -14,8 +14,14 @@ const chordLabel = (name: string): string => {
   return p.voicing ? `${p.display} (${BARRE_LABEL[p.voicing]})` : p.display;
 };
 
-/** One step as one line of the outline. */
+const PART_EMOJI: Record<string, string> = { watch: '👀', help: '🤝', alone: '🎸', song: '🎵', mix: '🔀', ear: '👂' };
+
+/** One step as one line of the outline, with its part of the lesson pattern. */
 function stepLine(s: Step): string {
+  return (s.part ? `${PART_EMOJI[s.part]} ` : '') + stepText(s);
+}
+
+function stepText(s: Step): string {
   const goal = s.type !== 'echo' && s.goal != null ? ` — 🎯 ${s.goal}` : '';
   const lvl = (level?: number) => (level ? ` ${stars(level)}` : '');
   switch (s.type) {
@@ -41,7 +47,7 @@ function stepLine(s: Step): string {
       const extras = [s.memory && 'from memory', s.jump && 'jump in', s.stage && 'performance']
         .filter(Boolean)
         .join(', ');
-      return `Song: ${s.song}${lvl(s.level)} (${s.mode}${extras ? `, ${extras}` : ''}) @ ${s.bpm}${s.loop != null ? ` (loop section ${s.loop + 1})` : ''}${goal}`;
+      return `Song: ${s.song}${lvl(s.level)} (${s.mode}${extras ? `, ${extras}` : ''}) @ ${s.bpm}${s.loop != null ? ` (loop section ${s.loop + 1}${s.bars ? `, bars ${s.bars[0] + 1}–${s.bars[1]}` : ''})` : ''}${goal}`;
     }
   }
 }
@@ -49,23 +55,21 @@ function stepLine(s: Step): string {
 export function buildCurriculumDoc(): string {
   const out = ['# GuitarKnight Curriculum', ''];
   out.push(
-    `_${UNITS.length} units, ${ALL_LESSONS.length} lessons (10–15 min each), each unit ending in a test. Nothing is locked: any lesson can be skipped, and passing a unit test completes the whole unit. Each finished lesson adds one part to the player's chosen build (${Object.values(
+    `_${WORLD_ORDER.filter((w) => w !== 'bonus').length} worlds and a recital festival: ${UNITS.length} units, ${ALL_LESSONS.length} lessons (10–15 min each), each unit ending in a checkpoint. Nothing is locked: any lesson can be skipped, and passing a checkpoint completes the whole unit. Each finished lesson adds one part to the player's chosen build (${Object.values(
       BUILDS
     )
       .map((b) => b.name.toLowerCase())
-      .join(
-        ', '
-      )}; ${PARTS_PER_BUILD} parts each). Skipped lessons earn no part; passing a test awards parts for every lesson it completes._`,
+      .join(', ')}; ${PARTS_PER_BUILD} parts each)._`,
     '',
-    'Three threads run through it:',
+    '**One new thing per lesson, always in the same pattern:** 👀 watch and listen → 🤝 play with help (the app plays along) → 🎸 play on your own → 🎵 use it straight away in a real song. Some lessons add 🔀 mix it up (the new chord with an older one) or 👂 by ear (the Echo game). Song lessons loop the song’s two hardest bars before the whole song and a performance.',
     '',
-    '- **Song quests** — lessons built around one song: the chord changes that song really uses are drilled first (easiest to hardest), then its strum, each part on a loop, and the whole song.',
-    '- **Song levels** — many songs have ★★ / ★★★ arrangements with richer chords (sevenths, sus, add9, slash chords) or picking. The Knight stage returns to songs from the Squire stage at a higher level.',
-    "- **Finger gym & the barre ladder** — barre strength is built a minute at a time from unit 4: two strings high up the neck, then more strings, then lower frets. Every barre chord comes in three sizes (easy shape → small shape → full barre) chosen with the player's Barre switch, so the full barre in the last unit is one more small step.",
+    '**Checkpoints** test the skills for real: every part must be rated clean at the tempo shown.',
+    '',
+    "**The barre ladder** — barre strength is built a minute at a time from world 4 (finger gym lessons): two strings high up the neck, then more strings, then lower frets. Every barre chord comes in three sizes (easy shape → small shape → full barre) chosen with the player's Barre switch, so the full barre in the castle is one more small step.",
     '',
     '**Skills.** Every lesson step practises named skills (a chord change, a strum, notes on a string, an ear-game level, a barre gym, a song or tune), listed under each lesson below as the skills it teaches for the first time. After each step the player rates it — clean, a few slips, or had to stop — and a skill counts as learned when its target (for example 30 clean changes a minute) is met on more than one day. Each skill has a review date that moves further out as it sticks, and the tempo adapts: up a step after 3 clean runs in a row, down a step after a stop.',
     '',
-    'The **warm-up review** on the Quest screen is built from skills that are due or shaky, mixed by kind, at each skill’s working tempo, plus a minute of barre gym once the player has reached it. A **placement check** lets a player who already plays skip what they know (📍).',
+    'The **daily plan** on the Quest screen fits a warm-up (skills that are due or shaky, mixed by kind, at each skill’s working tempo, plus a minute of barre gym), extra practice on new skills that are not yet at their target, the next lesson and a song into the player’s daily minutes. A **placement check** lets a player who already plays skip what they know (📍).',
     '',
     `Every song also has a **🏅 Practice room** (Songs tab): challenges made from the song — learn the chords, learn the tune, song quiz, tempo ladder, echo the tune, jump in, from memory, duet, each harder level, and a performance with applause. Each challenge builds that song's character (${Object.values(
       CHARACTERS
@@ -77,20 +81,18 @@ export function buildCurriculumDoc(): string {
     ''
   );
 
-  let stage: StageId | null = null;
-  UNITS.forEach((unit, ui) => {
-    if (unit.stage !== stage) {
-      stage = unit.stage;
-      out.push(`# ${STAGES[stage].emoji} ${STAGES[stage].title} stage`, '', `_${STAGES[stage].about}_`, '');
-    }
-    out.push(`## Unit ${ui + 1}: ${unit.title} ${unit.emoji}`, '', unit.about, '');
+  let worldNumber = 0;
+  UNITS.forEach((unit) => {
+    const festival = unit.world === 'bonus';
+    const n = festival ? 'F' : String(++worldNumber);
+    out.push(`# ${unit.emoji} ${festival ? 'Festival' : `World ${n}`}: ${unit.title}`, '', `_${unit.about}_`, '');
     unit.lessons.forEach((lesson, li) => {
       const teaches = (SKILL_MAP.lessons.get(lesson.id)?.teaches ?? []).map((id) => SKILL_MAP.skills.get(id)!.name);
-      out.push(`### ${ui + 1}.${li + 1} ${lesson.title}`);
+      out.push(`### ${n}.${li + 1} ${lesson.title}`);
       if (teaches.length) out.push(`_New skills: ${teaches.join(', ')}_`, '');
       out.push(...lesson.steps.map((s) => `- ${stepLine(s)}`), '');
     });
-    out.push('**Unit test**', ...unit.test.map((s) => `- ${stepLine(s)}`), '');
+    out.push('**Checkpoint**', ...unit.test.map((s) => `- ${stepLine(s)}`), '');
   });
 
   out.push('# Song levels', '', '| Song | ★ | ★★ | ★★★ |', '|---|---|---|---|');

@@ -47,6 +47,12 @@
     ontempo?: (bpm: number) => void;
     /** Told the melody note check's score (0–100) when one finishes. */
     oncheck?: (score: number) => void;
+    /** true: the band plays the player's part too (guitar, or the tune in melody mode); false: it leaves it to them. */
+    help?: boolean;
+    /** With initialLoop: loop just these bars of the section, [first, last + 1). */
+    initialBars?: [number, number] | null;
+    /** Lesson view: the music, the tempo and Play; levels, modes, band switches and sections under "More". */
+    simple?: boolean;
   }
   let {
     song: base,
@@ -61,15 +67,30 @@
     jumpIn = false, // start from a random part of the song, like jumping back in after a slip
     stage = false, // performance: whole song, no loops, applause at the end
     ontempo,
-    oncheck
+    oncheck,
+    help,
+    initialBars = null,
+    simple = false
   }: Props = $props();
+  let more = $state(false);
   // The props give starting values (the parent rebuilds this screen for a new song or lesson step).
-  const initial = untrack(() => ({ base, initialMode, initialTempo, initialLoop, initialLevel, memory, jumpIn }));
+  const initial = untrack(() => ({
+    base,
+    initialMode,
+    initialTempo,
+    initialLoop,
+    initialLevel,
+    memory,
+    jumpIn,
+    help,
+    initialBars
+  }));
   let level = $state(Math.min(initial.initialLevel, levelCount(initial.base) - 1)); // 0 = basic, 1+ = harder arrangements
   const song = $derived(arrangement(base, level));
   let tempo = $state(initial.initialTempo ?? arrangement(initial.base, initial.initialLevel).practiceTempo);
   $effect(() => ontempo?.(tempo));
   let loop = $state<number | null>(initial.initialLoop); // section index, or null = whole song
+  let bars = $state<[number, number] | null>(initial.initialLoop != null ? initial.initialBars : null); // bars of the loop
   let byEar = $state(initial.memory); // hide chord names
   let peek = $state(false); // memory mode: show everything while held
   let bow = $state(false); // stage mode: the song finished — take a bow!
@@ -95,6 +116,12 @@
     if (m === 'duet') Object.assign(mix, { guitar: false, melody: false });
   }
   if (initial.initialMode !== 'chords' && initial.base.sections.some((x) => x.melody)) setMode(initial.initialMode);
+  // a lesson can say whether the band plays the player's part (help) or leaves it to them
+  untrack(() => {
+    if (initial.help == null) return;
+    if (mode === 'melody') mix.melody = initial.help;
+    else if (mode === 'chords') mix.guitar = initial.help;
+  });
   function setLevel(n: number) {
     stop();
     level = n;
@@ -204,6 +231,7 @@
       getTempo: () => tempo,
       getMix: () => mix,
       getLoop: () => loop,
+      getBars: () => bars,
       getBarre: barreStage,
       onStep: (info) => {
         pos = info;
@@ -232,6 +260,7 @@
   }
   function toggleLoop(i: number) {
     loop = loop === i ? null : i;
+    bars = null;
     if (playing) {
       stop();
       void play();
@@ -276,7 +305,7 @@
       ✏️ Edit
     </button>{/if}
 </div>
-{#if levelCount(base) > 1}
+{#if levelCount(base) > 1 && (!simple || more)}
   <div class="levels">
     {#each Array(levelCount(base)).keys() as n}
       <button class:sel={level === n} onclick={() => setLevel(n)}>
@@ -315,8 +344,15 @@
 {#if bow}
   <div class="bow">👏 Take a bow! 🙇</div>
 {/if}
+{#if bars && loop != null}
+  <div class="banner">
+    🔁 <b>Looping the trickiest bars:</b>
+    {song.sections[loop].name}, bars {bars[0] + 1}–{bars[1]}. Slow and clean, round and round.
+    <button class="peek" onclick={() => (bars = null)}>Whole {song.sections[loop].name.toLowerCase()}</button>
+  </div>
+{/if}
 
-{#if hasMelody}
+{#if hasMelody && (!simple || more)}
   <div class="modes">
     <button class:sel={mode === 'chords'} onclick={() => setMode('chords')}>🎸 Chords</button>
     <button class:sel={mode === 'melody'} onclick={() => setMode('melody')}>🎼 Play the melody</button>
@@ -405,34 +441,53 @@
 {/if}
 
 <div class="mix">
-  <div class="toggles">
-    {#each MIX_BUTTONS as [k, t]}
-      {#if k !== 'melody' || hasMelody}
-        <button class:sel={mix[k]} onclick={() => (mix[k] = !mix[k])}>{t}</button>
-      {/if}
-    {/each}
-    <button class:sel={byEar} onclick={() => (byEar = !byEar)}>👂 By ear</button>
-  </div>
+  {#if !simple || more}
+    <div class="toggles">
+      {#each MIX_BUTTONS as [k, t]}
+        {#if k !== 'melody' || hasMelody}
+          <button class:sel={mix[k]} onclick={() => (mix[k] = !mix[k])}>{t}</button>
+        {/if}
+      {/each}
+      <button class:sel={byEar} onclick={() => (byEar = !byEar)}>👂 By ear</button>
+    </div>
+  {:else}
+    <p class="hint">
+      {mode === 'melody'
+        ? mix.melody
+          ? '🎼 The band plays the tune with you.'
+          : '🎸 Your turn: the band leaves the tune to you.'
+        : mix.guitar
+          ? '🎶 The band strums along with you.'
+          : '🎸 Your turn: the band leaves the strumming to you.'}
+    </p>
+  {/if}
   {#if hasBarre}<BarreSwitch />{/if}
 </div>
 
-<div class="sections">
-  {#each song.sections as s, i}
-    <div class="sec" class:active={pos?.section === i} class:looped={loop === i}>
-      <div class="sechead">
-        <b>{s.name}</b>{#if s.repeat > 1}<small> ×{s.repeat}</small>{/if}
-        {#if !stage}<button class="loopbtn" onclick={() => toggleLoop(i)}>
-            {loop === i ? '🔁 Looping' : 'Loop'}
-          </button>{/if}
+{#if !simple || more}
+  <div class="sections">
+    {#each song.sections as s, i}
+      <div class="sec" class:active={pos?.section === i} class:looped={loop === i}>
+        <div class="sechead">
+          <b>{s.name}</b>{#if s.repeat > 1}<small> ×{s.repeat}</small>{/if}
+          {#if !stage}<button class="loopbtn" onclick={() => toggleLoop(i)}>
+              {loop === i ? '🔁 Looping' : 'Loop'}
+            </button>{/if}
+        </div>
+        <div class="bars">
+          {#each s.bars as c, b}
+            <span
+              class:hit={pos?.section === i && pos?.bar === b}
+              class:inloop={loop === i && bars != null && b >= bars[0] && b < bars[1]}
+            >
+              {barLabel(c)}
+            </span>
+          {/each}
+        </div>
       </div>
-      <div class="bars">
-        {#each s.bars as c, b}
-          <span class:hit={pos?.section === i && pos?.bar === b}>{barLabel(c)}</span>
-        {/each}
-      </div>
-    </div>
-  {/each}
-</div>
+    {/each}
+  </div>
+{/if}
 
 <div class="controls">
   <div class="tempo">
@@ -445,8 +500,26 @@
     {playing ? 'Stop' : '▶ Play'}
   </button>
 </div>
+{#if simple}
+  <p class="morewrap">
+    <button class="more" onclick={() => (more = !more)}>⚙️ {more ? 'Fewer controls' : 'More controls'}</button>
+  </p>
+{/if}
 
 <style>
+  .morewrap {
+    text-align: center;
+  }
+  .more {
+    background: none;
+    border: none;
+    color: #5dade2;
+    text-decoration: underline;
+    font-size: 0.9rem;
+  }
+  .bars .inloop {
+    outline: 2px solid #f2c14e;
+  }
   .notecheck {
     display: flex;
     flex-direction: column;

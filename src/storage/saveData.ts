@@ -78,6 +78,8 @@ export interface Progress {
   skills?: Record<string, SkillRecord>;
   /** Minutes practised on each day (YYYY-MM-DD). */
   days?: Record<string, number>;
+  /** Which version of the course the lesson statuses belong to (see learning/placement.ts → placeFromSkills). */
+  course?: number;
   /** The placement check's result: when, whether the player had played before, and the lesson it placed them at. */
   placement?: { when: number; experienced: boolean; lesson: string | null };
 }

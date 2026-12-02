@@ -128,7 +128,7 @@ export function placeLessons(units: Unit[], map: SkillMap, known: Set<string>): 
   const result: Placement = { placed: [], start: null, skills: [] };
   let gap = false; // a lesson with something new has come up
   for (const unit of units) {
-    if (unit.stage === 'bonus') continue;
+    if (unit.world === 'bonus') continue;
     for (const lesson of unit.lessons) {
       const { teaches = [], needs = [] } = map.lessons.get(lesson.id) ?? {};
       const techniques = [...teaches, ...needs].filter(isTechnique);
@@ -169,6 +169,37 @@ export function applyPlacement(
   placement.skills.forEach((id, n) => markPlaced(progress, id, now, n));
   progress.placement = { when: now, experienced: true, lesson: placement.start };
   return placement;
+}
+
+/** The course version. Bump it when lessons are rewritten with new ids (see placeFromSkills). */
+export const COURSE_VERSION = 2;
+
+/**
+ * When the course is rewritten, players keep their progress through their skills: every lesson
+ * whose skills they already have (learned, placed, or played cleanly at least once) is marked placed.
+ * Runs once per course version, and only for players who had started the older course.
+ */
+export function placeFromSkills(progress: Progress, units: Unit[], map: SkillMap): number {
+  if ((progress.course ?? 1) >= COURSE_VERSION) return 0;
+  const started = Object.keys(progress.lessons).length > 0;
+  progress.course = COURSE_VERSION;
+  if (!started) return 0;
+  const known = (id: string) => {
+    const rec = progress.skills?.[id];
+    return !!rec && (!!rec.learned || !!rec.placed || rec.runs.some((run) => run.r === 3));
+  };
+  let placed = 0;
+  for (const unit of units)
+    for (const lesson of unit.lessons) {
+      if (progress.lessons[lesson.id]) continue;
+      const { teaches = [], needs = [] } = map.lessons.get(lesson.id) ?? {};
+      const skills = [...teaches, ...needs];
+      if (skills.length && skills.every(known)) {
+        progress.lessons[lesson.id] = 'placed';
+        placed++;
+      }
+    }
+  return placed;
 }
 
 /** The chord change for the timed check: the one taught latest in the course among the player's chords. */

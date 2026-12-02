@@ -41,6 +41,8 @@ export interface PlayerOptions {
   getMix: () => Mix;
   /** Section index to loop, or null to play the whole song once. */
   getLoop: () => number | null;
+  /** With a loop: just these bars of the section, [first, last + 1) (e.g. the hardest two), or null for all. */
+  getBars?: () => [number, number] | null;
   /** The player's barre stage (0 easy, 1 small, 2 full). */
   getBarre?: () => number;
   onStep: (info: StepInfo) => void;
@@ -84,9 +86,10 @@ export class SongPlayer {
     return (this.chordCache[`${name}@${stage}`] ??= chord(name, stage));
   }
 
-  /** Every bar to play, in order, with repeats expanded (or just the looped section). */
+  /** Every bar to play, in order, with repeats expanded (or just the looped section, or bars of it). */
   private bars(): PlayBar[] {
     const loop = this.opts.getLoop();
+    const range = loop == null ? null : (this.opts.getBars?.() ?? null);
     const sectionIndexes = loop == null ? this.song.sections.map((_, i) => i) : [loop];
     const out: PlayBar[] = [];
     for (const si of sectionIndexes) {
@@ -94,8 +97,10 @@ export class SongPlayer {
       const melody = section.melody
         ? parseMelody(section.melody, this.song.timeSig, section.name, section.bars.length).bars
         : [];
-      for (let r = 0; r < section.repeat; r++) {
-        section.bars.forEach((names, b) => out.push({ section: si, bar: b, names, melody: melody[b] ?? [] }));
+      const [from, to] = range ?? [0, section.bars.length];
+      for (let r = 0; r < (range ? 1 : section.repeat); r++) {
+        for (let b = Math.max(0, from); b < Math.min(to, section.bars.length); b++)
+          out.push({ section: si, bar: b, names: section.bars[b], melody: melody[b] ?? [] });
       }
     }
     return out;

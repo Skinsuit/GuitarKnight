@@ -1,38 +1,95 @@
-// The GuitarKnight course: three stages of units, each unit a handful of lessons plus a test.
-//   Squire (beginner):     units 1–7  (squire.ts)
-//   Knight (intermediate): units 8–11 (knight.ts)
-//   Bonus:                 recital prep and seasonal songbooks (bonus.ts) — open any time
-// Lessons take about 10–15 minutes. Nothing is locked: any lesson can be opened or skipped, and passing
-// a unit's test completes the whole unit. Step types are described in types.ts.
+// The GuitarKnight quest: eight worlds, each one unit of lessons ending in a checkpoint, plus the
+// recital festival. Every lesson teaches one new thing in the same pattern (see build.ts):
+// watch → play with help → play on your own → use it in a real song.
 //
-// Three threads run through the course:
-//   * Song quests — lessons built from one song's own chart (helpers.ts → learning/songWorkout.ts).
-//   * Song levels — later units come back to earlier songs at ★★ / ★★★ with richer chords.
-//   * Finger gym — a minute or two of barre strength work from unit 4, so the full barre in
-//     unit 11 is one more small step rather than a wall.
-import { BONUS_UNITS } from './bonus';
-import { KNIGHT_UNITS } from './knight';
-import { SQUIRE_UNITS } from './squire';
-import type { Lesson, Stage, StageId, Unit } from './types';
+//   1 Meadowvale 🏡        first chords and songs           meadowvale.ts
+//   2 Whispering Woods 🌲  down-up strumming, campfire songs woods.ts
+//   3 Echo Caverns 💎      reading tunes, ear games         caverns.ts
+//   4 Moonlit Marsh 🌙     minor chords, picking            marsh.ts
+//   5 Ember Peaks 🌋       pop strum, power chords, blues   peaks.ts
+//   6 Cloud Citadel ☁️     colour chords, hymns             citadel.ts
+//     🎺 Recital festival  Hark! and Angels                 recital.ts
+//   7 Frostfjord ❄️        winter carols                    frostfjord.ts
+//   8 The Knight's Castle 🏰 the barre ladder                castle.ts
+//
+// Nothing is locked: any lesson can be opened or skipped, and passing a checkpoint completes its
+// whole unit. Barre strength is built a minute at a time from world 4 (the finger gym lessons), so
+// the full barre in the castle is one more small step.
+import { CASTLE } from './castle';
+import { CAVERNS } from './caverns';
+import { CITADEL } from './citadel';
+import { FROSTFJORD } from './frostfjord';
+import { MARSH } from './marsh';
+import { MEADOWVALE } from './meadowvale';
+import { PEAKS } from './peaks';
+import { RECITAL } from './recital';
+import type { Lesson, Unit, World, WorldId } from './types';
+import { WOODS } from './woods';
 
-export type { Lesson, Stage, StageId, Step, Unit } from './types';
+export type { Lesson, Step, Unit, World, WorldId } from './types';
 
-export const STAGES: Record<StageId, Stage> = {
-  squire: { title: 'Squire', emoji: '⚔️', about: 'Beginner: open chords, steady strumming, reading melodies.' },
-  knight: {
-    title: 'Knight',
-    emoji: '🛡️',
-    about: 'Intermediate: colour chords, walking bass lines, and barre chords — one small step at a time.'
+export const WORLDS: Record<WorldId, World> = {
+  meadowvale: {
+    name: 'Meadowvale',
+    emoji: '🏡',
+    about: 'First chords, a steady beat, and your first songs.',
+    art: 'Sunny storybook watercolour, thatched cottages, hedgerows'
+  },
+  woods: {
+    name: 'Whispering Woods',
+    emoji: '🌲',
+    about: 'Down-up strumming and campfire songs.',
+    art: 'Deep greens, dappled light, fireflies, a campfire glade'
+  },
+  caverns: {
+    name: 'Echo Caverns',
+    emoji: '💎',
+    about: 'Reading tunes, ear training and Echo games.',
+    art: 'Glowing crystals in blues and purples, sound rings rippling'
+  },
+  marsh: {
+    name: 'Moonlit Marsh',
+    emoji: '🌙',
+    about: 'Minor keys, fingerpicking, House of the Rising Sun.',
+    art: "Misty night palette, moon on still water, will-o'-wisps"
+  },
+  peaks: {
+    name: 'Ember Peaks',
+    emoji: '🌋',
+    about: 'Power chords, rock riffs, palm muting and the blues.',
+    art: 'Bold comic-book volcano, lava glow, a friendly dragon'
+  },
+  citadel: {
+    name: 'Cloud Citadel',
+    emoji: '☁️',
+    about: 'Colour chords, hymns and carols — home of Hark! and Angels.',
+    art: "Gold and white cloud towers, banners, heralds' trumpets"
+  },
+  frostfjord: {
+    name: 'Frostfjord',
+    emoji: '❄️',
+    about: 'Winter carols and the Snowman.',
+    art: 'Crisp papercut snowscape, northern lights, ice blues'
+  },
+  castle: {
+    name: "The Knight's Castle",
+    emoji: '🏰',
+    about: 'The barre ladder, ending with the full barre.',
+    art: 'Heraldic tapestry style, stone, pennants, a throne room'
   },
   bonus: {
-    title: 'Bonus',
-    emoji: '🎁',
-    about: 'Recital prep and seasonal songbooks. Open them any time — they never get in the way of the main quest.'
+    name: 'Festival',
+    emoji: '🎺',
+    about: 'Recitals and special events. Open any time.',
+    art: 'A festival town with bunting and a stage'
   }
 };
 
-/** Every unit, in course order. */
-export const UNITS: Unit[] = [...SQUIRE_UNITS, ...KNIGHT_UNITS, ...BONUS_UNITS];
+/** Every unit, in quest order. */
+export const UNITS: Unit[] = [MEADOWVALE, WOODS, CAVERNS, MARSH, PEAKS, CITADEL, ...RECITAL, FROSTFJORD, CASTLE];
 
-/** Every lesson in course order, each with a link back to its unit. */
+/** Every lesson in quest order, each with a link back to its unit. */
 export const ALL_LESSONS: (Lesson & { unit: Unit })[] = UNITS.flatMap((u) => u.lessons.map((l) => ({ ...l, unit: u })));
+
+/** The worlds in quest order (the eight, plus the festival where it falls). */
+export const WORLD_ORDER: WorldId[] = [...new Set(UNITS.map((u) => u.world))];

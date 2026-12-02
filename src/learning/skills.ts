@@ -102,10 +102,11 @@ function findSong(title: string, own: Song | undefined, songs: Song[]): Song | u
 
 /**
  * The skills a step practises, the main one first. The main skill is the one its rating measures
- * (a tempo, or changes a minute); the rest are practised along the way. Tips, the tuner, quizzes and
- * duets practise nothing that is tracked.
+ * (a tempo, or changes a minute); the rest are practised along the way. Tips, the tuner, quizzes,
+ * duets and "watch" steps practise nothing that is tracked.
  */
 export function stepSkills(step: Step, songs: Song[]): string[] {
+  if (step.part === 'watch') return []; // watching isn't practising
   switch (step.type) {
     case 'change': {
       const c = step.chords;

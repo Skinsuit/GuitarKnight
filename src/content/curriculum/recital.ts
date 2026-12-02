@@ -1,11 +1,13 @@
-// Bonus units: recital prep and seasonal songbooks. They sit after the main quest and can be opened any time.
+// The recital: a festival on the way through the worlds (after Cloud Citadel, home of both songs),
+// open any time. Hark! The Herald Angels Sing and Angels We Have Heard on High, from the first chords
+// to the concert. These lessons keep their ids, so the players' recital progress carries on.
 import type { Unit } from './types';
-import { songQuest, tune } from './helpers';
+import { tune } from './build';
 
-export const BONUS_UNITS: Unit[] = [
+export const RECITAL: Unit[] = [
   {
     id: 'recital',
-    stage: 'bonus',
+    world: 'bonus',
     title: 'Recital: Heralds & Angels',
     emoji: '🎺',
     about:
@@ -398,109 +400,6 @@ export const BONUS_UNITS: Unit[] = [
         bpm: 95,
         stage: true,
         goal: 'Full speed — take a bow!'
-      }
-    ]
-  },
-  {
-    id: 'xmas',
-    stage: 'bonus',
-    title: 'Christmas carols',
-    emoji: '🎄',
-    about:
-      'Carols to play for the family: Jingle Bells, O Christmas Tree, Joy to the World, Hark! The Herald Angels Sing — and a Christmas concert to finish.',
-    lessons: [
-      songQuest('xl1', 'Jingle Bells', 0, [
-        {
-          type: 'tip',
-          title: 'Carol season',
-          text: 'Each carol lesson works the same way: first the chord changes the song really uses, then its strum, then each part on a loop, then the whole song. Try the melody too — and then play it as a duet, one on chords and one on the tune.'
-        }
-      ]),
-      songQuest('xl2', 'O Christmas Tree', 0, [
-        {
-          type: 'tip',
-          title: 'Long-short',
-          text: 'Every "Christ-mas" in this carol is a skip: a long note, then a very quick one. Say it before you play it: "O CHRIST-mas tree". The strum is a waltz — ONE two three.'
-        }
-      ]),
-      songQuest('xl3', 'Joy to the World'),
-      songQuest('xl4', 'Hark! The Herald Angels Sing'),
-      {
-        id: 'xl5',
-        title: 'Carol sing-along',
-        steps: [
-          {
-            type: 'tip',
-            title: 'Play for a singer',
-            text: 'Carols are for singing! Play the chords while someone sings (or while the app plays the tune). Keep strumming even if you miss a chord — a singer needs the beat more than perfect chords.'
-          },
-          {
-            type: 'song',
-            title: 'Silent Night',
-            song: 'Silent Night',
-            mode: 'chords',
-            bpm: 70,
-            goal: 'Gentle waltz strum. Let it ring.'
-          },
-          {
-            type: 'song',
-            title: 'Deck the Halls',
-            song: 'Deck the Halls',
-            mode: 'chords',
-            bpm: 90,
-            goal: 'Fa-la-la! Bouncy folk strum.'
-          },
-          {
-            type: 'song',
-            title: 'We Wish You a Merry Christmas',
-            song: 'We Wish You a Merry Christmas',
-            mode: 'chords',
-            bpm: 95,
-            goal: 'Fast waltz — watch the two-chord bars.'
-          },
-          {
-            type: 'song',
-            title: 'Good King Wenceslas',
-            song: 'Good King Wenceslas',
-            mode: 'melody',
-            bpm: 85,
-            goal: 'Now play a tune: steady quarter notes.'
-          }
-        ]
-      }
-    ],
-    test: [
-      {
-        type: 'song',
-        title: '🎄 Jingle Bells, full speed',
-        song: 'Jingle Bells',
-        mode: 'chords',
-        bpm: 110,
-        goal: 'Verse and chorus, no stopping.'
-      },
-      {
-        type: 'song',
-        title: 'Joy to the World',
-        song: 'Joy to the World',
-        mode: 'chords',
-        bpm: 110,
-        goal: 'Strong and steady.'
-      },
-      {
-        type: 'song',
-        title: 'O Christmas Tree duet',
-        song: 'O Christmas Tree',
-        mode: 'duet',
-        bpm: 90,
-        goal: 'One on chords, one on the tune. Then swap!'
-      },
-      {
-        type: 'song',
-        title: 'Silent Night duet',
-        song: 'Silent Night',
-        mode: 'duet',
-        bpm: 80,
-        goal: 'The concert finale. Take a bow!'
       }
     ]
   }

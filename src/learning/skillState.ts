@@ -176,15 +176,21 @@ export function markPlaced(progress: Progress, id: string, now = Date.now(), spr
 
 /**
  * For players who finished lessons before skills were tracked: every skill their finished lessons
- * taught is marked as placed. Runs once (when the player has no skill records yet).
+ * taught is marked as placed. Runs once (when the player has no skill records yet). `legacy` lists the
+ * skills of lessons from an older course that are no longer in the map.
  */
-export function seedFromLessons(progress: Progress, map: SkillMap, now = Date.now()): void {
+export function seedFromLessons(
+  progress: Progress,
+  map: SkillMap,
+  now = Date.now(),
+  legacy: Record<string, string[]> = {}
+): void {
   if (progress.skills) return;
   skillRecords(progress);
   let n = 0;
   for (const [lessonId, status] of Object.entries(progress.lessons)) {
     if (status !== 'done') continue;
-    for (const id of map.lessons.get(lessonId)?.teaches ?? []) markPlaced(progress, id, now, n++);
+    for (const id of map.lessons.get(lessonId)?.teaches ?? legacy[lessonId] ?? []) markPlaced(progress, id, now, n++);
   }
 }
 
