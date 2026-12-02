@@ -139,3 +139,11 @@ lesson in the course that practises a skill teaches it; `CURRICULUM.md` lists ea
 So when you add a lesson, its drills feed straight into the player's skill records, reviews, the
 daily plan, the song list's "ready for you" and the grown-ups' page. A skill's target (for example 30 clean changes a minute, on 2 different days) is set
 by its kind in `describeSkill`.
+
+### On the map
+
+Lessons appear on the world map automatically, as stones in their world's region, in the order they
+are written. The world's side quests are the songs its lessons play that no earlier world played (up
+to six), and its checkpoint is the gate at the end. To change a world's name or one-line description,
+edit `WORLDS` in `src/content/curriculum/index.ts`; its boss and path colours are in
+`src/ui/map/themes.ts`, and its scenery in `src/ui/map/art/`.

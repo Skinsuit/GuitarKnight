@@ -1,15 +1,17 @@
 // End-to-end: the learning engine — the lesson pattern and ratings, the slower retry, checkpoints,
 // the placement check, today's plan, the song list's sorting and filters, and the grown-ups' page.
 import { expect, test, type Page } from '@playwright/test';
-import { startAs, tap, watchErrors } from './helpers';
+import { listView, startAs, tap, watchErrors } from './helpers';
 
 /** The first player's saved skill records. */
 const skills = (page: Page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('guitarknight.save')!).profiles[0].progress?.skills ?? {});
 
-/** Opens a lesson from the open world's list. */
-const openLesson = (page: Page, title: string) =>
-  page.locator('.lesson', { hasText: title }).getByRole('button', { name: 'Start' }).click();
+/** Opens a lesson from the open world in the lesson list. */
+async function openLesson(page: Page, title: string) {
+  await listView(page);
+  await page.locator('.lesson', { hasText: title }).getByRole('button', { name: 'Start' }).click();
+}
 
 test('a lesson goes watch → with help → on your own → in a song; "had to stop" offers a slower retry', async ({
   page
@@ -42,6 +44,7 @@ test('a checkpoint passes only when every part is clean; otherwise "not yet"', a
   const errors = watchErrors(page);
   await startAs(page);
   await tap(page, /I'm new/);
+  await listView(page);
   await tap(page, /Take the test/);
   await expect(page.locator('.checkpoint')).toBeVisible();
   await page.locator('.rate .r2').click(); // a few slips on the first part
@@ -70,6 +73,8 @@ test('a new player can take the placement check, and lessons they know are marke
   await expect(page.locator('.result')).toContainText('You start at Count in three'); // the waltz is new
   await tap(page, /Start my quest/);
   await expect(page.locator('.welcome')).toHaveCount(0);
+  await expect(page.locator('.stone[data-lesson="mv2"]')).toContainText('📍'); // on the map
+  await listView(page);
   await expect(page.locator('.lesson', { hasText: 'C to G' }).locator('.mark')).toHaveText('📍');
   await expect(page.locator('.plan .item.lesson')).toContainText('Count in three'); // up next
   await expect(page.locator('.plan .item.warmup')).toBeVisible(); // placed skills get checked

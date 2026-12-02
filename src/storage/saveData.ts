@@ -104,6 +104,8 @@ export interface Profile {
   barre?: number;
   /** Daily practice minutes a grown-up chose (10, 15 or 20; 15 if not set). */
   dailyGoal?: number;
+  /** A grown-up opened every world of the quest (normally they open in order). */
+  allWorlds?: boolean;
   progress?: Progress;
 }
 

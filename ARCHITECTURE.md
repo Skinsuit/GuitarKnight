@@ -14,7 +14,8 @@ Code is arranged in layers. A layer may use the layers below it, never the ones 
 
 ```
 features/   screens: quest map, lessons, practice tools, songs, editor, trophies, players, placement, grown-ups
-ui/         shared drawing pieces: staff notation, chord boxes, reward figures, the barre switch, small charts
+ui/         shared drawing pieces: staff notation, chord boxes, reward figures, the barre switch, small charts,
+            the world map's layout and scenery (ui/map)
 content/    the course, the built-in songs and the course's skill map, as data
 learning/   the learning engine: skills, ratings, reviews, adaptive tempo, placement, mic-check scoring,
             the grown-ups' report; plus song workouts and practice-room challenges
@@ -33,27 +34,30 @@ be unit-tested thoroughly.
 
 ## Where to look for…
 
-| I want to…                          | Look in                                                                        |
-| ----------------------------------- | ------------------------------------------------------------------------------ |
-| Understand a song's text format     | `src/music/songFormat.ts` (top comment), `src/music/melody.ts`                 |
-| See what a lesson step can be       | `src/content/curriculum/types.ts`                                              |
-| Add or change a lesson              | `src/content/curriculum/` (one file per world) — see `CONTENT_GUIDE.md`        |
-| Change the lesson pattern           | `src/content/curriculum/build.ts` (the lesson builders)                        |
-| Add a song                          | `src/content/songs/` — see `CONTENT_GUIDE.md`                                  |
-| Change how a chord is fingered      | `src/music/chords.ts` (`SHAPES`, and the barre sizes)                          |
-| Change the backing band             | `src/audio/songPlayer.ts` (timing), `src/audio/synth.ts` (instruments)         |
-| Change what's saved, or its format  | `src/storage/saveData.ts` (add a migration step)                               |
-| Change practice-room challenges     | `src/learning/mastery.ts`                                                      |
-| Change what counts as a skill       | `src/learning/skills.ts` (ids, names, targets)                                 |
-| Change review timing or tempo steps | `src/learning/skillState.ts`                                                   |
-| Change how the warm-up is picked    | `src/learning/review.ts`                                                       |
-| Change today's plan                 | `src/learning/dailyPlan.ts`, shown in `src/features/quest/Quest.svelte`        |
-| Change song sorting and filters     | `src/learning/songLibrary.ts`, shown in `src/features/songs/Songs.svelte`      |
-| Change the placement check          | `src/learning/placement.ts` (deciding), `src/features/placement/`              |
-| Change the microphone checks        | `src/learning/micChecks.ts` (scoring), `src/audio/onsets.ts`, `micListener.ts` |
-| Change the grown-ups' page          | `src/learning/report.ts` (the numbers), `src/features/parents/`                |
-| Change how a song workout is built  | `src/learning/songWorkout.ts`                                                  |
-| Change a screen                     | `src/features/<area>/`                                                         |
+| I want to…                          | Look in                                                                         |
+| ----------------------------------- | ------------------------------------------------------------------------------- |
+| Understand a song's text format     | `src/music/songFormat.ts` (top comment), `src/music/melody.ts`                  |
+| See what a lesson step can be       | `src/content/curriculum/types.ts`                                               |
+| Add or change a lesson              | `src/content/curriculum/` (one file per world) — see `CONTENT_GUIDE.md`         |
+| Change the lesson pattern           | `src/content/curriculum/build.ts` (the lesson builders)                         |
+| Add a song                          | `src/content/songs/` — see `CONTENT_GUIDE.md`                                   |
+| Change how a chord is fingered      | `src/music/chords.ts` (`SHAPES`, and the barre sizes)                           |
+| Change the backing band             | `src/audio/songPlayer.ts` (timing), `src/audio/synth.ts` (instruments)          |
+| Change what's saved, or its format  | `src/storage/saveData.ts` (add a migration step)                                |
+| Change practice-room challenges     | `src/learning/mastery.ts`                                                       |
+| Change what counts as a skill       | `src/learning/skills.ts` (ids, names, targets)                                  |
+| Change review timing or tempo steps | `src/learning/skillState.ts`                                                    |
+| Change how the warm-up is picked    | `src/learning/review.ts`                                                        |
+| Change today's plan                 | `src/learning/dailyPlan.ts`, shown in `src/features/quest/Quest.svelte`         |
+| Change when worlds open             | `src/learning/questProgress.ts`                                                 |
+| Change the world map                | `src/features/quest/WorldMap.svelte`; positions `src/ui/map/layout.ts`          |
+| Change a world's scenery or colours | `src/ui/map/art/<World>.svelte`; path colours and bosses `src/ui/map/themes.ts` |
+| Change song sorting and filters     | `src/learning/songLibrary.ts`, shown in `src/features/songs/Songs.svelte`       |
+| Change the placement check          | `src/learning/placement.ts` (deciding), `src/features/placement/`               |
+| Change the microphone checks        | `src/learning/micChecks.ts` (scoring), `src/audio/onsets.ts`, `micListener.ts`  |
+| Change the grown-ups' page          | `src/learning/report.ts` (the numbers), `src/features/parents/`                 |
+| Change how a song workout is built  | `src/learning/songWorkout.ts`                                                   |
+| Change a screen                     | `src/features/<area>/`                                                          |
 
 ## Key ideas
 
@@ -89,6 +93,30 @@ Song lessons and the practice room are built from the song's own chart (`learnin
 its chord changes are scored by how often they happen and how far the fingers move, the hardest are
 drilled, and `hardestBars` finds the two bars where the hand moves most, which the song player loops
 on their own (bar-range loops in `audio/songPlayer.ts`).
+
+### The world map
+
+The Quest tab draws the quest as an illustrated map (`features/quest/WorldMap.svelte`), one tall
+region per world, top to bottom. Each region has:
+
+- **Scenery** drawn in code in the world's own style (`ui/map/art/`): a watercolour village, a firefly
+  forest, crystal caverns, a misty marsh, a comic-book volcano, a cloud citadel, a papercut fjord, a
+  heraldic castle, and the festival town. Scenery is 1000 units wide; decorations are placed with a
+  seeded random generator (`scatter.ts`) so a world looks the same every time, and they keep to the
+  sides so the path stays readable. Light animations (fireflies, ripples, snow) pause off screen and
+  stop for players who ask their device for reduced motion.
+- **The path** on top, laid out at the screen's real width by `ui/map/layout.ts` (pure and tested):
+  lesson stones down a winding path, the checkpoint gate with the world's friendly boss
+  (`ui/map/themes.ts`), side-quest signposts for the songs the world plays first (they open the song's
+  practice room), and a review stone that glows when skills first taught in that world are due (it
+  opens a review of just those).
+- **Fog** over worlds that are not open yet. Worlds open in order (`learning/questProgress.ts`): when
+  the one before is passed or all its lessons are dealt with. The festival is always open, Frostfjord
+  opens to everyone in winter, and a grown-up can open every world.
+
+The player's avatar stands on the stone up next; after a lesson it walks there stone by stone (it
+remembers where it stood in `sessionStorage`). Tapping anything opens a sheet with what it is and what
+to do. A "📜 List" view shows the same quest as a plain list.
 
 A **checkpoint** passes only when every part is rated clean at its own tempo; otherwise the player sees
 "not yet" and what to practise. When the course is rewritten, `placeFromSkills` carries players'
