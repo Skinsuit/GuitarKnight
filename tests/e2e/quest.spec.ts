@@ -19,7 +19,7 @@ test('finishing a lesson adds a build part', async ({ page }) => {
   const errors = watchErrors(page);
   await startAs(page);
   await page.locator('.picks button').first().click(); // choose the robot
-  await tap(page, /Tune & time/);
+  await page.locator('.lesson', { hasText: 'Hello, guitar' }).getByRole('button', { name: 'Start' }).click();
   while (await page.locator('.nail').count()) await page.locator('.nail').click();
   await expect(page.locator('.reward .big').first()).toContainText('+1 part');
   expect(errors).toEqual([]);

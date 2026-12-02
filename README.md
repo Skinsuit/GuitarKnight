@@ -1,15 +1,17 @@
 # GuitarKnight
 
-A guitar course for young players that runs entirely in the browser: a quest of lessons from first
-chords to full barre chords, a song library with a backing band, sheet music and tab, a tuner, a
+A guitar course for young players that runs entirely in the browser: a quest through eight worlds,
+from first chords to full barre chords, one new thing per lesson (watch, play with help, play on your
+own, then use it in a real song), a song library with a backing band, sheet music and tab, a tuner, a
 rhythm trainer, an ear-training game, practice rooms that build a character for each song mastered,
 a trophy room, and a notation editor for writing songs. Everything stays on the device; it works
 offline and installs to a tablet's home screen.
 
 Underneath is a learning engine: every skill the course teaches is tracked against a clear target,
 practice is rated (with microphone checks for timing and melody notes), reviews come back before
-skills fade, tempos adapt to keep practice challenging but doable, a placement check lets players who
-already play skip ahead, and a page for grown-ups shows progress and how to help.
+skills fade, tempos adapt to keep practice challenging but doable, a daily plan fits each child's
+practice into 10–20 minutes, a placement check lets players who already play skip ahead, and a page
+for grown-ups shows progress and how to help.
 
 ## Develop
 

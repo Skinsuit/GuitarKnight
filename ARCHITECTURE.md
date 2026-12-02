@@ -37,7 +37,8 @@ be unit-tested thoroughly.
 | ----------------------------------- | ------------------------------------------------------------------------------ |
 | Understand a song's text format     | `src/music/songFormat.ts` (top comment), `src/music/melody.ts`                 |
 | See what a lesson step can be       | `src/content/curriculum/types.ts`                                              |
-| Add or change a lesson              | `src/content/curriculum/` — see `CONTENT_GUIDE.md`                             |
+| Add or change a lesson              | `src/content/curriculum/` (one file per world) — see `CONTENT_GUIDE.md`        |
+| Change the lesson pattern           | `src/content/curriculum/build.ts` (the lesson builders)                        |
 | Add a song                          | `src/content/songs/` — see `CONTENT_GUIDE.md`                                  |
 | Change how a chord is fingered      | `src/music/chords.ts` (`SHAPES`, and the barre sizes)                          |
 | Change the backing band             | `src/audio/songPlayer.ts` (timing), `src/audio/synth.ts` (instruments)         |
@@ -46,6 +47,8 @@ be unit-tested thoroughly.
 | Change what counts as a skill       | `src/learning/skills.ts` (ids, names, targets)                                 |
 | Change review timing or tempo steps | `src/learning/skillState.ts`                                                   |
 | Change how the warm-up is picked    | `src/learning/review.ts`                                                       |
+| Change today's plan                 | `src/learning/dailyPlan.ts`, shown in `src/features/quest/Quest.svelte`        |
+| Change song sorting and filters     | `src/learning/songLibrary.ts`, shown in `src/features/songs/Songs.svelte`      |
 | Change the placement check          | `src/learning/placement.ts` (deciding), `src/features/placement/`              |
 | Change the microphone checks        | `src/learning/micChecks.ts` (scoring), `src/audio/onsets.ts`, `micListener.ts` |
 | Change the grown-ups' page          | `src/learning/report.ts` (the numbers), `src/features/parents/`                |
@@ -66,17 +69,30 @@ The notation editor never rebuilds the whole text. It locates one section's line
 (`src/music/songTextEdit.ts`) and rewrites just those, so comments and layout survive. Note
 placement inside a bar is in `src/music/barEdit.ts`.
 
-### Lessons are lists of steps
+### The quest: worlds, lessons, steps
 
-A lesson is a list of `Step`s: a tip, the tuner, a strum pattern, a chord-change drill, a song (with
-modes such as from-memory, jump-in or performance), a tempo ladder, a quiz, the Echo ear game, or the
-barre finger gym. `features/lesson/Lesson.svelte` shows one step at a time and moves on when the
-player rates it (see the learning engine, below). Lessons in the course, the warm-up review and every
-practice-room challenge all use this same runner.
+The quest is eight worlds (`src/content/curriculum/`, one file each), each one unit of lessons ending
+in a checkpoint, plus the recital festival. A lesson is a list of `Step`s: a tip, the tuner, a strum
+pattern, a chord-change drill, a song (with modes such as from-memory, jump-in or performance), a tempo
+ladder, a quiz, the Echo ear game, or the barre finger gym. `features/lesson/Lesson.svelte` shows one
+step at a time and moves on when the player rates it (see the learning engine, below). Lessons, the
+warm-up, checkpoints and every practice-room challenge all use this same runner.
 
-Some lessons are generated from a song's chart (`songWorkout`): the chord changes that song really
-uses are found, scored by how often they happen and how far the fingers move, and drilled easiest
-first. Because they are generated, they always match the song.
+Every lesson teaches one new thing in the same **pattern**, marked on each step as its `part`:
+👀 watch (not rated) → 🤝 with help (the app plays along: `hear` / `help` on) → 🎸 on your own (the help
+off) → 🎵 in a real song, sometimes with 🔀 mix-it-up or 👂 by-ear steps. Lessons are written with the
+builders in `build.ts` (`changeLesson`, `strumLesson`, `songLesson`, `melodyLesson`, `gymLesson`), so
+the pattern is the same everywhere; a content test checks it. Inside a lesson, the practice tools run
+in a `simple` view with their extra controls behind "More controls".
+
+Song lessons and the practice room are built from the song's own chart (`learning/songWorkout.ts`):
+its chord changes are scored by how often they happen and how far the fingers move, the hardest are
+drilled, and `hardestBars` finds the two bars where the hand moves most, which the song player loops
+on their own (bar-range loops in `audio/songPlayer.ts`).
+
+A **checkpoint** passes only when every part is rated clean at its own tempo; otherwise the player sees
+"not yet" and what to practise. When the course is rewritten, `placeFromSkills` carries players'
+progress over through their skills (old lessons' skills come from the frozen `content/legacy.ts`).
 
 ### The learning engine
 
@@ -99,7 +115,15 @@ they fade, and counts a skill as learned only when it meets a real target.
   around 80% clean runs). A lesson step starts slower only if the player struggled with that skill last
   time.
 - **The warm-up** (`learning/review.ts`) is built from skills that are due or shaky, at most five,
-  mixed by kind, each at the player's working tempo, plus a minute of barre gym.
+  mixed by kind, each at the player's working tempo and on their own, plus a minute of barre gym.
+- **Today's plan** (`learning/dailyPlan.ts`) fits the warm-up, "keep going" practice on new skills not
+  yet at their target, the next lesson and a song the player is ready for into their daily minutes
+  (15 by default; a grown-up can choose 10 or 20). Items tick off as they are done; streaks are
+  celebrated and missed days never mentioned.
+- **The song list** (`learning/songLibrary.ts`) knows each song's skills, a 1–5 star difficulty (how
+  far into the quest its hardest skill is taught), the world that first uses it (or the "Free play"
+  songbook), its themes, and whether a player is ready for it. It sorts A–Z, by world, by difficulty
+  or recently played, and filters by theme, "ready for you", or a skill being learned now.
 - **Placement** (`learning/placement.ts`): a new player who already plays answers four quick screens.
   Lessons whose technique skills they know are marked `placed` (📍) and those skills get early reviews,
   which show whether they really are known.

@@ -12,7 +12,7 @@
   import { SongPlayer } from '../../audio/songPlayer';
   import ChordDiagram from '../../ui/ChordDiagram.svelte';
   import BarreSwitch from '../../ui/BarreSwitch.svelte';
-  import { barreStage } from '../../app/session.svelte.js';
+  import { barreStage, session } from '../../app/session.svelte.js';
   import { glyph } from '../../ui/strumGlyph';
   import Staff from '../../ui/Staff.svelte';
   import { parseMelody } from '../../music/melody';
@@ -225,8 +225,17 @@
     }
   }
 
+  /** Remembers when this song was last played (the song list can sort by it). */
+  function notePlayed() {
+    const p = session.profile?.progress;
+    if (!p) return;
+    if (!p.played) p.played = {};
+    p.played[base.id] = Date.now();
+  }
+
   async function play() {
     if (checkNotes && mode === 'melody' && !(await startListening())) return;
+    notePlayed();
     player = new SongPlayer(song, {
       getTempo: () => tempo,
       getMix: () => mix,

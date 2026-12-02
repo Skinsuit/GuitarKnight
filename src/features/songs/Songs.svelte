@@ -1,6 +1,7 @@
 <script lang="ts">
   // The Songs tab: the song list (built-in and the player's own), and the screens reached from it:
-  // play, practice room, edit, import.
+  // play, practice room, edit, import. The list sorts (A–Z, by world, by difficulty, recently played)
+  // and filters (theme, ready for you, uses a skill being learned now); see learning/songLibrary.ts.
   import { library } from '../../content/songs';
   import { loadMySongs, saveMySongs } from '../../storage/mySongs';
   import { songToText, levelCount, stars } from '../../music/songFormat';
@@ -11,6 +12,9 @@
   import SongPlay from './SongPlay.svelte';
   import SongEditor from './SongEditor.svelte';
   import SongImport from './SongImport.svelte';
+  import { WORLDS } from '../../content/curriculum';
+  import { infoFor, skillOf, worldAt } from '../../content/skillMap';
+  import { THEMES, learningNow, readiness, sortSongs, type SongSort } from '../../learning/songLibrary';
 
   let mine = $state(loadMySongs());
   type View =
@@ -21,17 +25,50 @@
     | { name: 'import' };
   let view = $state<View>({ name: 'list' });
   let query = $state('');
-  let tag = $state<string | null>(null);
+  let theme = $state<string | null>(null);
+  let sort = $state<SongSort>('az');
+  let readyOnly = $state(false);
+  let uses = $state<string | null>(null); // a skill being learned now
 
+  const SORTS: [SongSort, string][] = [
+    ['az', 'A–Z'],
+    ['world', '🗺️ World'],
+    ['stars', '★ Easiest first'],
+    ['recent', '🕘 Recent']
+  ];
+  const progress = $derived(session.profile?.progress);
+  const learning = $derived(learningNow(progress).slice(0, 6));
   const all = $derived([...mine.map((s) => ({ ...s, mine: true })), ...library]);
-  const tags = [...new Set(library.flatMap((s) => s.tags))].sort();
   const shown = $derived(
-    all.filter(
-      (s) =>
-        (!tag || s.tags.includes(tag)) &&
-        (!query || `${s.title} ${s.artist}`.toLowerCase().includes(query.toLowerCase()))
+    sortSongs(
+      all.filter((s) => {
+        const info = infoFor(s);
+        return (
+          (!theme || info.themes.includes(theme)) &&
+          (!readyOnly || readiness(info, progress).level === 'ready') &&
+          (!uses || info.skills.includes(uses)) &&
+          (!query || `${s.title} ${s.artist}`.toLowerCase().includes(query.toLowerCase()))
+        );
+      }),
+      sort,
+      infoFor,
+      progress?.played
     )
   );
+  /** The world heading a song sits under when sorted by world. */
+  const groupOf = (s: Song) => {
+    const w = infoFor(s).world;
+    return w == null ? '🎒 Free play' : `${WORLDS[worldAt(w)].emoji} ${WORLDS[worldAt(w)].name}`;
+  };
+  const stars5 = (n: number) => '★'.repeat(n) + '☆'.repeat(5 - n);
+  const readyBadge = (s: Song) => {
+    const r = readiness(infoFor(s), progress);
+    return r.level === 'ready'
+      ? '✅ Ready for you'
+      : r.level === 'almost'
+        ? `🔸 Almost: ${skillOf(r.missing[0]).name}`
+        : '';
+  };
 
   function save(song: Song, replaceId?: string | null) {
     const i = mine.findIndex((s) => s.id === (replaceId ?? song.id));
@@ -105,12 +142,36 @@
     </button>
   </div>
   <input class="search" placeholder="Search songs…" bind:value={query} />
-  <div class="tags">
-    <button class:sel={!tag} onclick={() => (tag = null)}>All</button>
-    {#each tags as t}<button class:sel={tag === t} onclick={() => (tag = tag === t ? null : t)}>{t}</button>{/each}
+  <div class="tags sorts" aria-label="Sort">
+    <span class="lbl">Sort</span>
+    {#each SORTS as [k, label]}<button class:sel={sort === k} onclick={() => (sort = k)}>{label}</button>{/each}
   </div>
+  <div class="tags" aria-label="Filter">
+    <button
+      class:sel={!theme && !readyOnly && !uses}
+      onclick={() => ((theme = null), (readyOnly = false), (uses = null))}
+    >
+      All
+    </button>
+    <button class="ready" class:sel={readyOnly} onclick={() => (readyOnly = !readyOnly)}>✅ Ready for you</button>
+    {#each THEMES as t}<button class:sel={theme === t.id} onclick={() => (theme = theme === t.id ? null : t.id)}>
+        {t.emoji}
+        {t.label}
+      </button>{/each}
+  </div>
+  {#if learning.length}
+    <div class="tags" aria-label="Uses a skill you are learning">
+      <span class="lbl">Uses what you're learning</span>
+      {#each learning as id}<button class:sel={uses === id} onclick={() => (uses = uses === id ? null : id)}>
+          {skillOf(id).name}
+        </button>{/each}
+    </div>
+  {/if}
   <div class="list">
-    {#each shown as s (s.id + (s.mine ? '-m' : ''))}
+    {#each shown as s, i (s.id + (s.mine ? '-m' : ''))}
+      {#if sort === 'world' && groupOf(s) !== (i > 0 ? groupOf(shown[i - 1]) : '')}
+        <h3 class="group">{groupOf(s)}</h3>
+      {/if}
       <button class="song" onclick={() => (view = { name: 'play', song: s })}>
         <b>
           {s.title}{#if levelCount(s) > 1}<em class="lv">
@@ -122,6 +183,10 @@
         <span>{s.artist}</span>
         <span class="meta">
           {s.key} · {s.timeSig}/4 · {s.tempo} BPM · {[...new Set(s.sections.flatMap((x) => x.bars.flat()))].join(' ')}
+        </span>
+        <span class="info">
+          <span class="stars" title="Difficulty">{stars5(infoFor(s).stars)}</span>
+          {#if readyBadge(s)}<span class="badge">{readyBadge(s)}</span>{/if}
         </span>
       </button>
     {:else}
@@ -180,6 +245,39 @@
     border-color: #f2c14e;
     color: #f2c14e;
   }
+  .sorts {
+    align-items: center;
+  }
+  .lbl {
+    opacity: 0.6;
+    font-size: 0.85rem;
+    margin-right: 2px;
+    align-self: center;
+  }
+  .tags .ready.sel {
+    border-color: #3bb273;
+    color: #3bb273;
+  }
+  .group {
+    grid-column: 1 / -1;
+    margin: 10px 0 0;
+  }
+  .song .info {
+    opacity: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    align-items: center;
+  }
+  .song .stars {
+    color: #f2c14e;
+    opacity: 1;
+    letter-spacing: 1px;
+  }
+  .song .badge {
+    font-size: 0.8rem;
+    opacity: 0.85;
+  }
   .list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -206,6 +304,8 @@
     font-size: 0.8rem;
   }
   em {
+    display: inline-block;
+    white-space: nowrap;
     font-style: normal;
     font-size: 0.7rem;
     background: #2e86ab;

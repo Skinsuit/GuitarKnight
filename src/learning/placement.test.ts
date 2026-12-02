@@ -98,11 +98,9 @@ describe('carrying progress into a rewritten course', () => {
   it('a player from the old course gets lessons placed whose skills they already have, once', () => {
     const p = emptyProgress();
     p.lessons = { u1l2: 'done' }; // a lesson from the old course
-    const mary = [...SKILL_MAP.skills.values()].find((s) => s.name === 'Mary Had a Little Lamb ★')!;
     recordRun(p, SKILL_MAP.skills.get('change:C|G')!, 3, 20, T0);
-    recordRun(p, mary, 3, 75, T0);
     expect(placeFromSkills(p, UNITS, SKILL_MAP)).toBeGreaterThan(0);
-    expect(p.lessons.mv2).toBe('placed'); // C ↔ G and Mary: both played cleanly
+    expect(p.lessons.mv2).toBe('placed'); // C ↔ G played cleanly (its song doesn't hold it back)
     expect(p.lessons.mv4).toBeUndefined(); // G ↔ D: never played
     expect(p.course).toBe(2);
     recordRun(p, SKILL_MAP.skills.get('change:D|G')!, 3, 20, T0);

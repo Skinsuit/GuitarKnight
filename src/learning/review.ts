@@ -12,8 +12,8 @@
 // warm-up always matches the course.
 import type { ChangeStep, Step } from '../content/curriculum/types';
 import type { Progress, SkillRecord } from '../storage/saveData';
-import { describeSkill, type SkillKind, type SkillMap } from './skills';
-import { cpmToBpm, dayKey, reviewStart, skillStatus } from './skillState';
+import { describeSkill, targetText, type SkillKind, type SkillMap } from './skills';
+import { cpmToBpm, dayKey, emptyRecord, reviewStart, skillStatus } from './skillState';
 
 /** The most of each kind in one warm-up. (Note reading is practised through tunes.) */
 const PER_KIND: Record<SkillKind, number> = { change: 2, strum: 1, song: 1, tune: 1, ear: 1, gym: 1, notes: 0 };
@@ -97,11 +97,16 @@ function interleave(items: Candidate[]): Candidate[] {
   return out;
 }
 
-/** The warm-up step for one skill, rebuilt from its course step at the player's working tempo. */
-function reviewStep(c: Candidate, map: SkillMap, now: number): Step {
-  const { step, lesson } = map.steps.get(c.id)!;
+/**
+ * The warm-up step for one skill, rebuilt from its course step at the player's working tempo. A
+ * warm-up is recall: it is played on your own, so the app's help is off and the lesson-pattern
+ * labels are dropped. `why` replaces the reason shown in the goal.
+ */
+function reviewStep(c: Candidate, map: SkillMap, now: number, why?: string): Step {
+  const { step: source, lesson } = map.steps.get(c.id)!;
+  const { part: _part, ...step } = source; // not part of a lesson pattern here
   const target = map.skills.get(c.id)?.target ?? describeSkill(c.id, []).target;
-  const why =
+  why ??=
     c.status === 'shaky'
       ? 'This was tricky last time: nice and steady.'
       : c.status === 'placed'
@@ -126,22 +131,24 @@ function reviewStep(c: Candidate, map: SkillMap, now: number): Step {
         chords,
         beats,
         bpm: cpm === step.bpm / step.beats ? step.bpm : cpmToBpm(cpm, beats),
+        hear: false,
         goal
       };
       return drill;
     }
     case 'rhythm':
-      return { ...step, bpm: reviewStart(c.rec, target, step.bpm), goal };
+      return { ...step, hear: false, bpm: reviewStart(c.rec, target, step.bpm), goal };
     case 'song':
     case 'ladder': {
       const from = step.type === 'song' ? step.bpm : step.rungs[0];
       return {
         type: 'song',
-        title: step.title.replace(/^(Play|Melody|Chords|Ladder)\s*:\s*/i, 'Play: '),
+        title: `Play: ${step.song}${step.level ? ` ${'★'.repeat(step.level + 1)}` : ''}${c.kind === 'tune' ? ' (tune)' : ''}`,
         song: step.song,
-        level: step.level,
+        ...(step.level ? { level: step.level } : {}),
         mode: c.kind === 'tune' ? 'melody' : 'chords',
         bpm: reviewStart(c.rec, target, from),
+        help: false,
         goal
       };
     }
@@ -150,6 +157,22 @@ function reviewStep(c: Candidate, map: SkillMap, now: number): Step {
     default:
       return { ...step, goal } as Step;
   }
+}
+
+/**
+ * Extra practice for skills that haven't reached their target yet (the daily plan's "keep
+ * practising"): one on-your-own step each, at the player's working tempo.
+ */
+export function practiceSteps(progress: Progress, map: SkillMap, ids: string[], now = Date.now()): Step[] {
+  return ids
+    .filter((id) => map.steps.has(id) && map.skills.has(id))
+    .map((id) => {
+      const rec = progress.skills?.[id] ?? emptyRecord();
+      const skill = map.skills.get(id)!;
+      const best = rec.best ? ` Your best: ${Math.round(rec.best)}.` : '';
+      const c: Candidate = { id, kind: skill.kind, rec, status: skillStatus(rec, now), order: 0 };
+      return reviewStep(c, map, now, `Aim: ${targetText(skill.target)}.${best}`);
+    });
 }
 
 /** Records a finished warm-up. True the first time on a given day (that earns a build part). */

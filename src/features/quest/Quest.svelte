@@ -10,7 +10,12 @@
     type Step,
     type Unit
   } from '../../content/curriculum';
-  import { buildReview, finishReview } from '../../learning/review';
+  import { buildReview, finishReview, practiceSteps } from '../../learning/review';
+  import { DEFAULT_GOAL, dailyPlan, markDone, stillLearning, type PlanKind } from '../../learning/dailyPlan';
+  import { readiness } from '../../learning/songLibrary';
+  import { infoFor, skillOf } from '../../content/skillMap';
+  import { library } from '../../content/songs';
+  import { arrangement } from '../../music/songFormat';
   import { seedFromLessons } from '../../learning/skillState';
   import { placeFromSkills } from '../../learning/placement';
   import { LEGACY_LESSON_SKILLS } from '../../content/legacy';
@@ -30,6 +35,7 @@
     | { name: 'test'; unit: Unit }
     | { name: 'notyet'; unit: Unit; missed: string[] }
     | { name: 'review'; steps: Step[] }
+    | { name: 'extra'; kind: 'practise' | 'song'; title: string; steps: Step[] }
     | { name: 'reward'; title: string; parts: number; finished: string[]; test?: boolean; note?: string };
 
   let { profile }: { profile: Profile } = $props();
@@ -63,7 +69,64 @@
     P.placement = { when: Date.now(), experienced: false, lesson: ALL_LESSONS[0].id };
   }
   const review = $derived(buildReview(P, SKILL_MAP));
+
+  // Today's plan (learning/dailyPlan.ts): warm-up, keep going on new skills, next lesson, a song.
+  const lessonOrder = ALL_LESSONS.map((l) => l.id);
+  const keepGoing = $derived(stillLearning(P, SKILL_MAP, lessonOrder));
+  /** A song the player is ready for and hasn't played in a few days, from the furthest world first. */
+  const readySong = $derived.by(() => {
+    const fewDaysAgo = Date.now() - 3 * 86_400_000;
+    return (
+      library
+        .filter((s) => readiness(infoFor(s), P).level === 'ready' && (P.played?.[s.id] ?? 0) < fewDaysAgo)
+        .sort((a, b) => (infoFor(b).world ?? -1) - (infoFor(a).world ?? -1))[0] ?? null
+    );
+  });
+  const plan = $derived(
+    dailyPlan(P, profile.dailyGoal ?? DEFAULT_GOAL, {
+      warmup: review ? { items: review.steps.length, due: review.due } : null,
+      practise: keepGoing.length ? { ids: keepGoing, names: keepGoing.map((id) => skillOf(id).name) } : null,
+      next: next ? { title: next.title, where: `${where(next.unit)} · ${next.unit.title}` } : null,
+      song: readySong ? { title: readySong.title } : null
+    })
+  );
+  function openItem(kind: PlanKind) {
+    if (kind === 'warmup' && review) view = { name: 'review', steps: review.steps };
+    else if (kind === 'practise' && keepGoing.length)
+      view = { name: 'extra', kind, title: '💪 Keep going', steps: practiceSteps(P, SKILL_MAP, keepGoing) };
+    else if (kind === 'lesson' && next) view = { name: 'lesson', lesson: next };
+    else if (kind === 'song' && readySong)
+      view = {
+        name: 'extra',
+        kind,
+        title: `🎵 ${readySong.title}`,
+        steps: [
+          {
+            type: 'song',
+            title: `Play: ${readySong.title}`,
+            song: readySong.title,
+            mode: 'chords',
+            bpm: arrangement(readySong, 0).practiceTempo,
+            goal: 'You know every chord and strum in this one. All the way through!'
+          }
+        ]
+      };
+  }
+  function finishExtra(kind: 'practise' | 'song', title: string) {
+    markDone(P, kind);
+    view = {
+      name: 'reward',
+      title: `${title}: done!`,
+      parts: 0,
+      finished: [],
+      note: 'Nice work — that is how skills stick.'
+    };
+  }
   const totalDone = $derived(ALL_LESSONS.filter((l) => status(l.id) === 'done').length);
+  const totalPlaced = $derived(ALL_LESSONS.filter((l) => status(l.id) === 'placed').length);
+  /** Done, or passed over because the player already knows it: both count towards the quest. */
+  const totalCovered = $derived(totalDone + totalPlaced);
+  const lessonDoneToday = $derived(plan.items.some((i) => i.kind === 'lesson' && i.done));
 
   $effect.pre(() => {
     if (openUnit === null) openUnit = (next?.unit ?? UNITS[0]).id;
@@ -81,6 +144,7 @@
   }
 
   function finishLesson(lesson: LessonData) {
+    markDone(P, 'lesson', Date.now(), lesson.title);
     const first = P.lessons[lesson.id] !== 'done';
     P.lessons[lesson.id] = 'done';
     view = { name: 'reward', title: lesson.title, ...(first ? giveParts(1) : { parts: 0, finished: [] }) };
@@ -90,6 +154,7 @@
     view = { name: 'map' };
   }
   function finishWarmUp() {
+    markDone(P, 'warmup');
     const first = finishReview(P);
     view = {
       name: 'reward',
@@ -130,6 +195,17 @@
     steps={u.test}
     isTest
     onfinish={(result) => finishTest(u, result)}
+    onexit={() => (view = { name: 'map' })}
+  />
+{:else if view.name === 'extra'}
+  {@const v = view}
+  <Lesson
+    title={v.title}
+    subtitle={v.kind === 'practise'
+      ? 'New skills, on your own, until they reach their target'
+      : 'A song you are ready for'}
+    steps={v.steps}
+    onfinish={() => finishExtra(v.kind, v.title)}
     onexit={() => (view = { name: 'map' })}
   />
 {:else if view.name === 'review'}
@@ -217,27 +293,30 @@
     </div>
     <div class="nextbox">
       <h2>🗺️ {profile.name}'s quest</h2>
-      <p>{totalDone} of {ALL_LESSONS.length} lessons done</p>
-      <div class="bar"><div style="width:{(totalDone / ALL_LESSONS.length) * 100}%"></div></div>
-      {#if next}
-        <p class="lbl">Up next</p>
-        <button class="go" onclick={() => (view = { name: 'lesson', lesson: next })}>
-          ▶ {next.title}<small>{where(next.unit)} · {next.unit.title}</small>
-        </button>
-      {:else}
-        <p class="big">Quest complete! 🏰 You're a GuitarKnight.</p>
-      {/if}
-      {#if review}
-        <button class="warm" onclick={() => (view = { name: 'review', steps: review.steps })}>
-          🔁 Warm-up review
-          <small>
-            {review.due
-              ? `${review.due} ${review.due === 1 ? 'skill is' : 'skills are'} due`
-              : 'Keep your skills fresh'}
-            · {review.steps.length} quick items
-          </small>
-        </button>
-      {/if}
+      <p class="count">
+        {totalCovered} of {ALL_LESSONS.length} lessons done{#if totalPlaced}<small>
+            {` · ${totalPlaced} 📍 already known`}
+          </small>{/if}
+      </p>
+      <div class="bar"><div style="width:{(totalCovered / ALL_LESSONS.length) * 100}%"></div></div>
+      {#if !next}<p class="big">Quest complete! 🏰 You're a GuitarKnight.</p>{/if}
+      <div class="plan">
+        <p class="lbl">📅 Today's plan · {plan.minutesToday} of {plan.goal} min</p>
+        <div class="bar today"><div style="width:{Math.min(100, (plan.minutesToday / plan.goal) * 100)}%"></div></div>
+        {#each plan.items as item, k (item.kind)}
+          <button class="item {item.kind}" class:done={item.done} onclick={() => openItem(item.kind)}>
+            <span class="tick">{item.done ? '✓' : k + 1}</span>
+            <span class="txt"><b>{item.title}</b><small>{item.detail} · about {item.minutes} min</small></span>
+          </button>
+        {/each}
+        {#if plan.finished}<p class="yay">🎉 Today's practice is done! Anything more is a bonus.</p>{/if}
+        {#if lessonDoneToday && next}
+          <button class="link more" onclick={() => (view = { name: 'lesson', lesson: next })}>
+            ➕ Bonus: {next.title}
+          </button>
+        {/if}
+        {#if plan.streak > 1}<p class="streak">🔥 {plan.streak} days in a row!</p>{/if}
+      </div>
       <div class="sw"><BarreSwitch /></div>
       {#if !isNew}
         <button class="link" onclick={() => (view = { name: 'placement' })}>📍 Placement check</button>
@@ -302,6 +381,72 @@
 {/if}
 
 <style>
+  .plan {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .plan .bar.today div {
+    background: #f2c14e;
+  }
+  .plan .item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    background: #2c303b;
+    border: 2px solid transparent;
+    color: inherit;
+    border-radius: 14px;
+    padding: 8px 12px;
+    font-size: 1rem;
+  }
+  .plan .item.lesson {
+    background: #3bb273;
+    color: #fff;
+  }
+  .plan .item.done {
+    background: #1f222b;
+    border-color: #3bb27366;
+    color: inherit;
+    opacity: 0.75;
+  }
+  .plan .tick {
+    width: 26px;
+    height: 26px;
+    flex: none;
+    border-radius: 50%;
+    background: #14161c55;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+  }
+  .plan .item.done .tick {
+    background: #3bb273;
+    color: #fff;
+  }
+  .plan .txt {
+    display: flex;
+    flex-direction: column;
+  }
+  .plan .txt small {
+    opacity: 0.8;
+    font-size: 0.85rem;
+  }
+  .plan .yay {
+    color: #3bb273;
+    font-weight: 800;
+  }
+  .plan .more {
+    align-self: flex-start;
+  }
+  .count small {
+    opacity: 0.7;
+  }
+  .plan .streak {
+    font-weight: 700;
+  }
   .missed {
     text-align: left;
     display: inline-block;

@@ -175,9 +175,11 @@ export function applyPlacement(
 export const COURSE_VERSION = 2;
 
 /**
- * When the course is rewritten, players keep their progress through their skills: every lesson
- * whose skills they already have (learned, placed, or played cleanly at least once) is marked placed.
- * Runs once per course version, and only for players who had started the older course.
+ * When the course is rewritten, players keep their progress through their skills (learned, placed,
+ * or played cleanly at least once). As in the placement check, a lesson is passed over when the player
+ * has every technique it teaches or uses; the songs in it don't hold it back. A lesson with no
+ * techniques at all is passed over only if its songs are known. Runs once per course version, and
+ * only for players who had started the older course.
  */
 export function placeFromSkills(progress: Progress, units: Unit[], map: SkillMap): number {
   if ((progress.course ?? 1) >= COURSE_VERSION) return 0;
@@ -190,11 +192,13 @@ export function placeFromSkills(progress: Progress, units: Unit[], map: SkillMap
   };
   let placed = 0;
   for (const unit of units)
-    for (const lesson of unit.lessons) {
+    for (const lesson of unit.world === 'bonus' ? [] : unit.lessons) {
       if (progress.lessons[lesson.id]) continue;
       const { teaches = [], needs = [] } = map.lessons.get(lesson.id) ?? {};
       const skills = [...teaches, ...needs];
-      if (skills.length && skills.every(known)) {
+      const techniques = skills.filter(isTechnique);
+      const pass = techniques.length ? techniques.every(known) : skills.length > 0 && skills.every(known);
+      if (pass) {
         progress.lessons[lesson.id] = 'placed';
         placed++;
       }
