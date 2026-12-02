@@ -78,6 +78,17 @@ export interface Progress {
   skills?: Record<string, SkillRecord>;
   /** Minutes practised on each day (YYYY-MM-DD). */
   days?: Record<string, number>;
+  /** Today's plan: which kinds of item were done on `day` (see learning/dailyPlan.ts). */
+  plan?: {
+    day: string;
+    done: ('warmup' | 'practise' | 'lesson' | 'song')[];
+    /** What was done, where it matters: the title of the lesson finished today. */
+    labels?: { lesson?: string };
+  };
+  /** Song id → when it was last played (for "recently played" in the song list). */
+  played?: Record<string, number>;
+  /** Which version of the course the lesson statuses belong to (see learning/placement.ts → placeFromSkills). */
+  course?: number;
   /** The placement check's result: when, whether the player had played before, and the lesson it placed them at. */
   placement?: { when: number; experienced: boolean; lesson: string | null };
 }
@@ -91,6 +102,8 @@ export interface Profile {
   minutes: number;
   /** Barre chord size: 0 easy shapes, 1 small shapes (default), 2 full barres. */
   barre?: number;
+  /** Daily practice minutes a grown-up chose (10, 15 or 20; 15 if not set). */
+  dailyGoal?: number;
   progress?: Progress;
 }
 

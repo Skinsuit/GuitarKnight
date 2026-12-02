@@ -8,7 +8,7 @@ import { completeChallenge, ladderRungs, masteryOf, partsFor, songChallenges } f
 import { buildReview, finishReview } from './review';
 import { recordRun, seedFromLessons } from './skillState';
 import { SKILL_MAP } from '../content/skillMap';
-import { analyseSong, keyChanges, songWorkout } from './songWorkout';
+import { analyseSong, hardestBars, keyChanges, songWorkout } from './songWorkout';
 import { arrangement } from '../music/songFormat';
 
 const song = textToSong(
@@ -69,14 +69,28 @@ describe('practice room', () => {
   });
 });
 
+describe('hardest bars', () => {
+  it('finds the two bars where the hand moves most, counting the loop back to the start', () => {
+    const tricky = textToSong('title: T\nVerse: G G G G | C G G G\nChorus: G G [Bm F] G');
+    const span = hardestBars(arrangement(tricky))!;
+    expect(span).toMatchObject({ section: 1, from: 1, to: 3 }); // G | [Bm F]: ties go to the earlier bars
+    expect(span.chords).toEqual(['G', 'Bm', 'F']);
+  });
+
+  it('a section shorter than two bars is looped whole', () => {
+    const tiny = textToSong('title: T\nIntro: C\nVerse: G G');
+    expect(hardestBars(arrangement(tiny))).toMatchObject({ section: 0, from: 0, to: 1 });
+  });
+});
+
 describe('warm-up review', () => {
   const T0 = new Date(2026, 11, 1, 9).getTime();
   const DAY = 86_400_000;
   const skill = (id: string) => SKILL_MAP.skills.get(id)!;
-  /** A player who has finished units 1 and 2 (skills seeded from those lessons). */
+  /** A player who has finished the first four worlds (skills seeded from those lessons). */
   function veteran() {
     const progress = emptyProgress();
-    for (const lesson of UNITS[0].lessons.concat(UNITS[1].lessons)) progress.lessons[lesson.id] = 'done';
+    for (const lesson of UNITS.slice(0, 4).flatMap((u) => u.lessons)) progress.lessons[lesson.id] = 'done';
     seedFromLessons(progress, SKILL_MAP, T0);
     return progress;
   }
@@ -104,8 +118,8 @@ describe('warm-up review', () => {
     recordRun(progress, skill('change:C|D'), 1, 15, T0); // C ↔ D had to stop: tempo comes down to 11
     const review = buildReview(progress, SKILL_MAP, T0 + DAY)!;
     expect(review.skills[0]).toBe('change:C|D');
-    const drill = review.steps.find((s) => s.type === 'change' && s.chords.join() === 'C,D')!;
-    expect(drill).toMatchObject({ bpm: 45, beats: 4 });
+    const drill = review.steps.find((s) => s.type === 'change' && [...s.chords].sort().join() === 'C,D')!;
+    expect(drill.type === 'change' && drill.bpm / drill.beats).toBeCloseTo(11, 0); // 11 changes a minute
     expect(drill.goal).toContain('tricky');
   });
 
@@ -115,7 +129,8 @@ describe('warm-up review', () => {
     recordRun(progress, skill('change:C|G'), 3, 15, T0);
     const review = buildReview(progress, SKILL_MAP, T0 + 2 * DAY)!;
     const drills = review.steps.filter((s) => s.type === 'change');
-    expect(drills.map((d) => (d.type === 'change' ? [...d.chords].sort().join() : ''))).toEqual(
+    const plain = (c: string) => c.replace(/:(easy|mini|full)$/, '');
+    expect(drills.map((d) => (d.type === 'change' ? d.chords.map(plain).sort().join() : ''))).toEqual(
       expect.arrayContaining(['F,G', 'C,G'])
     );
   });

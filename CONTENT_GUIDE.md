@@ -74,33 +74,61 @@ A level can set its own `strum`, `practice` and `notes`. Levels build on each ot
 
 ## Adding or changing a lesson
 
-The course lives in `src/content/curriculum/`:
+The quest lives in `src/content/curriculum/`: one file per world, each one unit of lessons ending in
+a checkpoint.
 
-| File         | Holds                                                               |
-| ------------ | ------------------------------------------------------------------- |
-| `squire.ts`  | Beginner units 1–7                                                  |
-| `knight.ts`  | Intermediate units 8–11                                             |
-| `bonus.ts`   | The recital unit and seasonal songbooks                             |
-| `helpers.ts` | `tune`, `gym(...)` and `songQuest(...)`, shortcuts for common steps |
-| `types.ts`   | Every kind of step and what it needs                                |
+| File            | Holds                                                         |
+| --------------- | ------------------------------------------------------------- |
+| `meadowvale.ts` | World 1: first chords and songs                               |
+| `woods.ts`      | World 2: down-up strumming, campfire songs                    |
+| `caverns.ts`    | World 3: reading tunes string by string, ear games            |
+| `marsh.ts`      | World 4: minor chords, picking, the first barre gym           |
+| `peaks.ts`      | World 5: the pop strum, power chords, palm muting, the blues  |
+| `citadel.ts`    | World 6: colour chords, walking bass, hymns                   |
+| `recital.ts`    | The recital festival (Hark! and Angels), written step by step |
+| `frostfjord.ts` | World 7: winter carols                                        |
+| `castle.ts`     | World 8: the barre ladder to the full barre                   |
+| `index.ts`      | The worlds' names and the quest order                         |
+| `build.ts`      | The lesson builders (below)                                   |
+| `types.ts`      | Every kind of step and what it needs                          |
 
-A lesson is an `id` (unique, never changed once released, because players' progress is saved by it),
-a `title`, and a list of `steps`:
+Every lesson teaches **one new thing** in the same pattern: 👀 watch and listen → 🤝 play with help
+(the app plays along) → 🎸 play on your own → 🎵 use it straight away in a real song. You don't write
+those steps by hand: you describe the lesson in a few lines and a builder from `build.ts` makes them.
 
 ```ts
-{ id: 'u2l3', title: 'Ears and melody', steps: [
-  { type: 'tip', title: 'Listen first', text: 'Hum the tune before you play it.' },
-  { type: 'echo', title: 'Echo: high E string', level: 1, goal: 3 },
-  { type: 'song', title: 'Melody: London Bridge', song: 'London Bridge Is Falling Down', mode: 'melody', bpm: 80, goal: 'Play along with the band.' }
-] }
+(changeLesson('mv2', 'C to G', {
+  chords: ['C', 'G'],
+  tip: 'G: 2nd finger on the low E string, fret 3 … Lift all your fingers together and land them as one shape.',
+  song: 'Mary Had a Little Lamb'
+}),
+  strumLesson('ww2', 'The Folk strum', { strum: 'Folk', chord: 'C', tip: 'Down, down-up, …', song: 'Skip to My Lou' }),
+  songLesson('ww4', 'Red River Valley', { song: 'Red River Valley', tip: 'Listen for the long notes …' }),
+  melodyLesson('ec1', 'Notes on the G and B strings', {
+    song: 'Hot Cross Buns',
+    tip: 'B is the open B string …',
+    echo: 0
+  }),
+  gymLesson('mm5', 'Finger gym: two strings', { fret: 5, strings: 2, tip: 'Lay your 1st finger flat …' }));
 ```
 
-Songs are named by their exact title. `level: 1` means the ★★ version. A whole song-based lesson can
-be generated from the chart with `songQuest('id', 'Song title', level, [extra steps in front])`.
+| Builder        | For                        | Makes                                                                                    |
+| -------------- | -------------------------- | ---------------------------------------------------------------------------------------- |
+| `changeLesson` | a new chord change         | watch the change, with the chord sound, without it, then the song (`mix` adds a chord)   |
+| `strumLesson`  | a new strum pattern        | watch the arrows, with the strums, with just the click, then the song                    |
+| `songLesson`   | learning a whole song      | listen, its two hardest changes, its hardest two bars on a loop, the whole song, perform |
+| `melodyLesson` | reading and playing a tune | listen and hum, play along with the tune, play it alone, then the Echo game              |
+| `gymLesson`    | a step up the barre ladder | how, a ring check, the full finger gym, then an optional song                            |
 
-Your editor will suggest the fields each step type needs (they're all in `types.ts`), and `npm test`
-catches any mistakes: a misspelt song title, a section number that doesn't exist, an unknown strum or
-chord.
+`before: [tune, tip('Title', 'Text')]` adds steps in front. Write tips short, for a 9-year-old to
+read. A checkpoint is a list of `check.change(...)`, `check.strum(...)`, `check.song(...)` and
+`check.echo(...)`: each is played on your own and must be rated clean at its tempo to pass.
+
+A lesson's `id` must be unique and never change once released, because players' progress is saved by
+it. Songs are named by their exact title; `level: 1` means the ★★ version. `npm test` catches mistakes:
+a misspelt song title, an unknown strum or chord, a lesson that breaks the pattern, or one that brings
+in more than two new techniques at once. The recital is written step by step, the older way: a list of
+steps of any type from `types.ts`.
 
 ### Skills come for free
 
@@ -108,6 +136,6 @@ You don't list skills anywhere. Each step's skills are read from the step itself
 (`src/learning/skills.ts`): a `change` step practises the change between each pair of its chords, a
 `rhythm` step its strum, a melody step the tune and the strings its notes are on, and so on. The first
 lesson in the course that practises a skill teaches it; `CURRICULUM.md` lists each lesson's new skills.
-So when you add a lesson, its drills feed straight into the player's skill records, reviews and the
-grown-ups' page. A skill's target (for example 30 clean changes a minute, on 2 different days) is set
+So when you add a lesson, its drills feed straight into the player's skill records, reviews, the
+daily plan, the song list's "ready for you" and the grown-ups' page. A skill's target (for example 30 clean changes a minute, on 2 different days) is set
 by its kind in `describeSkill`.

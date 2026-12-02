@@ -17,13 +17,16 @@
     /** Called after each full minute of playing (counts practice time). */
     onminute?: () => void;
     /** Starting settings, e.g. from a lesson step. */
-    preset?: { timeSig?: 3 | 4; pattern?: string; bpm?: number; chord?: string };
+    preset?: { timeSig?: 3 | 4; pattern?: string; bpm?: number; chord?: string; hear?: boolean };
+    /** Lesson view: just the beat, the pattern, the tempo and Start; everything else under "More". */
+    simple?: boolean;
     /** Told the tempo whenever it changes, so a lesson can record the speed it was played at. */
     ontempo?: (bpm: number) => void;
     /** Told the steady-beat check's score (0–100) when one finishes. */
     oncheck?: (score: number) => void;
   }
-  let { onminute, preset = {}, ontempo, oncheck }: Props = $props();
+  let { onminute, preset = {}, ontempo, oncheck, simple = false }: Props = $props();
+  let more = $state(false); // simple view: the extra controls are showing
   const CHECK_BARS = 4;
   const canListen = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
 
@@ -33,7 +36,7 @@
   let pattern = $state(startingValues.pattern ?? 'All downs');
   let bpm = $state(startingValues.bpm ?? 80);
   let playing = $state(false);
-  let hearStrums = $state(true);
+  let hearStrums = $state(startingValues.hear ?? true);
   let chordName = $state(startingValues.chord ?? 'Em');
   const CHORDS = [
     ...new Set(
@@ -173,10 +176,12 @@
 </script>
 
 <section>
-  <div class="ts">
-    <button class:sel={timeSig === 4} onclick={() => setTime(4)}>4/4</button>
-    <button class:sel={timeSig === 3} onclick={() => setTime(3)}>3/4</button>
-  </div>
+  {#if !simple || more}
+    <div class="ts">
+      <button class:sel={timeSig === 4} onclick={() => setTime(4)}>4/4</button>
+      <button class:sel={timeSig === 3} onclick={() => setTime(3)}>3/4</button>
+    </div>
+  {/if}
 
   <div class="dots">
     {#each Array(timeSig) as _, i}
@@ -199,30 +204,35 @@
     <div><b>{bpm}</b><small>BPM</small></div>
     <button onclick={() => (bpm = Math.min(200, bpm + 5))}>+</button>
   </div>
-  <input type="range" min="40" max="200" bind:value={bpm} />
+  {#if simple}
+    <p class="hearing">{hearStrums ? '🎶 The app strums along with you.' : '🎸 Your turn: just the click.'}</p>
+  {/if}
+  {#if !simple || more}
+    <input type="range" min="40" max="200" bind:value={bpm} />
 
-  <div class="patterns">
-    {#each names as name}
-      <button class:sel={pattern === name} onclick={() => (pattern = name)}>
-        {name}<span class="lvl">{'●'.repeat(STRUM_INFO[name]?.level ?? 1)}</span>
-      </button>
-    {/each}
-  </div>
+    <div class="patterns">
+      {#each names as name}
+        <button class:sel={pattern === name} onclick={() => (pattern = name)}>
+          {name}<span class="lvl">{'●'.repeat(STRUM_INFO[name]?.level ?? 1)}</span>
+        </button>
+      {/each}
+    </div>
 
-  <div class="row">
-    <label class="toggle">
-      <input type="checkbox" bind:checked={hearStrums} />
-      <span class="track"><span class="knob"></span></span>
-      <span>Hear the strums {hearStrums ? '(on)' : '(off — your turn!)'}</span>
-    </label>
-    <select bind:value={chordName} aria-label="Chord to strum">
-      {#each CHORDS as c}<option value={c}>{chord(c).name}</option>{/each}
-    </select>
-  </div>
+    <div class="row">
+      <label class="toggle">
+        <input type="checkbox" bind:checked={hearStrums} />
+        <span class="track"><span class="knob"></span></span>
+        <span>Hear the strums {hearStrums ? '(on)' : '(off — your turn!)'}</span>
+      </label>
+      <select bind:value={chordName} aria-label="Chord to strum">
+        {#each CHORDS as c}<option value={c}>{chord(c).name}</option>{/each}
+      </select>
+    </div>
 
-  <p class="legend">
-    ↓ down · ↑ up · ⇣ palm-muted · ✕ chuck (palm slap) · · miss the strings · B bass note · 1–6 pick that string
-  </p>
+    <p class="legend">
+      ↓ down · ↑ up · ⇣ palm-muted · ✕ chuck (palm slap) · · miss the strings · B bass note · 1–6 pick that string
+    </p>
+  {/if}
 
   <button class="go" class:stop={playing} onclick={() => (playing ? stop() : start())}>
     {playing ? 'Stop' : 'Start'}
@@ -248,9 +258,23 @@
       {#if micError}<p class="err">{micError}</p>{/if}
     </div>
   {/if}
+  {#if simple}
+    <button class="more" onclick={() => (more = !more)}>⚙️ {more ? 'Fewer controls' : 'More controls'}</button>
+  {/if}
 </section>
 
 <style>
+  .hearing {
+    margin: 0;
+    opacity: 0.8;
+  }
+  .more {
+    background: none;
+    border: none;
+    color: #5dade2;
+    text-decoration: underline;
+    font-size: 0.9rem;
+  }
   .check {
     display: flex;
     flex-direction: column;

@@ -1,11 +1,20 @@
-// The shape of the course: stages hold units, units hold lessons (plus a unit test), and lessons
+// The shape of the course: worlds hold units, units hold lessons (plus a checkpoint test), and lessons
 // hold steps. A step is one activity on screen (a tip, the tuner, a strum pattern, a song, ...).
 import type { Song } from '../../music/types';
+
+/**
+ * Where a step sits in a lesson's pattern. Every lesson teaches its new thing the same way:
+ * watch and listen, play with help, play on your own, then use it in a real song (and sometimes mix
+ * it with older skills). Watch steps are not rated; the rest are.
+ */
+export type LessonPart = 'watch' | 'help' | 'alone' | 'song' | 'mix' | 'ear';
 
 interface StepBase {
   title: string;
   /** The target shown above the activity ("Switch on beat 1 for a full minute."). */
   goal?: string;
+  /** Which part of the lesson pattern this step is. */
+  part?: LessonPart;
 }
 
 /** Read-and-try instructions. */
@@ -27,6 +36,8 @@ export interface RhythmStep extends StepBase {
   timeSig?: 3 | 4;
   bpm: number;
   chord?: string;
+  /** Hear the app strum the pattern (default true); off = just the click, the player strums alone. */
+  hear?: boolean;
 }
 
 /** Switching between chords on the beat. "F:easy" / "F:mini" / "F:full" force a barre size. */
@@ -36,6 +47,8 @@ export interface ChangeStep extends StepBase {
   bpm: number;
   /** Beats between changes. */
   beats: number;
+  /** Hear the app strum each chord (default true). */
+  hear?: boolean;
 }
 
 /** The Echo ear game. `level` is Echo's level (0–4); with `song`, phrases come from that song only. */
@@ -71,6 +84,14 @@ export interface SongStep extends StepBase {
   bpm: number;
   /** Section index to loop. */
   loop?: number;
+  /** With `loop`: only these bars of the section, [first, last + 1) — e.g. the hardest two bars. */
+  bars?: [number, number];
+  /**
+   * true: the band plays the player's part too (the guitar strums in chords mode, the tune in melody
+   * mode) so they can play along; false: the band leaves that part to the player. Default: the
+   * player's usual settings.
+   */
+  help?: boolean;
   /** Chord names and notes hidden, with a Peek button. */
   memory?: boolean;
   /** Start from a random section. */
@@ -110,21 +131,26 @@ export interface Lesson {
   quest?: boolean;
 }
 
-export type StageId = 'squire' | 'knight' | 'bonus';
+/** The eight worlds of the quest, in order; 'bonus' holds festivals (the recital) open any time. */
+export type WorldId =
+  'meadowvale' | 'woods' | 'caverns' | 'marsh' | 'peaks' | 'citadel' | 'frostfjord' | 'castle' | 'bonus';
 
 export interface Unit {
   id: string;
-  stage: StageId;
+  world: WorldId;
   title: string;
   emoji: string;
   about: string;
   lessons: Lesson[];
-  /** Passing the test completes every lesson in the unit. */
+  /** The checkpoint: passing it (every part clean at its tempo) completes every lesson in the unit. */
   test: Step[];
 }
 
-export interface Stage {
-  title: string;
+export interface World {
+  name: string;
   emoji: string;
+  /** What is learned there, in a line. */
   about: string;
+  /** The art style its map will be drawn in. */
+  art: string;
 }

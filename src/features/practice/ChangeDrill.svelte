@@ -14,11 +14,23 @@
     beats?: number;
     /** Told the tempo and beats between changes whenever they change, so a lesson can record the speed. */
     ontempo?: (bpm: number, beats: number) => void;
+    /** Hear the app strum each chord, to start with. */
+    hear?: boolean;
+    /** Lesson view: the chords, the beat, the tempo and Start; everything else under "More". */
+    simple?: boolean;
   }
-  let { chords = ['G', 'C'], bpm: startBpm = 60, beats: startBeats = 4, ontempo }: Props = $props();
+  let {
+    chords = ['G', 'C'],
+    bpm: startBpm = 60,
+    beats: startBeats = 4,
+    ontempo,
+    hear: startHear = true,
+    simple = false
+  }: Props = $props();
+  let more = $state(false);
   let bpm = $state(untrack(() => startBpm)); // the props are starting values; the player can change them
   let beatsPer = $state(untrack(() => startBeats));
-  let hear = $state(true);
+  let hear = $state(untrack(() => startHear));
   let playing = $state(false);
   let idx = $state(0);
   let beat = $state(-1);
@@ -95,26 +107,42 @@
       <div><b>{bpm}</b><small>BPM</small></div>
       <button onclick={() => (bpm = Math.min(180, bpm + 5))}>+</button>
     </div>
-    <div class="per">
-      Switch every
-      {#each [...new Set([startBeats, 4, 2, 1])].sort((a, b) => b - a) as n}<button
-          class:sel={beatsPer === n}
-          onclick={() => (beatsPer = n)}
-        >
-          {n}
-        </button>{/each}
-      beats
-    </div>
-    <label><input type="checkbox" bind:checked={hear} /> Hear the chord</label>
+    {#if !simple || more}
+      <div class="per">
+        Switch every
+        {#each [...new Set([startBeats, 4, 2, 1])].sort((a, b) => b - a) as n}<button
+            class:sel={beatsPer === n}
+            onclick={() => (beatsPer = n)}
+          >
+            {n}
+          </button>{/each}
+        beats
+      </div>
+      <label><input type="checkbox" bind:checked={hear} /> Hear the chord</label>
+    {/if}
     {#if hasBarre}<BarreSwitch />{/if}
   </div>
-  <p class="tip">
-    Change on beat 1 — lift all fingers together and land them as one shape. Look ahead to the next chord!
-  </p>
+  {#if simple}
+    <p class="tip">{hear ? '🎶 The app strums each chord with you.' : '🎸 Your turn: just the click.'}</p>
+  {:else}
+    <p class="tip">
+      Change on beat 1 — lift all fingers together and land them as one shape. Look ahead to the next chord!
+    </p>
+  {/if}
   <button class="go" class:stop={playing} onclick={playing ? stop : start}>{playing ? 'Stop' : 'Start'}</button>
+  {#if simple}
+    <button class="more" onclick={() => (more = !more)}>⚙️ {more ? 'Fewer controls' : 'More controls'}</button>
+  {/if}
 </section>
 
 <style>
+  .more {
+    background: none;
+    border: none;
+    color: #5dade2;
+    text-decoration: underline;
+    font-size: 0.9rem;
+  }
   section {
     display: flex;
     flex-direction: column;

@@ -128,7 +128,7 @@ export function placeLessons(units: Unit[], map: SkillMap, known: Set<string>): 
   const result: Placement = { placed: [], start: null, skills: [] };
   let gap = false; // a lesson with something new has come up
   for (const unit of units) {
-    if (unit.stage === 'bonus') continue;
+    if (unit.world === 'bonus') continue;
     for (const lesson of unit.lessons) {
       const { teaches = [], needs = [] } = map.lessons.get(lesson.id) ?? {};
       const techniques = [...teaches, ...needs].filter(isTechnique);
@@ -169,6 +169,41 @@ export function applyPlacement(
   placement.skills.forEach((id, n) => markPlaced(progress, id, now, n));
   progress.placement = { when: now, experienced: true, lesson: placement.start };
   return placement;
+}
+
+/** The course version. Bump it when lessons are rewritten with new ids (see placeFromSkills). */
+export const COURSE_VERSION = 2;
+
+/**
+ * When the course is rewritten, players keep their progress through their skills (learned, placed,
+ * or played cleanly at least once). As in the placement check, a lesson is passed over when the player
+ * has every technique it teaches or uses; the songs in it don't hold it back. A lesson with no
+ * techniques at all is passed over only if its songs are known. Runs once per course version, and
+ * only for players who had started the older course.
+ */
+export function placeFromSkills(progress: Progress, units: Unit[], map: SkillMap): number {
+  if ((progress.course ?? 1) >= COURSE_VERSION) return 0;
+  const started = Object.keys(progress.lessons).length > 0;
+  progress.course = COURSE_VERSION;
+  if (!started) return 0;
+  const known = (id: string) => {
+    const rec = progress.skills?.[id];
+    return !!rec && (!!rec.learned || !!rec.placed || rec.runs.some((run) => run.r === 3));
+  };
+  let placed = 0;
+  for (const unit of units)
+    for (const lesson of unit.world === 'bonus' ? [] : unit.lessons) {
+      if (progress.lessons[lesson.id]) continue;
+      const { teaches = [], needs = [] } = map.lessons.get(lesson.id) ?? {};
+      const skills = [...teaches, ...needs];
+      const techniques = skills.filter(isTechnique);
+      const pass = techniques.length ? techniques.every(known) : skills.length > 0 && skills.every(known);
+      if (pass) {
+        progress.lessons[lesson.id] = 'placed';
+        placed++;
+      }
+    }
+  return placed;
 }
 
 /** The chord change for the timed check: the one taught latest in the course among the player's chords. */

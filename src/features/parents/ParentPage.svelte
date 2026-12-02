@@ -5,6 +5,7 @@
   import { ALL_LESSONS } from '../../content/curriculum';
   import { skillOf } from '../../content/skillMap';
   import { playerReport } from '../../learning/report';
+  import { DEFAULT_GOAL, GOALS } from '../../learning/dailyPlan';
   import { KIND_LABEL, type SkillKind } from '../../learning/skills';
   import { STATUS_LABEL, type SkillStatus } from '../../learning/skillState';
   import type { Profile } from '../../storage/saveData';
@@ -62,6 +63,16 @@
       {/each}
     </div>
   {/if}
+
+  <div class="goal">
+    <span>Daily practice for {player.name}:</span>
+    {#each GOALS as g}
+      <button class:sel={(player.dailyGoal ?? DEFAULT_GOAL) === g} onclick={() => (player.dailyGoal = g)}>
+        {g} min
+      </button>
+    {/each}
+    <small>The Quest screen builds a plan that fits.</small>
+  </div>
 
   <div class="kpis">
     <div class="kpi"><b>{report.minutesThisWeek}</b><span>minutes this week</span></div>
@@ -193,6 +204,28 @@
   }
   .who button.sel {
     background: var(--c);
+  }
+  .goal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+  }
+  .goal button {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 2px solid #2c303b;
+    background: none;
+    color: inherit;
+    font-size: 0.95rem;
+  }
+  .goal button.sel {
+    border-color: #f2c14e;
+    color: #f2c14e;
+  }
+  .goal small {
+    opacity: 0.7;
+    flex-basis: 100%;
   }
   .kpis {
     display: grid;

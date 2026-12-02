@@ -6,7 +6,7 @@ import { chord } from '../music/chords';
 import { arrangement, levelCount } from '../music/songFormat';
 import { STRUMS } from '../music/strums';
 import type { Song } from '../music/types';
-import { STAGES, UNITS } from './curriculum';
+import { UNITS, WORLDS } from './curriculum';
 import type { Step } from './curriculum/types';
 import { library } from './songs';
 
@@ -85,7 +85,7 @@ export function validateCourse(): string[] {
   const problems: string[] = [];
   const lessonIds = new Set<string>();
   for (const unit of UNITS) {
-    if (!STAGES[unit.stage]) problems.push(`${unit.id}: unknown stage "${unit.stage}"`);
+    if (!WORLDS[unit.world]) problems.push(`${unit.id}: unknown world "${unit.world}"`);
     for (const lesson of unit.lessons) {
       if (lessonIds.has(lesson.id)) problems.push(`duplicate lesson id ${lesson.id}`);
       lessonIds.add(lesson.id);
