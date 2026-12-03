@@ -1,6 +1,6 @@
 // End-to-end: Practice rooms: challenges build a song character, which then shows in the trophy room.
 import { expect, test } from '@playwright/test';
-import { challenge, startAs, tap, watchErrors } from './helpers';
+import { challenge, howWasIt, startAs, tap, watchErrors } from './helpers';
 
 test('finishing practice-room challenges builds the song character and fills the trophy room', async ({ page }) => {
   const errors = watchErrors(page);
@@ -19,6 +19,7 @@ test('finishing practice-room challenges builds the song character and fills the
   }
   await expect(page.locator('.quiz .big')).toContainText('/ 6');
   await tap(page, /Done ✓/);
+  await howWasIt(page); // asked the first time a challenge is finished
   await expect(page.locator('.reward')).toContainText('+1 part for your Angel');
   await tap(page, /Back to the practice room/);
 
@@ -28,6 +29,7 @@ test('finishing practice-room challenges builds the song character and fills the
   await page.waitForTimeout(1200);
   await tap(page, 'Stop');
   while (await page.locator('.nail').count()) await page.locator('.nail').click();
+  await howWasIt(page, 'Too hard', true);
   await tap(page, /Back to the practice room/);
   await expect(page.locator('.char p').first()).toContainText('2/12 parts');
 

@@ -121,7 +121,9 @@ those steps by hand: you describe the lesson in a few lines and a builder from `
 | `gymLesson`    | a step up the barre ladder | how, a ring check, the full finger gym, then an optional song                            |
 
 `before: [tune, tip('Title', 'Text')]` adds steps in front. Write tips short, for a 9-year-old to
-read. A checkpoint is a list of `check.change(...)`, `check.strum(...)`, `check.song(...)` and
+read: `npm test` checks every tip, goal and blurb (and every song's practice-room notes) and fails on a
+sentence over 20 words or a text above a 6th-grade reading level (`content/wording.test.ts`). Short
+sentences and plain words fix it. A checkpoint is a list of `check.change(...)`, `check.strum(...)`, `check.song(...)` and
 `check.echo(...)`: each is played on your own and must be rated clean at its tempo to pass.
 
 A lesson's `id` must be unique and never change once released, because players' progress is saved by

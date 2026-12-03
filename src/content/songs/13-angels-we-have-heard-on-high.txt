@@ -22,7 +22,7 @@ Refrain: G [C D] G [D G] | [G C] [G D] G [C D] | G [D G] [G C] [D G]
 level: Shepherds' colours
 strum: D-DU-UDU
 practice: 65
-notes: Em, Am and D7 under every run, and the pop strum to keep it moving. Two chords in almost every bar of the Gloria — look ahead!
+notes: Em, Am and D7 under every run, and the pop strum to keep it moving. Most bars of the Gloria have two chords, so look ahead!
 Verse: G [D7 G] [Em G] [D7 G] | G [D7 G] [Em G] [D7 G]
 Refrain: [G Em] [Am D7] [G Em] [D7 G] | [G C] [Em D] [G Em] [Am D7] | [G Em] [D7 G] [G C] [D7 G]
 

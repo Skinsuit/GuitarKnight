@@ -8,11 +8,11 @@ export const FROSTFJORD: Unit = {
   world: 'frostfjord',
   title: 'Frostfjord',
   emoji: '❄️',
-  about: 'Winter carols, from Jingle Bells to a fingerpicked Silent Night.',
+  about: 'Winter carols, from Jingle Bells to Silent Night picked with your fingers.',
   lessons: [
     changeLesson('ff1', 'G to G7', {
       chords: ['G', 'G7'],
-      tip: 'G7: take your finger off the high E string at fret 3, and press the high E string at fret 1 with your 1st finger instead. G7 wants to move on to C.',
+      tip: 'G7 is G with one finger moved. Take your finger off the high E string at fret 3. Press the high E string at fret 1 with your 1st finger instead. G7 wants to move on to C.',
       song: 'Jingle Bells'
     }),
     songLesson('ff2', 'Jingle Bells', {

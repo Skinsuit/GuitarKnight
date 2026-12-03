@@ -2,11 +2,18 @@
   // The page for grown-ups (no PIN, by request): for each player, practice time over the last two
   // weeks, how their skills stand, what is getting faster, and what a grown-up could help with.
   // The numbers come from learning/report.ts; nothing here leaves the device.
-  import { ALL_LESSONS } from '../../content/curriculum';
+  //
+  // The tune-up card (learning/tuneUp.ts) reads the lesson log: where the course is too hard, too easy
+  // or unclear for this player, and a pace worth trying. "Copy tune-up report" puts all of it, for every
+  // player, on the clipboard as plain text, for a grown-up to send back so the course can be tuned.
+  import { ALL_LESSONS, UNITS } from '../../content/curriculum';
+  import { library } from '../../content/songs';
+  import { tuneUp, tuneUpText } from '../../learning/tuneUp';
   import { skillOf } from '../../content/skillMap';
   import { playerReport } from '../../learning/report';
   import { DEFAULT_GOAL, GOALS } from '../../learning/dailyPlan';
-  import { graphicsMode, setGraphicsMode, type GraphicsMode } from '../../ui/three/stage';
+  import { PACES, type Pace } from '../../learning/pace';
+  import { graphicsMode, lastSpeed, setGraphicsMode, speedWords, type GraphicsMode } from '../../ui/three/stage';
   import { KIND_LABEL, type SkillKind } from '../../learning/skills';
   import { STATUS_LABEL, type SkillStatus } from '../../learning/skillState';
   import type { Profile } from '../../storage/saveData';
@@ -16,6 +23,7 @@
   let { profiles, onclose }: { profiles: Profile[]; onclose: () => void } = $props();
   let chosen = $state(0);
   let graphics = $state<GraphicsMode>(graphicsMode());
+  const speed = lastSpeed();
   const GRAPHICS: [GraphicsMode, string][] = [
     ['auto', 'Auto'],
     ['3d', '3D'],
@@ -48,6 +56,50 @@
     })).filter((g) => g.lines.length)
   );
   const learnedCount = $derived(report.counts.learned + report.counts.due);
+
+  // The tune-up: what the lesson log says about how the course fits this player.
+  /** A lesson log id in words: "Meadowvale: C ↔ G", "🏆 Woods checkpoint", "Jingle Bells · 🎯 Song quiz". */
+  function logLabel(id: string, title: string): string {
+    if (id.startsWith('checkpoint:')) {
+      const unit = UNITS.find((u) => u.id === id.slice('checkpoint:'.length));
+      return `🏆 ${unit?.title ?? id} checkpoint`;
+    }
+    if (id.startsWith('room:')) {
+      const songId = id.slice('room:'.length).split('/')[0];
+      return `${library.find((s) => s.id === songId)?.title ?? songId} · ${title}`;
+    }
+    const lesson = ALL_LESSONS.find((l) => l.id === id);
+    return lesson ? `${lesson.unit.title}: ${lesson.title}` : title;
+  }
+  const tune = $derived(tuneUp(player, Date.now(), logLabel));
+  let copied = $state<'' | 'copied' | 'show'>('');
+  let reportText = $state('');
+  function deviceText(): string {
+    const ua = navigator.userAgent;
+    const ipad = /iPad|iPhone/.test(ua) || (ua.includes('Macintosh') && navigator.maxTouchPoints > 1);
+    return [
+      ipad ? 'iPad or iPhone' : /Android/.test(ua) ? 'Android' : 'computer',
+      `screen ${window.innerWidth}×${window.innerHeight} @${window.devicePixelRatio}x`,
+      `graphics ${graphics}`,
+      speed ? `3D ${speed.fps} fps (${speedWords(speed.fps)})` : '3D speed not measured yet'
+    ].join(' · ');
+  }
+  async function copyReport() {
+    const players = profiles.map((profile) => ({
+      profile,
+      report: tuneUp(profile, Date.now(), logLabel),
+      shaky: playerReport(profile.progress, skillOf)
+        .skills.filter((s) => s.status === 'shaky')
+        .map((s) => s.name)
+    }));
+    reportText = tuneUpText(players, deviceText(), Date.now(), logLabel);
+    try {
+      await navigator.clipboard.writeText(reportText);
+      copied = 'copied';
+    } catch {
+      copied = 'show'; // no clipboard here: show the text to select by hand
+    }
+  }
 </script>
 
 <div class="page">
@@ -80,6 +132,19 @@
     {/each}
     <small>The Quest screen builds a plan that fits.</small>
   </div>
+  <div class="choice pace">
+    <span>Pace for {player.name}:</span>
+    {#each Object.entries(PACES) as [key, p] (key)}
+      <button
+        class:sel={(player.pace ?? 'standard') === key}
+        onclick={() => (player.pace = key === 'standard' ? undefined : (key as Pace))}
+      >
+        {p.emoji}
+        {p.label}
+      </button>
+    {/each}
+    <small>{PACES[player.pace ?? 'standard'].about} Checkpoints follow the pace too.</small>
+  </div>
   <label class="worlds">
     <input
       type="checkbox"
@@ -87,6 +152,14 @@
       onchange={(e) => (player.allWorlds = e.currentTarget.checked)}
     />
     Open every world for {player.name} <small>(normally a world opens when the one before it is finished)</small>
+  </label>
+  <label class="worlds">
+    <input
+      type="checkbox"
+      checked={player.askFeel !== false}
+      onchange={(e) => (player.askFeel = e.currentTarget.checked ? undefined : false)}
+    />
+    Ask {player.name} “How was that?” after each lesson <small>(one tap; it feeds the tune-up report below)</small>
   </label>
 
   <div class="kpis">
@@ -166,12 +239,73 @@
     </section>
   {/if}
 
+  <section class="card tune">
+    <h3>🔧 Tune-up: how the course fits {player.name}</h3>
+    {#if !tune.runs}
+      <p class="quiet">
+        Nothing logged yet. After a few days of practice, this shows where the course is too hard, too easy or unclear
+        for {player.name}, from their ratings and their answers to “How was that?”.
+      </p>
+    {:else}
+      <p class="feelings">
+        {[
+          `Last two weeks: ${tune.runs} lessons, reviews and challenges`,
+          `felt 😴 too easy ${tune.feel.easy}`,
+          `🙂 just right ${tune.feel.right}`,
+          `😵 too hard ${tune.feel.hard}`,
+          tune.feel.lost && `🤔 not sure what to do ${tune.feel.lost}`
+        ]
+          .filter(Boolean)
+          .join(' · ')}
+      </p>
+      {#if tune.suggest}
+        {@const s = tune.suggest}
+        <p class="suggest">
+          💡 Try the {PACES[s.pace].emoji} <b>{PACES[s.pace].label}</b> pace: {s.why}
+          <button onclick={() => (player.pace = s.pace === 'standard' ? undefined : s.pace)}>
+            Switch to {PACES[s.pace].label}
+          </button>
+        </p>
+      {/if}
+      <div class="spots">
+        {#each [{ title: '😵 Hard spots', list: tune.hard }, { title: '😴 Too easy', list: tune.easy }, { title: '🤔 Unclear, skipped or left', list: tune.unclear }] as group (group.title)}
+          {#if group.list.length}
+            <div>
+              <b>{group.title}</b>
+              <ul>
+                {#each group.list.slice(0, 5) as spot (spot.id)}<li>{spot.label} <small>{spot.why}</small></li>{/each}
+              </ul>
+            </div>
+          {/if}
+        {/each}
+      </div>
+    {/if}
+    <div class="copy">
+      <button onclick={copyReport}>📋 Copy tune-up report</button>
+      <small>
+        {copied === 'copied'
+          ? 'Copied! Paste it into your chat with Claude to tune the course.'
+          : 'Every player’s report and lesson log as text, to send back so the course can be tuned.'}
+      </small>
+    </div>
+    {#if copied === 'show'}
+      <textarea readonly rows="8" onfocus={(e) => e.currentTarget.select()}>{reportText}</textarea>
+    {/if}
+  </section>
+
   <div class="choice device">
     <span>Graphics on this device:</span>
     {#each GRAPHICS as [mode, name]}
       <button class:sel={graphics === mode} onclick={() => setGraphicsMode((graphics = mode))}>{name}</button>
     {/each}
-    <small>Auto uses 3D trophies and toys, and switches to flat pictures if this device is too slow for them.</small>
+    <small>
+      Auto uses 3D trophies and toys, and switches to flat pictures if this device is too slow for them.
+      {#if speed}
+        Last measured here: <b>{speed.fps} frames a second</b> ({speedWords(speed.fps)}).
+      {:else}
+        Open the 🏆 Trophies tab once to measure this device's 3D speed.
+      {/if}
+    </small>
   </div>
 
   <p class="facts">
@@ -366,6 +500,65 @@
   .day b {
     display: inline-block;
     min-width: 56px;
+  }
+  .quiet {
+    opacity: 0.75;
+    margin: 0;
+  }
+  .feelings {
+    margin: 0 0 8px;
+  }
+  .suggest {
+    background: #2a2617;
+    border: 2px solid #f2c14e;
+    border-radius: 12px;
+    padding: 8px 12px;
+    margin: 0 0 8px;
+  }
+  .suggest button,
+  .copy button {
+    margin-left: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 2px solid #f2c14e;
+    background: none;
+    color: #f2c14e;
+    font-weight: 700;
+  }
+  .copy button {
+    margin: 0 8px 0 0;
+  }
+  .spots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 4px 14px;
+  }
+  .spots ul {
+    margin: 4px 0 8px;
+    padding-left: 18px;
+  }
+  .spots small {
+    display: block;
+    opacity: 0.7;
+  }
+  .copy {
+    margin-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .copy small {
+    opacity: 0.75;
+  }
+  .tune textarea {
+    width: 100%;
+    margin-top: 8px;
+    box-sizing: border-box;
+    background: #14161c;
+    color: inherit;
+    border-radius: 10px;
+    font-size: 0.8rem;
   }
   .facts {
     opacity: 0.7;

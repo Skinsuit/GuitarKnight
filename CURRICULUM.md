@@ -533,13 +533,13 @@ _New skills: Barre gym: 4 strings at fret 5_
 
 # 🎺 Festival: Recital: Heralds & Angels
 
-_Hark! The Herald Angels Sing and Angels We Have Heard on High, from the first chords to the concert — with quizzes, tempo ladders, memory games, duets and a dress rehearsal._
+_Hark! The Herald Angels Sing and Angels We Have Heard on High, from the first chords to the concert. On the way: quizzes, tempo ladders, memory games, duets and a dress rehearsal._
 
 ### F.1 Meet the songs
 _New skills: Hark! The Herald Angels Sing ★, Angels We Have Heard on High ★_
 
 - Tip — Two songs, one concert: A few weeks to the recital — plenty of time if you play a little every day. Each lesson here mixes both songs and something different: chords, tunes, quizzes, games. Open each song in the Songs tab too: its 🏅 Practice room builds a Herald and an Angel as you master them.
-- Song: Hark! The Herald Angels Sing (chords) @ 70 — 🎯 Keep 🎼 Melody on and listen once, then strum along with one down-strum per beat.
+- Song: Hark! The Herald Angels Sing (chords) @ 70 — 🎯 Keep 🎼 Melody on and listen once. Then strum along: one down-strum on each beat.
 - Chord changes: G ↔ D every 2 beats @ 70 — 🎯 The most common change in both songs.
 - Song: Angels We Have Heard on High (chords) @ 70 — 🎯 Listen, then strum along. The ★ version has the easy Gloria.
 - Quiz: Angels We Have Heard on High — 4 of 6 right
@@ -573,7 +573,7 @@ _New skills: Am ↔ D7 change, Hark! The Herald Angels Sing ★★_
 - Chord changes: G ↔ Em every 2 beats @ 70 — 🎯 Lift and land together.
 - Chord changes: Am ↔ D7 every 2 beats @ 65 — 🎯 Both songs use this one.
 - Song: Hark! The Herald Angels Sing ★★ (chords) @ 75 — 🎯 Folk strum with Em and Am.
-- Song: Angels We Have Heard on High ★★★ (chords) @ 70 — 🎯 Two chords in almost every Gloria bar — look ahead!
+- Song: Angels We Have Heard on High ★★★ (chords) @ 70 — 🎯 Most Gloria bars have two chords. Look ahead!
 
 ### F.6 Jump in!
 - Tip — If you slip: Everyone slips sometimes, even on stage. The trick is to never stop: keep strumming the beat, find where the song is, and jump back in at the next chord. These games practise exactly that.
@@ -613,12 +613,12 @@ _New skills: Hark! The Herald Angels Sing ★★★★★, Angels We Have Heard 
 
 # ❄️ World 7: Frostfjord
 
-_Winter carols, from Jingle Bells to a fingerpicked Silent Night._
+_Winter carols, from Jingle Bells to Silent Night picked with your fingers._
 
 ### 7.1 G to G7
 _New skills: G ↔ G7 change, Jingle Bells ★_
 
-- 👀 Chord changes: G ↔ G7 every 4 beats @ 50 — 🎯 G7: take your finger off the high E string at fret 3, and press the high E string at fret 1 with your 1st finger instead. G7 wants to move on to C.
+- 👀 Chord changes: G ↔ G7 every 4 beats @ 50 — 🎯 G7 is G with one finger moved. Take your finger off the high E string at fret 3. Press the high E string at fret 1 with your 1st finger instead. G7 wants to move on to C.
 - 🤝 Chord changes: G ↔ G7 every 4 beats @ 60 — 🎯 Strum once on beat 1 with the app, then get ready for the next chord.
 - 🎸 Chord changes: G ↔ G7 every 4 beats @ 60 — 🎯 Just the click now. Change on beat 1: lift your fingers together, land them together.
 - 🎵 Song: Jingle Bells (chords) @ 80 — 🎯 Play along with the band. Keep going even if you miss a chord!

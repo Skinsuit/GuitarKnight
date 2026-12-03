@@ -22,6 +22,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 export type GraphicsMode = 'auto' | '3d' | '2d';
 const SETTING_KEY = 'guitarknight.graphics';
 const SLOW_KEY = 'guitarknight.slow3d';
+const SPEED_KEY = 'guitarknight.speed3d';
 const WEEK = 7 * 86_400_000;
 
 /** The device's graphics setting. */
@@ -84,6 +85,24 @@ export function glowTexture(): CanvasTexture {
   glowTex = new CanvasTexture(c);
   glowTex.colorSpace = SRGBColorSpace;
   return glowTex;
+}
+
+/** The last 3D speed measured on this device: frames a second, and when. */
+export function lastSpeed(): { fps: number; at: number } | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(SPEED_KEY) ?? 'null');
+    return v && typeof v.fps === 'number' ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+/** How a speed feels, in words for grown-ups. */
+export function speedWords(fps: number): string {
+  if (fps >= 50) return 'smooth';
+  if (fps >= 30) return 'fine';
+  if (fps >= 24) return 'a little slow';
+  return 'too slow (Auto uses flat pictures)';
 }
 
 export interface StageOptions {
@@ -171,15 +190,23 @@ export class Stage {
     loop();
   }
 
-  /** The speed watchdog: after a short warm-up, if frames take too long, give up on 3D (auto mode only). */
+  /**
+   * The speed watchdog: after a short warm-up, the frame time is measured and remembered for the
+   * grown-ups' page; if frames take too long, give up on 3D (auto mode only).
+   */
   private watch(dt: number): void {
-    if (this.judged || graphicsMode() !== 'auto') return;
+    if (this.judged) return;
     this.times.push(dt);
     if (this.times.length < 100) return;
     this.judged = true;
     const settled = this.times.slice(20).sort((a, b) => a - b);
     const median = settled[Math.floor(settled.length / 2)];
-    if (median > 1 / 24) {
+    try {
+      localStorage.setItem(SPEED_KEY, JSON.stringify({ fps: Math.round(1 / median), at: Date.now() }));
+    } catch {
+      /* storage blocked */
+    }
+    if (median > 1 / 24 && graphicsMode() === 'auto') {
       try {
         localStorage.setItem(SLOW_KEY, String(Date.now()));
       } catch {

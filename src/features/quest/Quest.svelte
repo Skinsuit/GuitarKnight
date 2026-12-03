@@ -13,6 +13,7 @@
     type Unit
   } from '../../content/curriculum';
   import { buildReview, finishReview, practiceSteps } from '../../learning/review';
+  import { pacedSteps } from '../../learning/pace';
   import { DEFAULT_GOAL, dailyPlan, markDone, stillLearning, type PlanKind } from '../../learning/dailyPlan';
   import { readiness } from '../../learning/songLibrary';
   import { infoFor, skillOf } from '../../content/skillMap';
@@ -132,7 +133,7 @@
   function openWorldReview(unitId: string) {
     const unit = UNITS.find((u) => u.id === unitId)!;
     const due = new Set(dueIn(unit));
-    const r = buildReview(P, SKILL_MAP, Date.now(), (id) => due.has(id));
+    const r = buildReview(P, SKILL_MAP, Date.now(), (id) => due.has(id), profile.pace);
     if (r) view = { name: 'review', steps: r.steps, title: `✨ ${unit.title}: review stone` };
     else {
       const [only] = [...due];
@@ -141,7 +142,7 @@
           name: 'extra',
           kind: 'practise',
           title: `✨ ${unit.title}: review stone`,
-          steps: practiceSteps(P, SKILL_MAP, [only])
+          steps: practiceSteps(P, SKILL_MAP, [only], Date.now(), profile.pace)
         };
     }
   }
@@ -150,7 +151,7 @@
   function startFresh() {
     P.placement = { when: Date.now(), experienced: false, lesson: ALL_LESSONS[0].id };
   }
-  const review = $derived(buildReview(P, SKILL_MAP));
+  const review = $derived(buildReview(P, SKILL_MAP, Date.now(), undefined, profile.pace));
 
   // Today's plan (learning/dailyPlan.ts): warm-up, keep going on new skills, next lesson, a song.
   const lessonOrder = ALL_LESSONS.map((l) => l.id);
@@ -175,23 +176,31 @@
   function openItem(kind: PlanKind) {
     if (kind === 'warmup' && review) view = { name: 'review', steps: review.steps };
     else if (kind === 'practise' && keepGoing.length)
-      view = { name: 'extra', kind, title: '💪 Keep going', steps: practiceSteps(P, SKILL_MAP, keepGoing) };
+      view = {
+        name: 'extra',
+        kind,
+        title: '💪 Keep going',
+        steps: practiceSteps(P, SKILL_MAP, keepGoing, Date.now(), profile.pace)
+      };
     else if (kind === 'lesson' && next) view = { name: 'lesson', lesson: next };
     else if (kind === 'song' && readySong)
       view = {
         name: 'extra',
         kind,
         title: `🎵 ${readySong.title}`,
-        steps: [
-          {
-            type: 'song',
-            title: `Play: ${readySong.title}`,
-            song: readySong.title,
-            mode: 'chords',
-            bpm: arrangement(readySong, 0).practiceTempo,
-            goal: 'You know every chord and strum in this one. All the way through!'
-          }
-        ]
+        steps: pacedSteps(
+          [
+            {
+              type: 'song',
+              title: `Play: ${readySong.title}`,
+              song: readySong.title,
+              mode: 'chords',
+              bpm: arrangement(readySong, 0).practiceTempo,
+              goal: 'You know every chord and strum in this one. All the way through!'
+            }
+          ],
+          profile.pace
+        )
       };
   }
   function finishExtra(kind: 'practise' | 'song', title: string) {
@@ -264,7 +273,9 @@
   <Lesson
     title={l.title}
     subtitle="{where(l.unit)} · {l.unit.title}"
-    steps={l.steps}
+    steps={pacedSteps(l.steps, profile.pace)}
+    logAs={l.id}
+    ask
     onfinish={() => finishLesson(l)}
     onskip={() => skipLesson(l)}
     onexit={() => (view = { name: 'map' })}
@@ -274,8 +285,10 @@
   <Lesson
     title="🏆 {u.title} — test"
     subtitle="Pass it to complete the whole unit"
-    steps={u.test}
+    steps={pacedSteps(u.test, profile.pace)}
     isTest
+    logAs="checkpoint:{u.id}"
+    ask
     onfinish={(result) => finishTest(u, result)}
     onexit={() => (view = { name: 'map' })}
   />
@@ -287,6 +300,7 @@
       ? 'New skills, on your own, until they reach their target'
       : 'A song you are ready for'}
     steps={v.steps}
+    logAs={v.kind}
     onfinish={() => finishExtra(v.kind, v.title)}
     onexit={() => (view = { name: 'map' })}
   />
@@ -299,6 +313,7 @@
     title={view.title ?? '🔁 Warm-up review'}
     subtitle="Skills that are due for practice, mixed up"
     steps={view.steps}
+    logAs="review"
     onfinish={finishWarmUp}
     onexit={() => (view = { name: 'map' })}
   />

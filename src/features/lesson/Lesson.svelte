@@ -7,12 +7,18 @@
   // mastery, the next review date and the adaptive tempo. A run that had to stop can be tried again a
   // little slower. A step starts at the player's comfortable tempo if this skill was a struggle last
   // time. Time spent in the lesson is added to the player's practice minutes.
+  //
+  // Every run is written to the lesson log (learning/lessonLog.ts): time, ratings, retries and how it
+  // ended. Quest lessons, checkpoints and practice-room challenges end with a one-tap "How was that?"
+  // (too easy, just right, too hard, and "I wasn't sure what to do") for the grown-ups' tune-up report.
   import { onDestroy, untrack } from 'svelte';
   import { session } from '../../app/session.svelte.js';
   import { library } from '../../content/songs';
   import { allSongs, skillOf } from '../../content/skillMap';
   import { measureUnit, stepSkills, targetText } from '../../learning/skills';
   import { RATINGS, cpmToBpm, lessonStart, logMinutes, recordRun } from '../../learning/skillState';
+  import { pacedSkill } from '../../learning/pace';
+  import { FEELS, logLesson, type Feel } from '../../learning/lessonLog';
   import { emptyProgress, type Rating } from '../../storage/saveData';
   import Tuner from '../practice/Tuner.svelte';
   import Metronome from '../practice/Metronome.svelte';
@@ -50,8 +56,23 @@
     onfinish: (result: { passed: boolean; missed: string[] }) => void;
     onskip?: () => void;
     onexit: () => void;
+    /** The lesson log's id for this run ("mv3", "checkpoint:woods", "review", ...); not logged without one. */
+    logAs?: string;
+    /** Ask "How was that?" at the end. */
+    ask?: boolean;
   }
-  let { title, subtitle, steps, isTest = false, backLabel = 'Quest', onfinish, onskip, onexit }: Props = $props();
+  let {
+    title,
+    subtitle,
+    steps,
+    isTest = false,
+    backLabel = 'Quest',
+    onfinish,
+    onskip,
+    onexit,
+    logAs,
+    ask = false
+  }: Props = $props();
   const songs = allSongs();
   let i = $state(0);
   let done = $state(untrack(() => steps.map(() => false)));
@@ -64,6 +85,13 @@
   let retry = $state<{ rating: Rating; tempo: number | null } | null>(null); // the "try again?" offer
   // Checkpoints: whether each step was passed (clean, at the test's tempo). Steps with nothing to rate pass.
   let passed = $state(untrack(() => steps.map(() => true)));
+  // For the lesson log: every rating given, the retries, and the finished result waiting for "How was that?"
+  const opened = Date.now();
+  const ratings: Rating[] = [];
+  let retries = 0;
+  let logged = false;
+  let asking = $state<{ passed: boolean; missed: string[] } | null>(null);
+  let lost = $state(false);
 
   const step = $derived(steps[i]);
   /** The pattern parts this lesson has, in order (none for older-style lessons). */
@@ -75,7 +103,9 @@
 
   // The skills this step practises; the first is the one its rating measures.
   const skills = $derived(stepSkills(step, songs));
-  const main = $derived(skills.length ? skillOf(skills[0]) : null);
+  // targets at the player's pace (the steps' tempos are paced by whoever starts the lesson)
+  const pace = $derived(session.profile?.pace);
+  const main = $derived(skills.length ? pacedSkill(skillOf(skills[0]), pace) : null);
   const record = $derived(main ? session.profile?.progress?.skills?.[main.id] : undefined);
 
   /** The step's own measure: its tempo, or changes a minute for a chord-change drill. Ladders set their own. */
@@ -113,13 +143,48 @@
     slower = null;
     resetStep();
     const next = done.findIndex((d) => !d);
-    if (next === -1)
-      onfinish({ passed: passed.every(Boolean), missed: steps.filter((_, k) => !passed[k]).map((s) => s.title) });
-    else i = next;
+    if (next === -1) {
+      const result = { passed: passed.every(Boolean), missed: steps.filter((_, k) => !passed[k]).map((s) => s.title) };
+      if (ask && session.profile?.askFeel !== false) asking = result;
+      else finish(result);
+    } else i = next;
+  }
+
+  function finish(result: { passed: boolean; missed: string[] }, feel?: Feel) {
+    writeLog(isTest ? (result.passed ? 'passed' : 'notyet') : 'done', feel);
+    onfinish(result);
+  }
+  function skip() {
+    writeLog('skipped');
+    onskip?.();
+  }
+
+  /** Minutes on screen so far. */
+  function minutesSoFar(): number {
+    return (activeMs + (since != null ? performance.now() - since : 0)) / 60_000;
+  }
+  function writeLog(end: 'done' | 'skipped' | 'left' | 'passed' | 'notyet', feel?: Feel) {
+    if (logged || !logAs || !session.profile) return;
+    logged = true;
+    if (!session.profile.progress) session.profile.progress = emptyProgress();
+    const p = session.profile.pace;
+    logLesson(session.profile.progress, {
+      id: logAs,
+      title,
+      t: opened,
+      min: Math.round(Math.min(30, minutesSoFar()) * 10) / 10,
+      end,
+      r: [...ratings],
+      ...(retries ? { again: retries } : {}),
+      ...(feel ? { feel } : {}),
+      ...(feel && lost ? { lost: true } : {}),
+      ...(p && p !== 'standard' ? { pace: p } : {})
+    });
   }
 
   /** The player's rating (or null for steps with nothing to rate). */
   function rate(r: Rating | null) {
+    if (r != null && main) ratings.push(r);
     const value = played ?? start?.measure ?? undefined;
     // a checkpoint step passes only when clean and at least as fast as the test asks
     if (r != null && main) passed[i] = r === 3 && (start == null || (value ?? 0) >= start.own - 0.01);
@@ -127,7 +192,7 @@
       if (!session.profile.progress) session.profile.progress = emptyProgress();
       const now = Date.now();
       for (const id of skills) {
-        const skill = skillOf(id);
+        const skill = pacedSkill(skillOf(id), pace);
         const measured = skill.target.measure === main.target.measure ? value : undefined;
         recordRun(session.profile.progress, skill, r, measured, now, micScore ?? undefined);
       }
@@ -146,6 +211,7 @@
     markDone();
   }
   function tryAgain() {
+    retries++;
     if (retry?.tempo != null) slower = retry.tempo;
     resetStep();
     attempt++;
@@ -169,6 +235,7 @@
     } else if (!document.hidden && since == null) since = performance.now();
   }
   onDestroy(() => {
+    writeLog('left'); // only if it didn't finish or skip
     if (since != null) activeMs += performance.now() - since;
     if (session.profile) logMinutes(session.profile, Math.min(30, activeMs / 60_000));
   });
@@ -182,7 +249,7 @@
     <small>{subtitle}</small>
     <h2>{title}</h2>
   </div>
-  {#if onskip}<button class="ghost" onclick={onskip}>{isTest ? 'Give up' : 'Skip lesson ⏭'}</button>{/if}
+  {#if onskip}<button class="ghost" onclick={skip}>{isTest ? 'Give up' : 'Skip lesson ⏭'}</button>{/if}
 </div>
 
 {#if parts.length > 1}
@@ -297,8 +364,21 @@
 </div>
 
 <div class="foot">
-  {#if reached}<p class="yay">Goal reached! 🎉</p>{/if}
-  {#if retry}
+  {#if reached && !asking}<p class="yay">Goal reached! 🎉</p>{/if}
+  {#if asking}
+    {@const result = asking}
+    <div class="feel">
+      <p class="ask">All done! How was that?</p>
+      <div class="rate">
+        {#each FEELS as f (f.feel)}
+          <button class="f-{f.feel}" onclick={() => finish(result, f.feel)}><span>{f.emoji}</span>{f.label}</button>
+        {/each}
+      </div>
+      <button class="lost" class:on={lost} aria-pressed={lost} onclick={() => (lost = !lost)}>
+        🤔 I wasn't sure what to do
+      </button>
+    </div>
+  {:else if retry}
     <div class="retry">
       <p>
         {retry.rating === 1 ? 'That happens to everyone — it is how practice works!' : 'Nearly there!'}
@@ -561,6 +641,36 @@
     background: none;
     border: 2px solid #444;
     flex-direction: row;
+  }
+  .rate .f-easy {
+    background: #3a6ea5;
+    color: #fff;
+  }
+  .rate .f-right {
+    background: #3bb273;
+    color: #fff;
+  }
+  .rate .f-hard {
+    background: #b5523b;
+    color: #fff;
+  }
+  .feel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .lost {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 2px solid #444;
+    background: none;
+    color: inherit;
+    font-weight: 700;
+  }
+  .lost.on {
+    border-color: #f2c14e;
+    color: #f2c14e;
   }
   .retry {
     display: flex;

@@ -1,7 +1,7 @@
 // End-to-end: the learning engine — the lesson pattern and ratings, the slower retry, checkpoints,
 // the placement check, today's plan, the song list's sorting and filters, and the grown-ups' page.
 import { expect, test, type Page } from '@playwright/test';
-import { listView, startAs, tap, watchErrors } from './helpers';
+import { howWasIt, listView, startAs, tap, watchErrors } from './helpers';
 
 /** The first player's saved skill records. */
 const skills = (page: Page) =>
@@ -49,10 +49,12 @@ test('a checkpoint passes only when every part is clean; otherwise "not yet"', a
   await expect(page.locator('.checkpoint')).toBeVisible();
   await page.locator('.rate .r2').click(); // a few slips on the first part
   while (await page.locator('.rate .r3').count()) await page.locator('.rate .r3').click();
+  await howWasIt(page, 'Too hard');
   await expect(page.locator('.reward h2')).toContainText('Not yet');
   await expect(page.locator('.missed li')).toHaveCount(1);
   await tap(page, /Try the checkpoint again/);
   while (await page.locator('.rate .r3').count()) await page.locator('.rate .r3').click();
+  await howWasIt(page);
   await expect(page.locator('.reward h2')).toContainText('passed');
   expect(errors).toEqual([]);
 });
@@ -88,6 +90,7 @@ test("today's plan starts with the first lesson, ticks it off, and offers the ne
   await expect(page.locator('.plan .item.lesson')).toContainText('Hello, guitar');
   await page.locator('.plan .item.lesson').click();
   while (await page.locator('.foot .nail').count()) await page.locator('.foot .nail').click();
+  await howWasIt(page);
   await tap(page, /Back to the quest/);
   await expect(page.locator('.plan .item.lesson.done')).toContainText('Hello, guitar');
   await expect(page.locator('.plan .more')).toContainText('C to G'); // the next lesson, as a bonus
@@ -123,6 +126,11 @@ test('the grown-ups page shows practice and skills for each player', async ({ pa
   await expect(page.locator('.help').first()).toContainText('Had to stop last time');
   await page.locator('.goal button', { hasText: '20 min' }).click();
   await expect(page.locator('.goal button.sel')).toHaveText('20 min');
+  // the tune-up card: the lesson left part-way, with two stops, shows as a hard spot
+  await expect(page.locator('.tune')).toContainText('Meadowvale: C to G');
+  await page.locator('.pace button', { hasText: 'Gentle' }).click();
+  await expect(page.locator('.pace button.sel')).toContainText('Gentle');
+  await expect(page.locator('.pace small')).toContainText('15% lower');
   await tap(page, /Player 2/);
   await expect(page.getByText('No skills practised yet')).toBeVisible();
   await tap(page, /Players/);
