@@ -26,6 +26,7 @@
   import { BUILDS, PARTS_PER_BUILD, awardPart, chooseBuild } from '../../rewards/builds';
   import { emptyProgress, type Profile } from '../../storage/saveData';
   import BuildView from '../../ui/BuildView.svelte';
+  import ToyView from '../../ui/three/ToyView.svelte';
   import Lesson from '../lesson/Lesson.svelte';
   import Placement from '../placement/Placement.svelte';
   import SongRoom from '../songs/SongRoom.svelte';
@@ -326,12 +327,12 @@
     {/if}
     {#each view.finished as k}
       <div class="done-build">
-        <BuildView kind={k} size={200} ghost={false} />
+        <ToyView kind={k} size={200} />
         <p class="big">You finished your {BUILDS[k].name}! {BUILDS[k].emoji}</p>
       </div>
     {/each}
     {#if P.build}
-      <BuildView kind={P.build.kind} parts={P.build.parts} newest={view.parts > 0} size={220} />
+      <ToyView kind={P.build.kind} parts={P.build.parts} fresh={Math.min(view.parts, P.build.parts)} size={220} />
       <p>{BUILDS[P.build.kind].name}: {P.build.parts} / {PARTS_PER_BUILD} parts</p>
     {:else}
       <p>Pick something new to build — your {P.bank} saved {P.bank === 1 ? 'part goes' : 'parts go'} into it!</p>

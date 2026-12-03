@@ -5,7 +5,7 @@ drawn as an illustrated map the player's avatar walks across, from first chords 
 one new thing per lesson (watch, play with help, play on your own, then use it in a real song), a
 song library with a backing band, sheet music and tab, a tuner, a
 rhythm trainer, an ear-training game, practice rooms that build a character for each song mastered,
-a trophy room, and a notation editor for writing songs. Everything stays on the device; it works
+a 3D trophy hall of cups, statues and toys earned by mastery, and a notation editor for writing songs. Everything stays on the device; it works
 offline and installs to a tablet's home screen.
 
 Underneath is a learning engine: every skill the course teaches is tracked against a clear target,

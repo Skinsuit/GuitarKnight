@@ -6,6 +6,7 @@
   import { skillOf } from '../../content/skillMap';
   import { playerReport } from '../../learning/report';
   import { DEFAULT_GOAL, GOALS } from '../../learning/dailyPlan';
+  import { graphicsMode, setGraphicsMode, type GraphicsMode } from '../../ui/three/stage';
   import { KIND_LABEL, type SkillKind } from '../../learning/skills';
   import { STATUS_LABEL, type SkillStatus } from '../../learning/skillState';
   import type { Profile } from '../../storage/saveData';
@@ -14,6 +15,12 @@
 
   let { profiles, onclose }: { profiles: Profile[]; onclose: () => void } = $props();
   let chosen = $state(0);
+  let graphics = $state<GraphicsMode>(graphicsMode());
+  const GRAPHICS: [GraphicsMode, string][] = [
+    ['auto', 'Auto'],
+    ['3d', '3D'],
+    ['2d', 'Flat (2D)']
+  ];
   const player = $derived(profiles[Math.min(chosen, profiles.length - 1)]);
   const report = $derived(playerReport(player.progress, skillOf));
   const lessonsDone = $derived(ALL_LESSONS.filter((l) => player.progress?.lessons[l.id] === 'done').length);
@@ -159,6 +166,14 @@
     </section>
   {/if}
 
+  <div class="choice device">
+    <span>Graphics on this device:</span>
+    {#each GRAPHICS as [mode, name]}
+      <button class:sel={graphics === mode} onclick={() => setGraphicsMode((graphics = mode))}>{name}</button>
+    {/each}
+    <small>Auto uses 3D trophies and toys, and switches to flat pictures if this device is too slow for them.</small>
+  </div>
+
   <p class="facts">
     {[
       `${lessonsDone} of ${ALL_LESSONS.length} quest lessons done`,
@@ -216,13 +231,15 @@
   .worlds small {
     opacity: 0.7;
   }
-  .goal {
+  .goal,
+  .choice {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px 8px;
   }
-  .goal button {
+  .goal button,
+  .choice button {
     padding: 6px 14px;
     border-radius: 999px;
     border: 2px solid #2c303b;
@@ -230,11 +247,13 @@
     color: inherit;
     font-size: 0.95rem;
   }
-  .goal button.sel {
+  .goal button.sel,
+  .choice button.sel {
     border-color: #f2c14e;
     color: #f2c14e;
   }
-  .goal small {
+  .goal small,
+  .choice small {
     opacity: 0.7;
     flex-basis: 100%;
   }

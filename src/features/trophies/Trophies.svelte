@@ -1,101 +1,147 @@
 <script lang="ts">
-  // The player's trophy room: song characters (mastered and in progress), finished builds,
-  // the build in progress, and unit-test trophies.
+  // The Trophies tab: the player's trophy hall. Cups for the worlds, statues of song characters and
+  // the builds from the workshop, in gold, silver or bronze (learning/trophyCase.ts decides). Shown as
+  // the 3D hall (TrophyHall.svelte), or as flat shelves on devices without 3D, set to 2D, or too slow.
   import BuildView from '../../ui/BuildView.svelte';
-  import { BUILDS, PARTS_PER_BUILD } from '../../rewards/builds';
+  import TrophyHall from './TrophyHall.svelte';
+  import { toyName } from './names';
   import { CHARACTERS } from '../../rewards/characters';
-  import { songChallenges, countDone, partsFor } from '../../learning/mastery';
+  import { songChallenges, countDone } from '../../learning/mastery';
+  import { medalCount, trophyShelves, type Hero, type Trophy } from '../../learning/trophyCase';
   import { UNITS } from '../../content/curriculum';
+  import { infoFor } from '../../content/skillMap';
   import { library } from '../../content/songs';
   import { loadMySongs } from '../../storage/mySongs';
-
+  import { setGraphicsMode, use3D } from '../../ui/three/stage';
   import { emptyProgress, type Profile } from '../../storage/saveData';
 
   let { profile }: { profile: Profile } = $props();
   const P = $derived(profile.progress ?? emptyProgress());
   const songs = [...loadMySongs(), ...library];
+  const worlds = UNITS.filter((u) => u.world !== 'bonus');
 
-  // One entry per song the player has started mastering, mastered first.
-  const heroes = $derived(
-    Object.entries(P.mastery ?? {})
-      .map(([id, m]) => {
-        const song = songs.find((s) => s.id === id);
-        const challenges = song ? songChallenges(song) : null;
-        const total = challenges?.length ?? m.total ?? 1;
-        const done = challenges ? countDone(m, challenges) : Object.keys(m.done).length;
-        return { id, m, title: song?.title ?? m.title, done, total, parts: partsFor(done, total) };
-      })
-      .filter((h) => h.done > 0)
-      .sort((a, b) => (b.m.mastered ?? 0) - (a.m.mastered ?? 0) || b.done / b.total - a.done / a.total)
+  /** Every song the player has started mastering. */
+  const heroes = $derived<Hero[]>(
+    Object.entries(P.mastery ?? {}).map(([id, m]) => {
+      const song = songs.find((s) => s.id === id);
+      const challenges = song ? songChallenges(song) : null;
+      return {
+        songId: id,
+        title: song?.title ?? m.title,
+        character: m.character,
+        done: challenges ? countDone(m, challenges) : Object.keys(m.done).length,
+        total: challenges?.length ?? m.total ?? 1,
+        mastered: !!m.mastered
+      };
+    })
   );
+  /** A song's statue stands on the shelf of the world that plays it first (or in free play). */
+  function shelfOfSong(songId: string): string | null {
+    const song = library.find((s) => s.id === songId);
+    const w = song ? infoFor(song).world : null;
+    return w == null ? null : (worlds[w]?.id ?? null);
+  }
+  const shelves = $derived(trophyShelves(UNITS, P, heroes, shelfOfSong));
+  const medals = $derived(medalCount(shelves));
+  const anything = $derived(shelves.some((s) => s.trophies.length));
+  /** Rebuild the 3D hall when what is on the shelves changes. */
+  const key = $derived(JSON.stringify(shelves.map((s) => s.trophies)));
 
-  const finishedBuilds = $derived(P.gallery ?? []);
-  const unitTrophies = $derived(UNITS.filter((u) => P.tests?.[u.id]));
-  const empty = $derived(!heroes.length && !finishedBuilds.length && !P.build?.parts && !unitTrophies.length);
+  let threeD = $state(use3D());
+  function choose(mode: '3d' | '2d') {
+    setGraphicsMode(mode);
+    threeD = mode === '3d' && use3D();
+  }
+  const MEDAL_EMOJI = { gold: '🥇', silver: '🥈', bronze: '🥉' };
+  const label = (t: Trophy) =>
+    t.kind === 'toy' ? toyName(t) : t.kind === 'statue' ? `${CHARACTERS[t.character]?.emoji} ${t.title}` : t.title;
 </script>
 
 <section>
-  <h2>🏆 {profile.name}'s trophy room</h2>
+  <div class="head">
+    <h2>🏆 {profile.name}'s trophy hall</h2>
+    <span class="medals" aria-label="Medals">
+      🥇 {medals.gold} · 🥈 {medals.silver} · 🥉 {medals.bronze}
+    </span>
+    <span class="views">
+      <button class:sel={threeD} onclick={() => choose('3d')}>✨ 3D</button>
+      <button class:sel={!threeD} onclick={() => choose('2d')}>🖼️ Flat</button>
+    </span>
+  </div>
 
-  {#if empty}
+  {#if !anything}
     <p class="empty">
-      Nothing here yet! Finish Quest lessons to build robots and rockets, and open a song's <b>🏅 Practice room</b> to build
-      its character.
+      The shelves are waiting! Pass a world's checkpoint for a gold cup, open a song's <b>🏅 Practice room</b> to win a statue
+      of its character, and finish Quest lessons to build robots and rockets in the workshop.
     </p>
   {/if}
 
-  {#if heroes.length}
-    <h3>🎵 Song heroes</h3>
-    <div class="shelf">
-      {#each heroes as h}
-        <div class="item" class:gold={!!h.m.mastered}>
-          <BuildView kind={h.m.character} parts={h.parts} size={130} ghost={!h.m.mastered} />
-          <b>{CHARACTERS[h.m.character].emoji} {CHARACTERS[h.m.character].name}</b>
-          <span>{h.title}</span>
-          <small>
-            {h.m.mastered
-              ? `🏆 Mastered ${new Date(h.m.mastered).toLocaleDateString()}`
-              : `${h.done} of ${h.total} challenges`}
-          </small>
-        </div>
-      {/each}
-    </div>
-  {/if}
-
-  {#if finishedBuilds.length || P.build}
-    <h3>🔧 Builds</h3>
-    <div class="shelf">
-      {#each finishedBuilds as k, i}
-        <div class="item gold">
-          <BuildView kind={k} size={130} ghost={false} />
-          <b>{BUILDS[k].emoji} {BUILDS[k].name}</b>
-          <small>Finished build #{i + 1}</small>
-        </div>
-      {/each}
-      {#if P.build}
-        <div class="item">
-          <BuildView kind={P.build.kind} parts={P.build.parts} size={130} />
-          <b>{BUILDS[P.build.kind].emoji} {BUILDS[P.build.kind].name}</b>
-          <small>Being built: {P.build.parts} / {PARTS_PER_BUILD} parts</small>
-        </div>
-      {/if}
-    </div>
-  {/if}
-
-  {#if unitTrophies.length}
-    <h3>🥇 Unit tests passed</h3>
-    <div class="cups">
-      {#each unitTrophies as u}<span>🏆 {u.emoji} {u.title}</span>{/each}
-    </div>
+  {#if threeD}
+    {#key key}
+      <TrophyHall {shelves} onfallback={() => (threeD = false)} />
+    {/key}
+  {:else}
+    {#each shelves.filter((s) => s.trophies.length) as s (s.id)}
+      <h3>{s.emoji} {s.title}</h3>
+      <div class="shelf">
+        {#each s.trophies as t}
+          <div class="item {t.kind === 'toy' ? (t.finished ? 'gold' : '') : t.medal}">
+            {#if t.kind === 'cup'}
+              <span class="cup">{t.medal === 'gold' ? '🏆' : MEDAL_EMOJI[t.medal]}</span>
+            {:else if t.kind === 'statue'}
+              <BuildView kind={t.character} size={120} ghost={false} />
+            {:else}
+              <BuildView kind={t.build} parts={t.parts} size={120} />
+            {/if}
+            <b>{label(t)}</b>
+            <small>
+              {t.kind === 'toy'
+                ? t.finished
+                  ? 'Finished build'
+                  : `${t.parts} of 12 parts${t.song ? ' · on its way to a statue' : ''}`
+                : `${MEDAL_EMOJI[t.medal]} ${t.how}`}
+            </small>
+          </div>
+        {/each}
+      </div>
+    {/each}
   {/if}
 </section>
 
 <style>
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin-bottom: 10px;
+  }
   h2 {
-    margin: 6px 0 10px;
+    margin: 6px 0;
+    flex: 1;
   }
   h3 {
     margin: 20px 0 8px;
+  }
+  .medals {
+    font-weight: 800;
+    font-size: 1.1rem;
+  }
+  .views {
+    display: flex;
+    gap: 6px;
+  }
+  .views button {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 2px solid #2c303b;
+    background: none;
+    color: inherit;
+    font-weight: 700;
+  }
+  .views button.sel {
+    border-color: #f2c14e;
+    color: #f2c14e;
   }
   .empty {
     background: #1f222b;
@@ -105,7 +151,7 @@
   }
   .shelf {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
     gap: 12px;
   }
   .item {
@@ -123,20 +169,17 @@
     border-color: #f2c14e;
     background: linear-gradient(#2a2617, #1f222b);
   }
-  .item span {
-    opacity: 0.8;
+  .item.silver {
+    border-color: #c8ced6;
+  }
+  .item.bronze {
+    border-color: #cd7f32;
   }
   .item small {
-    opacity: 0.6;
+    opacity: 0.7;
   }
-  .cups {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .cups span {
-    background: #1f222b;
-    padding: 8px 12px;
-    border-radius: 999px;
+  .cup {
+    font-size: 4.5rem;
+    line-height: 1.2;
   }
 </style>
