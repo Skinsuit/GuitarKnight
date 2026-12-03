@@ -6,7 +6,8 @@ progress in the browser's `localStorage`.
 
 It is written in **TypeScript** with **Svelte 5** components and built with **Vite**. Sound is made
 live with the Web Audio API (no audio files), and the microphone is analysed on the device with the
-`pitchy` pitch detector. Nothing is ever sent anywhere.
+`pitchy` pitch detector. The trophy hall and the reward toys are drawn in 3D with **three.js**. Nothing
+is ever sent anywhere.
 
 ## The layers
 
@@ -15,7 +16,7 @@ Code is arranged in layers. A layer may use the layers below it, never the ones 
 ```
 features/   screens: quest map, lessons, practice tools, songs, editor, trophies, players, placement, grown-ups
 ui/         shared drawing pieces: staff notation, chord boxes, reward figures, the barre switch, small charts,
-            the world map's layout and scenery (ui/map)
+            the world map's layout and scenery (ui/map), the 3D stage, toys and trophies (ui/three)
 content/    the course, the built-in songs and the course's skill map, as data
 learning/   the learning engine: skills, ratings, reviews, adaptive tempo, placement, mic-check scoring,
             the grown-ups' report; plus song workouts and practice-room challenges
@@ -57,6 +58,10 @@ be unit-tested thoroughly.
 | Change the microphone checks        | `src/learning/micChecks.ts` (scoring), `src/audio/onsets.ts`, `micListener.ts`  |
 | Change the grown-ups' page          | `src/learning/report.ts` (the numbers), `src/features/parents/`                 |
 | Change how a song workout is built  | `src/learning/songWorkout.ts`                                                   |
+| Change which trophies are earned    | `src/learning/trophyCase.ts`                                                    |
+| Change the 3D trophy hall           | `src/features/trophies/TrophyHall.svelte`; flat view `Trophies.svelte`          |
+| Change a 3D toy, cup or statue      | `src/ui/three/toys.ts`, `trophyModels.ts`; shapes `shapes.ts`                   |
+| Change 3D speed checks or fallback  | `src/ui/three/stage.ts`                                                         |
 | Change a screen                     | `src/features/<area>/`                                                          |
 
 ## Key ideas
@@ -121,6 +126,34 @@ to do. A "📜 List" view shows the same quest as a plain list.
 A **checkpoint** passes only when every part is rated clean at its own tempo; otherwise the player sees
 "not yet" and what to practise. When the course is rewritten, `placeFromSkills` carries players'
 progress over through their skills (old lessons' skills come from the frozen `content/legacy.ts`).
+
+### The 3D trophy hall and toys
+
+The Trophies tab is a hall of spotlit shelves (`features/trophies/TrophyHall.svelte`), one per world,
+then free play and the workshop. What stands on them is decided by `learning/trophyCase.ts` (pure and
+tested), and only mastery earns it:
+
+- a **cup** per world: gold when its checkpoint is passed, silver when every lesson is dealt with,
+  bronze at half;
+- a **statue** of each song's character, on the shelf of the world that plays the song first: gold when
+  the song is mastered, silver at two thirds of its practice-room challenges, bronze at a third;
+- the **workshop**: finished builds, the build in progress, and song characters still short of a statue.
+
+Everything is a chunky low-poly toy made from simple shapes in code (`ui/three/`), no model files. Each
+build and song character is 12 parts named as in `rewards/`, so the 3D toy (`toys.ts`) and the 2D figure
+(`ui/BuildView.svelte`) always agree (a new build or character needs a toy in both; a test checks);
+a statue is the same toy merged into one metal mesh. Metal shines
+from a soft studio reflection rather than real-time lights. `ui/three/ToyView.svelte` shows one toy
+turning, with new parts flying in and snapping on; it is used for rewards and in the practice rooms.
+Kids swipe or tap the arrows to walk along the shelves, tap a trophy (or its name) to step up to it,
+and drag to spin it.
+
+To keep iPads cool, `ui/three/stage.ts` caps the drawing resolution, stops drawing when the canvas is
+off screen or the app is hidden, and watches the frame time for the first hundred frames: if a device
+on "Auto" can't keep up, the screen switches to its 2D view and the device is remembered as slow for a
+week. Devices without WebGL get 2D straight away. A grown-up can choose Auto, 3D or Flat for each
+device on the grown-ups' page (stored in `localStorage`, not in the save file); the Trophies tab has
+the same switch. three.js adds about 150 KB (compressed) to the app.
 
 ### The learning engine
 

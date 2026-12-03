@@ -4,6 +4,7 @@
   import { untrack } from 'svelte';
   import Lesson from '../lesson/Lesson.svelte';
   import BuildView from '../../ui/BuildView.svelte';
+  import ToyView from '../../ui/three/ToyView.svelte';
   import { CHARACTERS, CHARACTER_PARTS } from '../../rewards/characters';
   import {
     songChallenges,
@@ -69,7 +70,7 @@
     {:else}
       <p>You'd already done this one — great practice!</p>
     {/if}
-    <BuildView kind={r.character} parts={r.parts} newest={r.parts > r.before} fresh={r.parts - r.before} size={220} />
+    <ToyView kind={r.character} parts={r.parts} fresh={Math.max(0, r.parts - r.before)} size={220} />
     <p>{r.done} of {r.total} challenges</p>
     {#if next}<button class="go" onclick={() => start(next)}>Next: {next.emoji} {next.title} →</button>{/if}
     <button class="ghost" onclick={() => (view = { name: 'room' })}>Back to the practice room</button>
@@ -82,7 +83,7 @@
 
   <div class="hero">
     <div class="char">
-      <BuildView kind={m.character} {parts} size={170} />
+      <ToyView kind={m.character} {parts} size={170} />
       <p>
         <b>{CHARACTERS[m.character].emoji} Your {CHARACTERS[m.character].name}</b> · {parts}/{CHARACTER_PARTS} parts
       </p>

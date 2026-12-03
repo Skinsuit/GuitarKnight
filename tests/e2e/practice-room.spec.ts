@@ -34,7 +34,8 @@ test('finishing practice-room challenges builds the song character and fills the
   await tap(page, /← Song/);
   await tap(page, /← Songs/);
   await tap(page, /Trophies/);
-  await expect(page.locator('section')).toContainText('2 of 13 challenges');
+  // not a statue yet (that takes a third of the challenges): the Angel waits in the workshop
+  await expect(page.locator('section')).toContainText('Angel · Angels We Have Heard');
   expect(errors).toEqual([]);
 });
 
