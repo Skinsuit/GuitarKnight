@@ -73,6 +73,14 @@
     {/each}
     <small>The Quest screen builds a plan that fits.</small>
   </div>
+  <label class="worlds">
+    <input
+      type="checkbox"
+      checked={!!player.allWorlds}
+      onchange={(e) => (player.allWorlds = e.currentTarget.checked)}
+    />
+    Open every world for {player.name} <small>(normally a world opens when the one before it is finished)</small>
+  </label>
 
   <div class="kpis">
     <div class="kpi"><b>{report.minutesThisWeek}</b><span>minutes this week</span></div>
@@ -204,6 +212,9 @@
   }
   .who button.sel {
     background: var(--c);
+  }
+  .worlds small {
+    opacity: 0.7;
   }
   .goal {
     display: flex;

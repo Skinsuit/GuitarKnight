@@ -38,15 +38,23 @@ interface Candidate {
 
 const lastRun = (rec: SkillRecord) => rec.runs.at(-1)?.t ?? 0;
 
-/** Today's warm-up, or null when the player has fewer than two skills to practise. */
-export function buildReview(progress: Progress, map: SkillMap, now = Date.now()): Review | null {
+/**
+ * Today's warm-up, or null when the player has fewer than two skills to practise. `only` narrows it to
+ * some skills (a world's review stone reviews just that world's skills).
+ */
+export function buildReview(
+  progress: Progress,
+  map: SkillMap,
+  now = Date.now(),
+  only: (skillId: string) => boolean = () => true
+): Review | null {
   const records = progress.skills ?? {};
   const today = dayKey(now);
   const order = [...map.skills.keys()];
   const candidates: Candidate[] = [];
   for (const [id, rec] of Object.entries(records)) {
     const skill = map.skills.get(id);
-    if (!skill || !map.steps.has(id)) continue;
+    if (!skill || !map.steps.has(id) || !only(id)) continue;
     candidates.push({ id, kind: skill.kind, rec, status: skillStatus(rec, now), order: order.indexOf(id) });
   }
   const isDueNow = (c: Candidate) => c.status === 'shaky' || c.rec.due <= now;

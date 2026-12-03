@@ -1,6 +1,8 @@
 <script lang="ts">
-  // The Quest tab: the course map (stages → units → lessons), the build the player is making,
-  // "Up next", the daily warm-up review, and the reward screen after each lesson or test.
+  // The Quest tab: today's plan, the build the player is making, the quest itself — drawn as the
+  // illustrated world map (WorldMap.svelte), or as a plain list — and the screens it opens: lessons,
+  // checkpoints, the warm-up, a world's review, side quests (a song's practice room), placement, and the
+  // reward screen after each. Which worlds are open, and what is up next: learning/questProgress.ts.
   import { untrack } from 'svelte';
   import {
     UNITS,
@@ -26,6 +28,11 @@
   import BuildView from '../../ui/BuildView.svelte';
   import Lesson from '../lesson/Lesson.svelte';
   import Placement from '../placement/Placement.svelte';
+  import SongRoom from '../songs/SongRoom.svelte';
+  import WorldMap, { type MapRegion } from './WorldMap.svelte';
+  import { upNext, worldStates } from '../../learning/questProgress';
+  import { skillStatus } from '../../learning/skillState';
+  import type { Song } from '../../music/types';
 
   type View =
     | { name: 'map' }
@@ -34,7 +41,8 @@
     | { name: 'lesson'; lesson: LessonData & { unit: Unit } }
     | { name: 'test'; unit: Unit }
     | { name: 'notyet'; unit: Unit; missed: string[] }
-    | { name: 'review'; steps: Step[] }
+    | { name: 'review'; steps: Step[]; title?: string }
+    | { name: 'room'; song: Song }
     | { name: 'extra'; kind: 'practise' | 'song'; title: string; steps: Step[] }
     | { name: 'reward'; title: string; parts: number; finished: string[]; test?: boolean; note?: string };
 
@@ -56,13 +64,86 @@
       ? WORLDS.bonus.name
       : `World ${UNITS.filter((x) => x.world !== 'bonus').findIndex((x) => x.id === u.id) + 1}`;
   const unitDone = (u: Unit) => u.lessons.filter((l) => status(l.id) === 'done').length;
-  // Up next: the first untouched lesson after the furthest one the player has finished or skipped, so
-  // lessons added to earlier units later on don't drag anyone backwards. (They stay open on the map.)
-  // Lessons the placement check passed over (📍) don't count as reached: gaps before them come first.
-  const next = $derived.by(() => {
-    const reached = ALL_LESSONS.findLastIndex((l) => status(l.id) === 'done' || status(l.id) === 'skipped');
-    return ALL_LESSONS.find((l, i) => i > reached && !status(l.id)) ?? ALL_LESSONS.find((l) => !status(l.id));
-  });
+  // Which worlds are open (in order; the festival always; Frostfjord in winter; or all, if a grown-up
+  // says so), and the lesson up next in an open world.
+  const states = $derived(worldStates(UNITS, P, { allOpen: !!profile.allWorlds }));
+  const isOpen = (u: Unit) => states.get(u.id)?.open ?? true;
+  const next = $derived(upNext(ALL_LESSONS, P, (l) => isOpen(l.unit)));
+
+  // The map: each world with its lessons, side quests (songs it plays first) and due reviews.
+  let mode = $state<'map' | 'list'>(readMode());
+  function readMode(): 'map' | 'list' {
+    try {
+      return localStorage.getItem('guitarknight.questView') === 'list' ? 'list' : 'map';
+    } catch {
+      return 'map';
+    }
+  }
+  function setMode(m: 'map' | 'list') {
+    mode = m;
+    try {
+      localStorage.setItem('guitarknight.questView', m);
+    } catch {
+      /* private browsing */
+    }
+  }
+  const worldIndex = (u: Unit) => UNITS.filter((x) => x.world !== 'bonus').findIndex((x) => x.id === u.id);
+  /** The songs a unit plays, in order; for a world, only those it plays first (its side quests). */
+  function sideQuests(u: Unit): Song[] {
+    const titles = new Set<string>();
+    for (const lesson of u.lessons)
+      for (const step of lesson.steps) if ('song' in step && step.song) titles.add(step.song);
+    const songs = [...titles].map((t) => library.find((s) => s.title === t)).filter((s): s is Song => !!s);
+    return u.world === 'bonus' ? songs : songs.filter((s) => infoFor(s).world === worldIndex(u));
+  }
+  /** Skills first taught in a unit that are due or shaky now. */
+  function dueIn(u: Unit): string[] {
+    const ids = new Set(u.lessons.map((l) => l.id));
+    const now = Date.now();
+    return [...SKILL_MAP.skills.values()]
+      .filter((skill) => ids.has(skill.firstLesson))
+      .filter((skill) => {
+        const rec = P.skills?.[skill.id];
+        return !!rec && (rec.due <= now || skillStatus(rec, now) === 'shaky');
+      })
+      .map((skill) => skill.id);
+  }
+  /** A stone's picture: what kind of thing the lesson teaches. */
+  function iconFor(lesson: LessonData): string {
+    const watch = lesson.steps.find((step) => step.part === 'watch');
+    if (!watch) return '🎺';
+    if (watch.type === 'change') return '✋';
+    if (watch.type === 'rhythm') return '🥁';
+    if (watch.type === 'song') return watch.mode === 'melody' ? '🎼' : '🎵';
+    return '💪';
+  }
+  const regions = $derived<MapRegion[]>(
+    UNITS.map((u) => ({
+      unit: u,
+      label: u.world === 'bonus' ? `Festival · ${u.title}` : `${where(u)} · ${u.title}`,
+      state: states.get(u.id)!,
+      lessons: u.lessons.map((l) => ({ id: l.id, title: l.title, status: P.lessons[l.id], icon: iconFor(l) })),
+      songs: sideQuests(u),
+      due: dueIn(u).length
+    }))
+  );
+  const lessonById = (id: string) => ALL_LESSONS.find((l) => l.id === id);
+  function openWorldReview(unitId: string) {
+    const unit = UNITS.find((u) => u.id === unitId)!;
+    const due = new Set(dueIn(unit));
+    const r = buildReview(P, SKILL_MAP, Date.now(), (id) => due.has(id));
+    if (r) view = { name: 'review', steps: r.steps, title: `✨ ${unit.title}: review stone` };
+    else {
+      const [only] = [...due];
+      if (only)
+        view = {
+          name: 'extra',
+          kind: 'practise',
+          title: `✨ ${unit.title}: review stone`,
+          steps: practiceSteps(P, SKILL_MAP, [only])
+        };
+    }
+  }
   // A brand-new player is asked whether they have played before.
   const isNew = $derived(!P.placement && !Object.keys(P.lessons).length);
   function startFresh() {
@@ -208,9 +289,13 @@
     onfinish={() => finishExtra(v.kind, v.title)}
     onexit={() => (view = { name: 'map' })}
   />
+{:else if view.name === 'room'}
+  {#key view.song.id}
+    <SongRoom song={view.song} {profile} onback={() => (view = { name: 'map' })} />
+  {/key}
 {:else if view.name === 'review'}
   <Lesson
-    title="🔁 Warm-up review"
+    title={view.title ?? '🔁 Warm-up review'}
     subtitle="Skills that are due for practice, mixed up"
     steps={view.steps}
     onfinish={finishWarmUp}
@@ -342,45 +427,99 @@
     <p class="note">Switching keeps all your parts — they move to the new build.</p>
   {/if}
 
-  <div class="units">
-    {#each UNITS as u}
-      <div class="unit" class:open={openUnit === u.id}>
-        <button class="uhead" onclick={() => (openUnit = openUnit === u.id ? '' : u.id)}>
-          <span class="em">{u.emoji}</span>
-          <span class="ut"><b>{where(u)}: {u.title}</b><small>{u.about}</small></span>
-          <span class="count">{P.tests[u.id] ? '🏆' : ''} {unitDone(u)}/{u.lessons.length}</span>
-        </button>
-        {#if openUnit === u.id}
-          <div class="lessons">
-            {#each u.lessons as l, li}
-              {@const st = status(l.id)}
-              <div class="lesson" class:done={st === 'done'} class:skipped={st === 'skipped' || st === 'placed'}>
-                <span class="mark" title={st === 'placed' ? 'Passed over by the placement check' : undefined}>
-                  {st === 'done' ? '✓' : st === 'skipped' ? '⏭' : st === 'placed' ? '📍' : li + 1}
-                </span>
-                <span class="lt">
-                  {l.title}<small>
-                    {l.quest ? "🎯 built from this song's own chord changes · " : ''}{l.steps.length} steps
-                  </small>
-                </span>
-                <button class="play" onclick={() => (view = { name: 'lesson', lesson: { ...l, unit: u } })}>
-                  {st === 'done' ? 'Again' : 'Start'}
-                </button>
-                {#if !st}<button class="skip" onclick={() => skipLesson(l)} title="Skip this lesson">Skip</button>{/if}
-              </div>
-            {/each}
-            <button class="test" onclick={() => (view = { name: 'test', unit: u })}>
-              🏆 {P.tests[u.id] ? 'Retake the test' : 'Take the test'}
-              <small>— pass it to complete the whole unit</small>
-            </button>
-          </div>
-        {/if}
-      </div>
-    {/each}
+  <div class="views" role="tablist" aria-label="Quest view">
+    <button class:sel={mode === 'map'} onclick={() => setMode('map')}>🗺️ Map</button>
+    <button class:sel={mode === 'list'} onclick={() => setMode('list')}>📜 List</button>
   </div>
+  {#if mode === 'map'}
+    <WorldMap
+      {regions}
+      current={next?.id ?? null}
+      avatar={profile.avatar ?? '🎸'}
+      color={profile.color}
+      walkKey="guitarknight.walk.{profile.id}"
+      onlesson={(id) => {
+        const l = lessonById(id);
+        if (l) view = { name: 'lesson', lesson: l };
+      }}
+      onskip={(id) => {
+        const l = lessonById(id);
+        if (l) skipLesson(l);
+      }}
+      ontest={(id) => (view = { name: 'test', unit: UNITS.find((u) => u.id === id)! })}
+      onsong={(song) => (view = { name: 'room', song })}
+      onreview={openWorldReview}
+    />
+  {:else}
+    <div class="units">
+      {#each UNITS as u}
+        {@const open = isOpen(u)}
+        <div class="unit" class:open={openUnit === u.id} class:locked={!open}>
+          <button class="uhead" onclick={() => (openUnit = openUnit === u.id ? '' : u.id)}>
+            <span class="em">{open ? u.emoji : '🔒'}</span>
+            <span class="ut">
+              <b>{where(u)}: {u.title}</b><small>
+                {open ? u.about : `Pass the ${states.get(u.id)?.after?.title} checkpoint to open it.`}
+              </small>
+            </span>
+            <span class="count">{P.tests[u.id] ? '🏆' : ''} {unitDone(u)}/{u.lessons.length}</span>
+          </button>
+          {#if openUnit === u.id && open}
+            <div class="lessons">
+              {#each u.lessons as l, li}
+                {@const st = status(l.id)}
+                <div class="lesson" class:done={st === 'done'} class:skipped={st === 'skipped' || st === 'placed'}>
+                  <span class="mark" title={st === 'placed' ? 'Passed over by the placement check' : undefined}>
+                    {st === 'done' ? '✓' : st === 'skipped' ? '⏭' : st === 'placed' ? '📍' : li + 1}
+                  </span>
+                  <span class="lt">
+                    {l.title}<small>
+                      {l.quest ? "🎯 built from this song's own chord changes · " : ''}{l.steps.length} steps
+                    </small>
+                  </span>
+                  <button class="play" onclick={() => (view = { name: 'lesson', lesson: { ...l, unit: u } })}>
+                    {st === 'done' ? 'Again' : 'Start'}
+                  </button>
+                  {#if !st}<button class="skip" onclick={() => skipLesson(l)} title="Skip this lesson">
+                      Skip
+                    </button>{/if}
+                </div>
+              {/each}
+              <button class="test" onclick={() => (view = { name: 'test', unit: u })}>
+                🏆 {P.tests[u.id] ? 'Retake the test' : 'Take the test'}
+                <small>— pass it to complete the whole unit</small>
+              </button>
+            </div>
+          {/if}
+        </div>
+      {/each}
+    </div>
+  {/if}
 {/if}
 
 <style>
+  .views {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin: 16px 0 0;
+  }
+  .views button {
+    padding: 8px 18px;
+    border-radius: 999px;
+    border: 2px solid #2c303b;
+    background: none;
+    color: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .views button.sel {
+    border-color: #f2c14e;
+    color: #f2c14e;
+  }
+  .unit.locked {
+    opacity: 0.6;
+  }
   .plan {
     display: flex;
     flex-direction: column;

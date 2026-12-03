@@ -18,6 +18,9 @@ export async function startAs(page: Page, name = 'Player 1') {
   await expect(page.getByRole('button', { name: /Quest/ }).first()).toBeVisible();
 }
 
+/** Switches the Quest tab from the world map to the plain lesson list. */
+export const listView = (page: Page) => page.locator('.views button', { hasText: 'List' }).click();
+
 /** Clicks the first button whose name matches. */
 export const tap = (page: Page, name: string | RegExp) => page.getByRole('button', { name }).first().click();
 

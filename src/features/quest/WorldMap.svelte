@@ -1,0 +1,719 @@
+<script lang="ts" module>
+  import type { Unit } from '../../content/curriculum/types';
+  import type { Song } from '../../music/types';
+  import type { WorldState } from '../../learning/questProgress';
+
+  /** One world (or the festival) as the map shows it. */
+  export interface MapRegion {
+    unit: Unit;
+    /** "World 1 · Meadowvale", "Festival". */
+    label: string;
+    state: WorldState;
+    lessons: { id: string; title: string; status?: string; icon: string }[];
+    /** Side quests: songs this world first plays. */
+    songs: Song[];
+    /** Skills taught here that are due for review (the review stone glows). */
+    due: number;
+  }
+</script>
+
+<script lang="ts">
+  // The quest as an illustrated map: each world is a tall region with its own scenery (ui/map/art), a
+  // winding path through its lesson stones down to the checkpoint gate and its friendly boss, side-quest
+  // signposts for its songs, and a review stone that glows when its skills are due. Locked worlds sit
+  // under fog. The player's avatar stands on the stone up next and walks there, stone by stone, after a
+  // lesson. Tapping anything opens a sheet with what it is and what to do. Positions come from
+  // ui/map/layout.ts; the art only paints the background.
+  import { onMount, tick, untrack } from 'svelte';
+  import { regionLayout, type RegionLayout } from '../../ui/map/layout';
+  import { MAP_THEMES } from '../../ui/map/themes';
+  import { WORLDS } from '../../content/curriculum';
+  import Meadowvale from '../../ui/map/art/Meadowvale.svelte';
+  import Woods from '../../ui/map/art/Woods.svelte';
+  import Caverns from '../../ui/map/art/Caverns.svelte';
+  import Marsh from '../../ui/map/art/Marsh.svelte';
+  import Peaks from '../../ui/map/art/Peaks.svelte';
+  import Citadel from '../../ui/map/art/Citadel.svelte';
+  import Frostfjord from '../../ui/map/art/Frostfjord.svelte';
+  import Castle from '../../ui/map/art/Castle.svelte';
+  import Festival from '../../ui/map/art/Festival.svelte';
+
+  interface Props {
+    regions: MapRegion[];
+    /** The lesson up next: where the avatar stands. */
+    current: string | null;
+    avatar: string;
+    color: string;
+    /** Remembers where the avatar last stood, so it can walk from there. */
+    walkKey: string;
+    onlesson: (lessonId: string) => void;
+    onskip: (lessonId: string) => void;
+    ontest: (unitId: string) => void;
+    onsong: (song: Song) => void;
+    onreview: (unitId: string) => void;
+  }
+  let { regions, current, avatar, color, walkKey, onlesson, onskip, ontest, onsong, onreview }: Props = $props();
+
+  const ART = {
+    meadowvale: Meadowvale,
+    woods: Woods,
+    caverns: Caverns,
+    marsh: Marsh,
+    peaks: Peaks,
+    citadel: Citadel,
+    frostfjord: Frostfjord,
+    castle: Castle,
+    bonus: Festival
+  };
+  const STATUS_MARK: Record<string, string> = { done: '✓', placed: '📍', skipped: '⏭' };
+
+  let width = $state(0);
+  const layouts = $derived<RegionLayout[]>(
+    width
+      ? regions.map((r) =>
+          regionLayout(
+            width,
+            r.lessons.map((l) => l.title),
+            r.songs.map((s) => s.title)
+          )
+        )
+      : []
+  );
+  const tops = $derived(
+    layouts.reduce<number[]>((acc, l, i) => [...acc, i ? acc[i - 1] + layouts[i - 1].height : 0], [])
+  );
+  const narrow = $derived(width < 600);
+
+  /** Every stone on the map, in order, with its position on the whole map (for the avatar). */
+  const stops = $derived(
+    layouts.flatMap((layout, r) =>
+      layout.stones.map((s, k) => ({ id: regions[r].lessons[k].id, x: s.x, y: tops[r] + s.y }))
+    )
+  );
+  /** Where the avatar stands: the current stone, or the last gate when the quest is complete. */
+  const target = $derived.by(() => {
+    const i = stops.findIndex((s) => s.id === current);
+    if (i >= 0) return i;
+    return stops.length - 1;
+  });
+
+  // The walk: from the stone it stood on last time to the current one, a stone at a time.
+  let shown = $state(-1);
+  let walking: ReturnType<typeof setInterval> | undefined;
+  const reduceMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function remembered(): number {
+    try {
+      return Number(sessionStorage.getItem(walkKey) ?? -1);
+    } catch {
+      return -1;
+    }
+  }
+  function remember(i: number) {
+    try {
+      sessionStorage.setItem(walkKey, String(i));
+    } catch {
+      /* private browsing */
+    }
+  }
+  $effect(() => {
+    const goal = target;
+    if (!stops.length || goal < 0) return;
+    untrack(() => {
+      clearInterval(walking);
+      const from = shown >= 0 ? shown : remembered();
+      if (from < 0 || from === goal || reduceMotion || Math.abs(goal - from) > 12) {
+        shown = goal;
+        remember(goal);
+        return;
+      }
+      shown = from;
+      walking = setInterval(() => {
+        shown += Math.sign(goal - shown);
+        if (shown === goal) {
+          clearInterval(walking);
+          remember(goal);
+        }
+      }, 380);
+    });
+  });
+  const avatarAt = $derived(stops[Math.max(0, Math.min(shown, stops.length - 1))]);
+
+  // Scroll to the avatar the first time the map is drawn.
+  let avatarEl = $state<HTMLElement | null>(null);
+  let scrolled = false;
+  $effect(() => {
+    if (scrolled || !avatarEl || !avatarAt) return;
+    scrolled = true;
+    void tick().then(() => avatarEl?.scrollIntoView({ block: 'center' }));
+  });
+
+  // Animations only run in worlds on screen.
+  let sections: HTMLElement[] = $state([]);
+  let watcher = $state.raw<IntersectionObserver | null>(null);
+  onMount(() => {
+    if (typeof IntersectionObserver !== 'undefined')
+      watcher = new IntersectionObserver(
+        (entries) => entries.forEach((e) => e.target.classList.toggle('paused', !e.isIntersecting)),
+        { rootMargin: '200px' }
+      );
+    return () => {
+      watcher?.disconnect();
+      clearInterval(walking);
+    };
+  });
+  $effect(() => {
+    const io = watcher;
+    if (io) sections.forEach((section) => section && io.observe(section));
+  });
+
+  type Pick =
+    | { kind: 'lesson'; region: MapRegion; lesson: MapRegion['lessons'][number] }
+    | { kind: 'gate'; region: MapRegion }
+    | { kind: 'song'; region: MapRegion; song: Song }
+    | { kind: 'review'; region: MapRegion }
+    | { kind: 'locked'; region: MapRegion };
+  let picked = $state<Pick | null>(null);
+  const pick = (p: Pick) => (picked = p.region.state.open ? p : { kind: 'locked', region: p.region });
+  /** Does what the sheet's button says, then closes it (in that order: the sheet's item is needed first). */
+  const go = (fn: () => void) => {
+    fn();
+    picked = null;
+  };
+  const labelSize = $derived(narrow ? 14 : 17);
+</script>
+
+<div class="map" bind:clientWidth={width}>
+  {#each regions as region, r (region.unit.id)}
+    {@const layout = layouts[r]}
+    {@const theme = MAP_THEMES[region.unit.world]}
+    {@const Art = ART[region.unit.world]}
+    {#if layout}
+      <section
+        class="region"
+        class:locked={!region.state.open}
+        data-world={region.unit.world}
+        style="height:{layout.height}px; contain-intrinsic-size: auto {layout.height}px"
+        bind:this={sections[r]}
+      >
+        <Art height={(1000 * layout.height) / width} />
+        <div class="banner">
+          <span class="emoji">{region.unit.emoji}</span>
+          <span class="name"><b>{region.label}</b><small>{WORLDS[region.unit.world].about}</small></span>
+          <span class="prog">
+            {region.state.covered}/{region.state.total}{#if region.state.passed}&nbsp;🛡️{/if}
+          </span>
+        </div>
+        {#if region.state.reason === 'winter'}<p class="season">❄️ Open for the winter: carols for everyone!</p>{/if}
+
+        <svg class="overlay" viewBox="0 0 {width} {layout.height}" {width} height={layout.height}>
+          <path
+            d={layout.path}
+            fill="none"
+            stroke={theme.edge}
+            stroke-width={narrow ? 30 : 40}
+            stroke-linecap="round"
+          />
+          <path
+            d={layout.path}
+            fill="none"
+            stroke={theme.path}
+            stroke-width={narrow ? 22 : 30}
+            stroke-linecap="round"
+          />
+          <path
+            d={layout.path}
+            fill="none"
+            stroke="#ffffff"
+            stroke-opacity="0.35"
+            stroke-width="3"
+            stroke-dasharray="2 18"
+            stroke-linecap="round"
+          />
+
+          <!-- side quests: songs off the path (the branch first, then the signpost you tap) -->
+          {#each layout.signs as sign (sign.y + sign.side)}
+            <path
+              d="M{sign.from.x} {sign.from.y} Q{(sign.from.x + sign.x) / 2} {sign.from.y + 30} {sign.x} {sign.y}"
+              fill="none"
+              stroke={theme.path}
+              stroke-width="6"
+              stroke-dasharray="4 10"
+              stroke-linecap="round"
+            />
+          {/each}
+          {#each layout.signs as sign, j}
+            {@const song = region.songs[j]}
+            <g
+              class="tap"
+              role="button"
+              tabindex="0"
+              aria-label="Side quest: {song.title}"
+              onclick={() => pick({ kind: 'song', region, song })}
+              onkeydown={(e) => e.key === 'Enter' && pick({ kind: 'song', region, song })}
+            >
+              <rect x={sign.x - 3} y={sign.y} width="6" height="34" fill="#5a3a22" />
+              <rect
+                x={sign.x - 26}
+                y={sign.y - 26}
+                width="52"
+                height="40"
+                rx="8"
+                fill="#8a5a32"
+                stroke="#3a2412"
+                stroke-width="3"
+              />
+              <text x={sign.x} y={sign.y + 2} text-anchor="middle" font-size="22">🎵</text>
+              {#each sign.lines as line, li}
+                <text
+                  class="label small"
+                  x={sign.x}
+                  y={sign.y + 54 + li * 15}
+                  text-anchor="middle"
+                  font-size={narrow ? 12 : 14}
+                >
+                  {line}
+                </text>
+              {/each}
+            </g>
+          {/each}
+
+          <!-- the review stone -->
+          <g
+            class="tap"
+            class:glow={region.due > 0}
+            role="button"
+            tabindex="0"
+            aria-label="Review stone"
+            onclick={() => pick({ kind: 'review', region })}
+            onkeydown={(e) => e.key === 'Enter' && pick({ kind: 'review', region })}
+          >
+            {#if region.due > 0}<circle
+                class="aura"
+                cx={layout.review.x}
+                cy={layout.review.y}
+                r="40"
+                fill="#7cf5d0"
+                opacity="0.35"
+              />{/if}
+            <path
+              d="M{layout.review.x - 22} {layout.review.y + 24} L{layout.review.x - 18} {layout.review.y - 18} Q{layout
+                .review.x} {layout.review.y - 36} {layout.review.x + 18} {layout.review.y - 18} L{layout.review.x +
+                22} {layout.review.y + 24} Z"
+              fill={region.due > 0 ? '#5fd3b0' : '#8a8f99'}
+              stroke="#2a3a3a"
+              stroke-width="3"
+            />
+            <text x={layout.review.x} y={layout.review.y + 10} text-anchor="middle" font-size="20">
+              {region.due > 0 ? '✨' : '🔁'}
+            </text>
+            {#if region.due > 0}
+              <circle cx={layout.review.x + 22} cy={layout.review.y - 24} r="12" fill="#e4572e" />
+              <text
+                x={layout.review.x + 22}
+                y={layout.review.y - 19}
+                text-anchor="middle"
+                font-size="13"
+                font-weight="800"
+                fill="#fff"
+              >
+                {region.due}
+              </text>
+            {/if}
+          </g>
+
+          <!-- lesson stones -->
+          {#each layout.stones as stone, k}
+            {@const lesson = region.lessons[k]}
+            {@const isNext = lesson.id === current}
+            <!-- the ring pulsing round the stone up next (outside the button, so the button keeps still) -->
+            {#if isNext}<circle
+                class="ping"
+                cx={stone.x}
+                cy={stone.y}
+                r="38"
+                fill="none"
+                stroke="#f2c14e"
+                stroke-width="5"
+                pointer-events="none"
+              />{/if}
+            <g
+              class="tap stone"
+              role="button"
+              tabindex="0"
+              aria-label="{lesson.title}{lesson.status ? ` (${lesson.status})` : ''}"
+              data-lesson={lesson.id}
+              onclick={() => pick({ kind: 'lesson', region, lesson })}
+              onkeydown={(e) => e.key === 'Enter' && pick({ kind: 'lesson', region, lesson })}
+            >
+              <ellipse cx={stone.x} cy={stone.y + 8} rx="34" ry="28" fill="#000" opacity="0.25" />
+              <circle
+                cx={stone.x}
+                cy={stone.y}
+                r={narrow ? 27 : 31}
+                fill={lesson.status === 'done'
+                  ? '#3bb273'
+                  : lesson.status === 'placed'
+                    ? '#5a8fb8'
+                    : lesson.status === 'skipped'
+                      ? '#8a8f99'
+                      : isNext
+                        ? '#f2c14e'
+                        : theme.stone}
+                stroke="#2a2a2a"
+                stroke-width="3"
+              />
+              <text
+                x={stone.x}
+                y={stone.y + 8}
+                text-anchor="middle"
+                font-size={narrow ? 20 : 24}
+                fill="#fff"
+                font-weight="900"
+              >
+                {STATUS_MARK[lesson.status ?? ''] ?? lesson.icon}
+              </text>
+              {#each stone.lines as line, li}
+                <text
+                  class="label"
+                  x={stone.x}
+                  y={stone.y + (narrow ? 48 : 54) + li * (labelSize + 3)}
+                  text-anchor="middle"
+                  font-size={labelSize}
+                >
+                  {line}
+                </text>
+              {/each}
+            </g>
+          {/each}
+
+          <!-- the checkpoint gate and its boss -->
+          <g
+            class="tap"
+            role="button"
+            tabindex="0"
+            aria-label="Checkpoint: {region.unit.title}"
+            onclick={() => pick({ kind: 'gate', region })}
+            onkeydown={(e) => e.key === 'Enter' && pick({ kind: 'gate', region })}
+          >
+            <path
+              d="M{layout.gate.x - 70} {layout.gate.y + 40} V{layout.gate.y - 30} Q{layout.gate.x} {layout.gate.y -
+                100} {layout.gate.x + 70} {layout.gate.y - 30} V{layout.gate.y + 40} H{layout.gate.x + 42} V{layout.gate
+                .y - 14} Q{layout.gate.x} {layout.gate.y - 64} {layout.gate.x - 42} {layout.gate.y - 14} V{layout.gate
+                .y + 40} Z"
+              fill={theme.gate}
+              stroke="#2a2a2a"
+              stroke-width="4"
+            />
+            <text x={layout.gate.x} y={layout.gate.y + 20} text-anchor="middle" font-size="46">{theme.boss}</text>
+            <text class="label" x={layout.gate.x} y={layout.gate.y + 72} text-anchor="middle" font-size={labelSize + 1}>
+              {region.state.passed ? '🛡️ Checkpoint passed!' : '🛡️ Checkpoint'}
+            </text>
+          </g>
+        </svg>
+
+        {#if !region.state.open}
+          <button class="fog" onclick={() => pick({ kind: 'locked', region })}>
+            <span>🔒 {region.label}</span>
+            <small>Pass the {region.state.after?.title} checkpoint to open it.</small>
+          </button>
+        {/if}
+      </section>
+    {/if}
+  {/each}
+
+  {#if avatarAt}
+    <div
+      class="avatar"
+      bind:this={avatarEl}
+      style="--c:{color}; transform: translate({avatarAt.x - 30}px, {avatarAt.y - 92}px)"
+      aria-label="You are here"
+    >
+      <span>{avatar}</span>
+    </div>
+  {/if}
+</div>
+
+{#if picked}
+  {@const p = picked}
+  <div class="scrim" role="presentation" onclick={() => (picked = null)}></div>
+  <div class="sheet" role="dialog" aria-label="Details">
+    {#if p.kind === 'lesson'}
+      <small>{p.region.label}</small>
+      <h3>{p.lesson.icon} {p.lesson.title}</h3>
+      <p>
+        {p.lesson.status === 'done'
+          ? 'Done! Play it again any time.'
+          : p.lesson.status === 'placed'
+            ? '📍 You know this one already.'
+            : p.lesson.status === 'skipped'
+              ? 'Skipped for now.'
+              : p.lesson.id === current
+                ? 'Up next on your quest.'
+                : 'A stepping stone on your quest.'}
+      </p>
+      <div class="row">
+        <button class="go" onclick={() => go(() => onlesson(p.lesson.id))}>
+          ▶ {p.lesson.status === 'done' ? 'Again' : 'Start'}
+        </button>
+        {#if !p.lesson.status}<button class="ghost" onclick={() => go(() => onskip(p.lesson.id))}>Skip</button>{/if}
+      </div>
+    {:else if p.kind === 'gate'}
+      <small>{p.region.label}</small>
+      <h3>{MAP_THEMES[p.region.unit.world].boss} {MAP_THEMES[p.region.unit.world].bossName}'s checkpoint</h3>
+      <p>
+        {p.region.state.passed
+          ? 'You passed it! Retake it any time.'
+          : `Show what you learned in ${p.region.unit.title}: every part clean, at its tempo.`}
+      </p>
+      <div class="row">
+        <button class="go" onclick={() => go(() => ontest(p.region.unit.id))}>
+          🛡️ {p.region.state.passed ? 'Retake' : 'Take'} the checkpoint
+        </button>
+      </div>
+    {:else if p.kind === 'song'}
+      <small>Side quest · {p.region.label}</small>
+      <h3>🎵 {p.song.title}</h3>
+      <p>Open its practice room: every challenge builds the song's character for your trophy room.</p>
+      <div class="row"><button class="go" onclick={() => go(() => onsong(p.song))}>🏅 Practice room</button></div>
+    {:else if p.kind === 'review'}
+      <small>{p.region.label}</small>
+      <h3>✨ Review stone</h3>
+      <p>
+        {p.region.due
+          ? `${p.region.due} ${p.region.due === 1 ? 'skill' : 'skills'} from this world ${p.region.due === 1 ? 'is' : 'are'} ready for a review.`
+          : 'Nothing from this world is due. Come back when it glows!'}
+      </p>
+      {#if p.region.due}<div class="row">
+          <button class="go" onclick={() => go(() => onreview(p.region.unit.id))}>🔁 Review</button>
+        </div>{/if}
+    {:else}
+      <h3>🔒 {p.region.label} is still closed</h3>
+      <p>Pass the {p.region.state.after?.title} checkpoint (or finish all its lessons) to open it.</p>
+    {/if}
+    <button class="close" onclick={() => (picked = null)} aria-label="Close">✕</button>
+  </div>
+{/if}
+
+<style>
+  .map {
+    position: relative;
+    margin: 12px -8px 0;
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  .region {
+    position: relative;
+    content-visibility: auto;
+    overflow: hidden;
+  }
+  .region:global(.paused) :global(*) {
+    animation-play-state: paused !important;
+  }
+  .overlay {
+    position: absolute;
+    inset: 0;
+  }
+  .banner {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    right: 14px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 16px;
+    background: #14161cd0;
+    color: #fff;
+  }
+  .banner .emoji {
+    font-size: 1.8rem;
+  }
+  .banner .name {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .banner small {
+    opacity: 0.8;
+  }
+  .banner .prog {
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .season {
+    position: absolute;
+    top: 84px;
+    left: 14px;
+    z-index: 2;
+    margin: 0;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #1d4e70e0;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .label {
+    fill: #fff;
+    font-weight: 800;
+    stroke: #000000c0;
+    stroke-width: 5px;
+    paint-order: stroke;
+    stroke-linejoin: round;
+  }
+  .label.small {
+    font-weight: 700;
+    stroke-width: 4px;
+  }
+  .tap {
+    cursor: pointer;
+    outline: none;
+  }
+  .tap:focus-visible circle,
+  .tap:focus-visible path {
+    stroke: #fff;
+  }
+  .ping {
+    animation: ping 1.6s ease-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @keyframes ping {
+    from {
+      transform: scale(0.9);
+      opacity: 1;
+    }
+    to {
+      transform: scale(1.5);
+      opacity: 0;
+    }
+  }
+  .aura {
+    animation: aura 2s ease-in-out infinite;
+  }
+  @keyframes aura {
+    50% {
+      opacity: 0.8;
+    }
+  }
+  .fog {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border: none;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 160px;
+    gap: 6px;
+    font-size: 1.4rem;
+    font-weight: 800;
+    background:
+      radial-gradient(ellipse 60% 18% at 25% 22%, #ffffff2a, transparent),
+      radial-gradient(ellipse 70% 20% at 78% 48%, #ffffff22, transparent),
+      radial-gradient(ellipse 60% 16% at 35% 78%, #ffffff1e, transparent), linear-gradient(#1c2230ea, #1c2230f2);
+  }
+  .fog small {
+    font-weight: 600;
+    font-size: 1rem;
+    opacity: 0.85;
+  }
+  .avatar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 4;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 34px;
+    background: var(--c);
+    border: 4px solid #fff;
+    box-shadow: 0 6px 14px #0008;
+    transition: transform 0.36s ease-in-out;
+    pointer-events: none;
+    animation: hop 0.36s ease-in-out infinite alternate;
+  }
+  .avatar span {
+    display: block;
+  }
+  @keyframes hop {
+    to {
+      margin-top: -4px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .avatar {
+      transition: none;
+      animation: none;
+    }
+    .region :global(*) {
+      animation: none !important;
+    }
+  }
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: #0006;
+  }
+  .sheet {
+    position: fixed;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    z-index: 21;
+    width: min(560px, 100%);
+    box-sizing: border-box;
+    background: #1f222b;
+    border-radius: 22px 22px 0 0;
+    padding: 18px 20px 26px;
+    box-shadow: 0 -8px 24px #0008;
+  }
+  .sheet h3 {
+    margin: 4px 0 6px;
+    font-size: 1.3rem;
+  }
+  .sheet small {
+    opacity: 0.7;
+  }
+  .sheet p {
+    margin: 0 0 12px;
+  }
+  .sheet .row {
+    display: flex;
+    gap: 10px;
+  }
+  .sheet .go {
+    font-size: 1.15rem;
+    font-weight: 800;
+    padding: 12px 24px;
+    border-radius: 14px;
+    border: none;
+    background: #3bb273;
+    color: #fff;
+  }
+  .sheet .ghost {
+    background: none;
+    border: 1px solid #444;
+    color: inherit;
+    padding: 12px 18px;
+    border-radius: 14px;
+    font-size: 1rem;
+  }
+  .sheet .close {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 1.3rem;
+  }
+</style>
