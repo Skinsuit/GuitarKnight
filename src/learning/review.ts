@@ -14,6 +14,7 @@ import type { ChangeStep, Step } from '../content/curriculum/types';
 import type { Progress, SkillRecord } from '../storage/saveData';
 import { describeSkill, targetText, type SkillKind, type SkillMap } from './skills';
 import { cpmToBpm, dayKey, emptyRecord, reviewStart, skillStatus } from './skillState';
+import { pacedSteps, pacedTarget, type Pace } from './pace';
 
 /** The most of each kind in one warm-up. (Note reading is practised through tunes.) */
 const PER_KIND: Record<SkillKind, number> = { change: 2, strum: 1, song: 1, tune: 1, ear: 1, gym: 1, notes: 0 };
@@ -46,7 +47,8 @@ export function buildReview(
   progress: Progress,
   map: SkillMap,
   now = Date.now(),
-  only: (skillId: string) => boolean = () => true
+  only: (skillId: string) => boolean = () => true,
+  pace?: Pace
 ): Review | null {
   const records = progress.skills ?? {};
   const today = dayKey(now);
@@ -89,7 +91,7 @@ export function buildReview(
   // shaky and due items first, then the rest, but never two of a kind in a row where avoidable
   return {
     skills: picks.map((p) => p.id),
-    steps: interleave(picks).map((c) => reviewStep(c, map, now)),
+    steps: interleave(picks).map((c) => reviewStep(c, map, now, pace)),
     due: due.length
   };
 }
@@ -110,10 +112,11 @@ function interleave(items: Candidate[]): Candidate[] {
  * warm-up is recall: it is played on your own, so the app's help is off and the lesson-pattern
  * labels are dropped. `why` replaces the reason shown in the goal.
  */
-function reviewStep(c: Candidate, map: SkillMap, now: number, why?: string): Step {
-  const { step: source, lesson } = map.steps.get(c.id)!;
+function reviewStep(c: Candidate, map: SkillMap, now: number, pace?: Pace, why?: string): Step {
+  const { step: course, lesson } = map.steps.get(c.id)!;
+  const [source] = pacedSteps([course], pace); // the course's tempos at the player's pace
   const { part: _part, ...step } = source; // not part of a lesson pattern here
-  const target = map.skills.get(c.id)?.target ?? describeSkill(c.id, []).target;
+  const target = pacedTarget(map.skills.get(c.id)?.target ?? describeSkill(c.id, []).target, pace);
   why ??=
     c.status === 'shaky'
       ? 'This was tricky last time: nice and steady.'
@@ -171,7 +174,7 @@ function reviewStep(c: Candidate, map: SkillMap, now: number, why?: string): Ste
  * Extra practice for skills that haven't reached their target yet (the daily plan's "keep
  * practising"): one on-your-own step each, at the player's working tempo.
  */
-export function practiceSteps(progress: Progress, map: SkillMap, ids: string[], now = Date.now()): Step[] {
+export function practiceSteps(progress: Progress, map: SkillMap, ids: string[], now = Date.now(), pace?: Pace): Step[] {
   return ids
     .filter((id) => map.steps.has(id) && map.skills.has(id))
     .map((id) => {
@@ -179,7 +182,7 @@ export function practiceSteps(progress: Progress, map: SkillMap, ids: string[], 
       const skill = map.skills.get(id)!;
       const best = rec.best ? ` Your best: ${Math.round(rec.best)}.` : '';
       const c: Candidate = { id, kind: skill.kind, rec, status: skillStatus(rec, now), order: 0 };
-      return reviewStep(c, map, now, `Aim: ${targetText(skill.target)}.${best}`);
+      return reviewStep(c, map, now, pace, `Aim: ${targetText(pacedTarget(skill.target, pace))}.${best}`);
     });
 }
 

@@ -35,34 +35,37 @@ be unit-tested thoroughly.
 
 ## Where to look for…
 
-| I want to…                          | Look in                                                                         |
-| ----------------------------------- | ------------------------------------------------------------------------------- |
-| Understand a song's text format     | `src/music/songFormat.ts` (top comment), `src/music/melody.ts`                  |
-| See what a lesson step can be       | `src/content/curriculum/types.ts`                                               |
-| Add or change a lesson              | `src/content/curriculum/` (one file per world) — see `CONTENT_GUIDE.md`         |
-| Change the lesson pattern           | `src/content/curriculum/build.ts` (the lesson builders)                         |
-| Add a song                          | `src/content/songs/` — see `CONTENT_GUIDE.md`                                   |
-| Change how a chord is fingered      | `src/music/chords.ts` (`SHAPES`, and the barre sizes)                           |
-| Change the backing band             | `src/audio/songPlayer.ts` (timing), `src/audio/synth.ts` (instruments)          |
-| Change what's saved, or its format  | `src/storage/saveData.ts` (add a migration step)                                |
-| Change practice-room challenges     | `src/learning/mastery.ts`                                                       |
-| Change what counts as a skill       | `src/learning/skills.ts` (ids, names, targets)                                  |
-| Change review timing or tempo steps | `src/learning/skillState.ts`                                                    |
-| Change how the warm-up is picked    | `src/learning/review.ts`                                                        |
-| Change today's plan                 | `src/learning/dailyPlan.ts`, shown in `src/features/quest/Quest.svelte`         |
-| Change when worlds open             | `src/learning/questProgress.ts`                                                 |
-| Change the world map                | `src/features/quest/WorldMap.svelte`; positions `src/ui/map/layout.ts`          |
-| Change a world's scenery or colours | `src/ui/map/art/<World>.svelte`; path colours and bosses `src/ui/map/themes.ts` |
-| Change song sorting and filters     | `src/learning/songLibrary.ts`, shown in `src/features/songs/Songs.svelte`       |
-| Change the placement check          | `src/learning/placement.ts` (deciding), `src/features/placement/`               |
-| Change the microphone checks        | `src/learning/micChecks.ts` (scoring), `src/audio/onsets.ts`, `micListener.ts`  |
-| Change the grown-ups' page          | `src/learning/report.ts` (the numbers), `src/features/parents/`                 |
-| Change how a song workout is built  | `src/learning/songWorkout.ts`                                                   |
-| Change which trophies are earned    | `src/learning/trophyCase.ts`                                                    |
-| Change the 3D trophy hall           | `src/features/trophies/TrophyHall.svelte`; flat view `Trophies.svelte`          |
-| Change a 3D toy, cup or statue      | `src/ui/three/toys.ts`, `trophyModels.ts`; shapes `shapes.ts`                   |
-| Change 3D speed checks or fallback  | `src/ui/three/stage.ts`                                                         |
-| Change a screen                     | `src/features/<area>/`                                                          |
+| I want to…                          | Look in                                                                          |
+| ----------------------------------- | -------------------------------------------------------------------------------- |
+| Understand a song's text format     | `src/music/songFormat.ts` (top comment), `src/music/melody.ts`                   |
+| See what a lesson step can be       | `src/content/curriculum/types.ts`                                                |
+| Add or change a lesson              | `src/content/curriculum/` (one file per world) — see `CONTENT_GUIDE.md`          |
+| Change the lesson pattern           | `src/content/curriculum/build.ts` (the lesson builders)                          |
+| Add a song                          | `src/content/songs/` — see `CONTENT_GUIDE.md`                                    |
+| Change how a chord is fingered      | `src/music/chords.ts` (`SHAPES`, and the barre sizes)                            |
+| Change the backing band             | `src/audio/songPlayer.ts` (timing), `src/audio/synth.ts` (instruments)           |
+| Change what's saved, or its format  | `src/storage/saveData.ts` (add a migration step)                                 |
+| Change practice-room challenges     | `src/learning/mastery.ts`                                                        |
+| Change what counts as a skill       | `src/learning/skills.ts` (ids, names, targets)                                   |
+| Change review timing or tempo steps | `src/learning/skillState.ts`                                                     |
+| Change how the warm-up is picked    | `src/learning/review.ts`                                                         |
+| Change today's plan                 | `src/learning/dailyPlan.ts`, shown in `src/features/quest/Quest.svelte`          |
+| Change when worlds open             | `src/learning/questProgress.ts`                                                  |
+| Change the world map                | `src/features/quest/WorldMap.svelte`; positions `src/ui/map/layout.ts`           |
+| Change a world's scenery or colours | `src/ui/map/art/<World>.svelte`; path colours and bosses `src/ui/map/themes.ts`  |
+| Change song sorting and filters     | `src/learning/songLibrary.ts`, shown in `src/features/songs/Songs.svelte`        |
+| Change the placement check          | `src/learning/placement.ts` (deciding), `src/features/placement/`                |
+| Change the microphone checks        | `src/learning/micChecks.ts` (scoring), `src/audio/onsets.ts`, `micListener.ts`   |
+| Change the grown-ups' page          | `src/learning/report.ts` (the numbers), `src/features/parents/`                  |
+| Change how a song workout is built  | `src/learning/songWorkout.ts`                                                    |
+| Change which trophies are earned    | `src/learning/trophyCase.ts`                                                     |
+| Change what a pace does             | `src/learning/pace.ts`                                                           |
+| Change the tune-up report           | `src/learning/tuneUp.ts` (log: `lessonLog.ts`), shown in `src/features/parents/` |
+| Change the reading-level check      | `src/content/wording.test.ts`, `src/learning/readability.ts`                     |
+| Change the 3D trophy hall           | `src/features/trophies/TrophyHall.svelte`; flat view `Trophies.svelte`           |
+| Change a 3D toy, cup or statue      | `src/ui/three/toys.ts`, `trophyModels.ts`; shapes `shapes.ts`                    |
+| Change 3D speed checks or fallback  | `src/ui/three/stage.ts`                                                          |
+| Change a screen                     | `src/features/<area>/`                                                           |
 
 ## Key ideas
 
@@ -194,6 +197,30 @@ they fade, and counts a skill as learned only when it meets a real target.
   the mic's delay first, so it judges steadiness rather than the device.
 - **The grown-ups' page** (`features/parents/`, numbers from `learning/report.ts`): minutes per day,
   skills by status, what is getting faster, and what to help with. It has no PIN, by request.
+- **Pace** (`learning/pace.ts`, `profile.pace`): Gentle, Standard or Stretch per player. It scales every
+  tempo the course asks for (strums, chord changes, songs, tempo ladders, checkpoints) and the skill
+  targets by about 15%, so one course fits a 9- and an 11-year-old. Whoever starts a lesson passes its
+  steps through `pacedSteps`; the lesson runner and reviews measure against `pacedSkill` targets.
+
+### The tune-up kit
+
+The course is tuned by watching how the players actually get on. Every lesson, checkpoint, warm-up and
+practice-room challenge writes a line to the **lesson log** (`learning/lessonLog.ts`, `progress.log`,
+the latest 200): minutes, each rating, tries again, and how it ended (done, skipped, left part-way,
+passed or not yet). Quest lessons, checkpoints and a challenge's first finish end with a one-tap
+**"How was that?"**: too easy, just right or too hard, plus "I wasn't sure what to do" (a grown-up can
+turn the question off per player).
+
+The **tune-up report** (`learning/tuneUp.ts`, pure and tested) reads the last two weeks of the log:
+hard spots (felt too hard, two stops, three tries again, a checkpoint not yet), too-easy spots (said so,
+and clean first time), unclear ones (not sure, skipped, left part-way), and a pace to try when most
+recent lessons were a struggle or a breeze. The grown-ups' page shows it per player, with the 3D
+speed measured on this device (`ui/three/stage.ts` remembers it), and **Copy tune-up report** puts
+every player's report and log on the clipboard as plain text, to send back for the course to be tuned.
+
+Wording is checked too: `content/wording.test.ts` measures every text the course asks children to read
+(`learning/readability.ts`: Flesch–Kincaid grade and sentence length) and fails above a 6th-grade level
+or a 20-word sentence.
 
 ### Barre chords come in three sizes
 
@@ -212,12 +239,12 @@ steady even when the screen is busy. All sound goes through one shared `AudioCon
 ### The save file
 
 `src/storage/saveData.ts` defines everything saved (`Profile`, `Progress`, `SongMastery`,
-`SkillRecord`) and stores it as `{ version, profiles }`. When the shape of existing data changes, bump
-`SAVE_VERSION` and add a step to `MIGRATIONS`; `loadProfiles` upgrades older saves automatically. The
-very first format is still read and upgraded, and left in place as a backup. A new optional field
-needs no version bump: `skills`, `days` (minutes per day) and `placement` were added that way, and a
-player who finished lessons before skills existed gets their skills seeded from those lessons
-(`seedFromLessons`).
+`SkillRecord`, `LessonLogEntry`) and stores it as `{ version, profiles }`. When the shape of existing
+data changes, bump `SAVE_VERSION` and add a step to `MIGRATIONS`; `loadProfiles` upgrades older saves
+automatically. The very first format is still read and upgraded, and left in place as a backup. A new
+optional field needs no version bump: `skills`, `days` (minutes per day), `placement`, `log` and
+`pace` were added that way, and a player who finished lessons before skills existed gets their skills
+seeded from those lessons (`seedFromLessons`).
 
 Svelte's reactive state wraps the profiles, and `App.svelte` saves after every change.
 

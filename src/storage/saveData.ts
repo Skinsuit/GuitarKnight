@@ -56,6 +56,29 @@ export interface SkillRecord {
 }
 
 /** One player's progress through the quest and their rewards. */
+/** One lesson, checkpoint, warm-up or practice-room challenge, as the lesson log keeps it. */
+export interface LessonLogEntry {
+  /** A lesson id, "checkpoint:<unit>", "review", "practise", "song" or "room:<song>/<challenge>". */
+  id: string;
+  title: string;
+  /** When it was opened. */
+  t: number;
+  /** Minutes on screen. */
+  min: number;
+  /** How it ended: finished, skipped, left part-way, or (checkpoints) passed or not yet. */
+  end: 'done' | 'skipped' | 'left' | 'passed' | 'notyet';
+  /** Each rating given, in order (3 clean, 2 a few slips, 1 had to stop). */
+  r: Rating[];
+  /** How often "Try again" was tapped. */
+  again?: number;
+  /** The player's answer to "How was that?". */
+  feel?: 'easy' | 'right' | 'hard';
+  /** They tapped "I wasn't sure what to do". */
+  lost?: boolean;
+  /** The pace it was played at, when not standard. */
+  pace?: 'gentle' | 'stretch';
+}
+
 export interface Progress {
   /** Lesson id → finished, skipped, or passed over by the placement check. */
   lessons: Record<string, 'done' | 'skipped' | 'placed'>;
@@ -91,6 +114,8 @@ export interface Progress {
   course?: number;
   /** The placement check's result: when, whether the player had played before, and the lesson it placed them at. */
   placement?: { when: number; experienced: boolean; lesson: string | null };
+  /** The lesson log, oldest first (learning/lessonLog.ts). */
+  log?: LessonLogEntry[];
 }
 
 export interface Profile {
@@ -106,6 +131,10 @@ export interface Profile {
   dailyGoal?: number;
   /** A grown-up opened every world of the quest (normally they open in order). */
   allWorlds?: boolean;
+  /** How hard the course's tempos and targets are for this player (learning/pace.ts); standard if not set. */
+  pace?: 'gentle' | 'standard' | 'stretch';
+  /** false: don't ask "How was that?" after lessons (a grown-up turned it off). */
+  askFeel?: boolean;
   progress?: Progress;
 }
 

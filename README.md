@@ -12,7 +12,9 @@ Underneath is a learning engine: every skill the course teaches is tracked again
 practice is rated (with microphone checks for timing and melody notes), reviews come back before
 skills fade, tempos adapt to keep practice challenging but doable, a daily plan fits each child's
 practice into 10–20 minutes, a placement check lets players who already play skip ahead, and a page
-for grown-ups shows progress and how to help.
+for grown-ups shows progress and how to help. A tune-up kit helps fit the course to each child: a pace
+per player (gentler or more of a stretch), a one-tap "How was that?" after lessons, and a report of
+hard, easy and unclear spots that a grown-up can copy and send back.
 
 ## Develop
 

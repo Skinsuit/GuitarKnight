@@ -11,7 +11,7 @@ export const RECITAL: Unit[] = [
     title: 'Recital: Heralds & Angels',
     emoji: '🎺',
     about:
-      'Hark! The Herald Angels Sing and Angels We Have Heard on High, from the first chords to the concert — with quizzes, tempo ladders, memory games, duets and a dress rehearsal.',
+      'Hark! The Herald Angels Sing and Angels We Have Heard on High, from the first chords to the concert. On the way: quizzes, tempo ladders, memory games, duets and a dress rehearsal.',
     lessons: [
       {
         id: 'rl1',
@@ -28,7 +28,7 @@ export const RECITAL: Unit[] = [
             song: 'Hark! The Herald Angels Sing',
             mode: 'chords',
             bpm: 70,
-            goal: 'Keep 🎼 Melody on and listen once, then strum along with one down-strum per beat.'
+            goal: 'Keep 🎼 Melody on and listen once. Then strum along: one down-strum on each beat.'
           },
           {
             type: 'change',
@@ -195,7 +195,7 @@ export const RECITAL: Unit[] = [
             level: 2,
             mode: 'chords',
             bpm: 70,
-            goal: 'Two chords in almost every Gloria bar — look ahead!'
+            goal: 'Most Gloria bars have two chords. Look ahead!'
           }
         ]
       },

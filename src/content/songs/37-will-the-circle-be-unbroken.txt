@@ -10,5 +10,5 @@ Verse x2: G G C G | G G D D | G G C G | G D G G
 
 level: Bluegrass sevenths
 strum: Chuck
-notes: A7 to D7 is a favourite bluegrass turnaround.
+notes: A7 to D7 is a favourite move in bluegrass songs.
 Verse x2: G G7 C G | G Em A7 D7 | G G7 C G | G D7 G G

@@ -1,6 +1,6 @@
 // End-to-end: The quest: lessons award build parts, and the recital unit and its tempo ladders work.
 import { expect, test } from '@playwright/test';
-import { listView, startAs, tap, watchErrors } from './helpers';
+import { howWasIt, listView, startAs, tap, watchErrors } from './helpers';
 
 test('the recital unit has its lessons, and a clean run climbs the tempo ladder', async ({ page }) => {
   const errors = watchErrors(page);
@@ -23,6 +23,7 @@ test('finishing a lesson adds a build part', async ({ page }) => {
   await listView(page);
   await page.locator('.lesson', { hasText: 'Hello, guitar' }).getByRole('button', { name: 'Start' }).click();
   while (await page.locator('.nail').count()) await page.locator('.nail').click();
+  await howWasIt(page, 'Too easy');
   await expect(page.locator('.reward .big').first()).toContainText('+1 part');
   expect(errors).toEqual([]);
 });

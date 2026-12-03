@@ -15,6 +15,7 @@
     characterName,
     GROUPS
   } from '../../learning/mastery';
+  import { pacedSteps } from '../../learning/pace';
 
   import type { Song } from '../../music/types';
   import type { Profile } from '../../storage/saveData';
@@ -47,7 +48,9 @@
   <Lesson
     title="{c.emoji} {c.title}"
     subtitle="{song.title} · practice room"
-    steps={c.steps}
+    steps={pacedSteps(c.steps, profile.pace)}
+    logAs="room:{song.id}/{c.id}"
+    ask={!m.done[c.id]}
     backLabel="Practice room"
     onfinish={() => finished(c)}
     onexit={() => (view = { name: 'room' })}

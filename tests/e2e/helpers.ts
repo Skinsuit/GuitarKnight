@@ -27,3 +27,14 @@ export const tap = (page: Page, name: string | RegExp) => page.getByRole('button
 /** A practice-room challenge card, found by its exact title. */
 export const challenge = (page: Page, title: string) =>
   page.locator('.card').filter({ has: page.locator('b', { hasText: new RegExp(`^${title.replace(/[!?]/g, '.')}$`) }) });
+
+/** Answers "How was that?" at the end of a lesson (and, optionally, "I wasn't sure what to do"). */
+export async function howWasIt(
+  page: Page,
+  answer: 'Too easy' | 'Just right' | 'Too hard' = 'Just right',
+  lost = false
+) {
+  await expect(page.locator('.feel')).toBeVisible();
+  if (lost) await page.locator('.feel .lost').click();
+  await page.locator('.feel .rate button', { hasText: answer }).click();
+}

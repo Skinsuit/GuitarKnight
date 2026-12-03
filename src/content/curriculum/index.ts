@@ -50,7 +50,7 @@ export const WORLDS: Record<WorldId, World> = {
   marsh: {
     name: 'Moonlit Marsh',
     emoji: '🌙',
-    about: 'Minor keys, fingerpicking, House of the Rising Sun.',
+    about: 'Minor chords that sound sad. Picking with your fingers. House of the Rising Sun.',
     art: "Misty night palette, moon on still water, will-o'-wisps"
   },
   peaks: {
