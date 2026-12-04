@@ -19,7 +19,7 @@ export const PEAKS: Unit = {
     }),
     changeLesson('ep2', 'Four chords, a hundred songs', {
       chords: ['Am', 'F'],
-      tip: 'Keep your 1st finger on the B string at fret 1: it is in both Am and F. The other fingers move around it.',
+      tip: 'Your 1st finger stays put: it is in both Am and F. The other fingers move around it.',
       song: 'Demons'
     }),
     songLesson('ep3', 'Demons', {
@@ -28,7 +28,7 @@ export const PEAKS: Unit = {
     }),
     changeLesson('ep4', 'Power chords', {
       chords: ['E5', 'A5'],
-      tip: 'Power chords are just two or three strings. E5: the open low E string plus the A and D strings at fret 2. A5 is the same shape one string over. Mute the rest!',
+      tip: 'Power chords are just two or three strings. A5 is the E5 shape, one string over. Mute the rest!',
       song: 'Knight Riff'
     }),
     strumLesson('ep5', 'Palm muting', {

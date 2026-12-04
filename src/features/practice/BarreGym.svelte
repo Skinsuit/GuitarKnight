@@ -6,6 +6,7 @@
   import { startNoteListener } from '../../audio/micListener';
   import * as snd from '../../audio/synth';
   import ChordDiagram from '../../ui/ChordDiagram.svelte';
+  import { barreShape } from '../../music/chords';
 
   interface Props {
     fret?: number;
@@ -24,11 +25,7 @@
     const targets = OPEN.map((o, i) => ({ i, string: 6 - i, midi: o + fret, name: NAMES[(o + fret) % 12] })).slice(
       first
     );
-    const shape = {
-      name: `Fret ${fret}`,
-      frets: OPEN.map((_, i) => (i < first ? null : fret)),
-      barre: strings > 1 ? { fret, from: first, to: 5 } : null
-    };
+    const shape = barreShape(fret, strings);
     return { first, targets, shape };
   }
   // the gym is set up once from its props (a lesson step); it doesn't change while open
@@ -118,7 +115,7 @@
 <section>
   <div class="cols">
     <div class="shape">
-      <ChordDiagram chord={shape} size={120} />
+      <ChordDiagram chord={shape} size={130} />
       <p><b>Fret {fret}</b> · {strings === 1 ? 'string 1' : `strings ${strings}–1`}</p>
     </div>
     <ul class="how">

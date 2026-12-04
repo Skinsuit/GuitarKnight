@@ -4,7 +4,7 @@ import { parseChordName, BARRE_LABEL } from '../music/chords';
 import { arrangement, levelCount, stars } from '../music/songFormat';
 import { BUILDS, PARTS_PER_BUILD } from '../rewards/builds';
 import { CHARACTERS } from '../rewards/characters';
-import { ALL_LESSONS, UNITS, WORLD_ORDER, type Step } from './curriculum';
+import { ALL_LESSONS, UNITS, WORLDS, WORLD_ORDER, type Step } from './curriculum';
 import { library } from './songs';
 import { SKILL_MAP } from './skillMap';
 
@@ -55,7 +55,7 @@ function stepText(s: Step): string {
 export function buildCurriculumDoc(): string {
   const out = ['# GuitarKnight Curriculum', ''];
   out.push(
-    `_${WORLD_ORDER.filter((w) => w !== 'bonus').length} worlds and a recital festival: ${UNITS.length} units, ${ALL_LESSONS.length} lessons (10–15 min each), each unit ending in a checkpoint. Nothing is locked: any lesson can be skipped, and passing a checkpoint completes the whole unit. Each finished lesson adds one part to the player's chosen build (${Object.values(
+    `_${WORLD_ORDER.filter((w) => w !== 'bonus').length} worlds and the Christmas Recital: ${UNITS.length} units, ${ALL_LESSONS.length} lessons (10–15 min each), each unit ending in a checkpoint. Nothing is locked: any lesson can be skipped, and passing a checkpoint completes the whole unit. Each finished lesson adds one part to the player's chosen build (${Object.values(
       BUILDS
     )
       .map((b) => b.name.toLowerCase())
@@ -85,7 +85,12 @@ export function buildCurriculumDoc(): string {
   UNITS.forEach((unit) => {
     const festival = unit.world === 'bonus';
     const n = festival ? 'F' : String(++worldNumber);
-    out.push(`# ${unit.emoji} ${festival ? 'Festival' : `World ${n}`}: ${unit.title}`, '', `_${unit.about}_`, '');
+    out.push(
+      `# ${unit.emoji} ${festival ? WORLDS.bonus.name : `World ${n}`}: ${unit.title}`,
+      '',
+      `_${unit.about}_`,
+      ''
+    );
     unit.lessons.forEach((lesson, li) => {
       const teaches = (SKILL_MAP.lessons.get(lesson.id)?.teaches ?? []).map((id) => SKILL_MAP.skills.get(id)!.name);
       out.push(`### ${n}.${li + 1} ${lesson.title}`);

@@ -2,6 +2,10 @@
 // no sentence longer than 20 words, and no instruction above a 6th-grade reading level (most are at
 // 4th grade or below). Covers world and unit blurbs, step titles, goals and tips, and every song's
 // practice-room challenges. Rewrite a text that fails: shorter sentences, plainer words.
+//
+// Chord shapes are shown as pictures, not sentences: a text that says where fingers go ("1st finger, B
+// string, fret 1") must sit on a step that draws the shape (a chord change, the barre gym, a strum with
+// its chord, a melody with its tab, or a tip with `chords` or `barre`).
 import { describe, expect, it } from 'vitest';
 import { UNITS, WORLDS } from './curriculum';
 import { library } from './songs';
@@ -11,6 +15,39 @@ import type { Step } from './curriculum/types';
 
 const MAX_GRADE = 6;
 const MAX_SENTENCE = 20;
+
+/** Every step the course shows, with where it is. */
+function allSteps(): { where: string; step: Step }[] {
+  const out: { where: string; step: Step }[] = [];
+  for (const u of UNITS) {
+    for (const l of u.lessons) for (const step of l.steps) out.push({ where: `${l.id} · ${step.title}`, step });
+    for (const step of u.test) out.push({ where: `${u.id} checkpoint · ${step.title}`, step });
+  }
+  for (const song of library)
+    for (const c of songChallenges(song))
+      for (const step of c.steps) out.push({ where: `${song.title} · ${c.id} · ${step.title}`, step });
+  return out;
+}
+
+/** Does a sentence say where fingers go: a finger, and a named string or a fret number? */
+export function placesFingers(text: string): boolean {
+  return text
+    .split(/(?<=[.!?])\s+/)
+    .some(
+      (sentence) =>
+        /\bfingers?\b/i.test(sentence) &&
+        /\b(low E|high E|[ABDGE]|top (two|three|four)|thinnest)\s+strings?\b|\bfrets?\s*\d/.test(sentence)
+    );
+}
+
+/** Does the step draw the shape it talks about? */
+function showsShape(step: Step): boolean {
+  if (step.type === 'change' || step.type === 'gym') return true;
+  if (step.type === 'tip') return !!step.chords?.length || !!step.barre;
+  if (step.type === 'rhythm') return !!step.chord;
+  if (step.type === 'song' || step.type === 'ladder') return step.mode === 'melody';
+  return false;
+}
 
 function texts(): { where: string; text: string }[] {
   const out: { where: string; text: string }[] = [];
@@ -53,5 +90,23 @@ describe('wording a 9-year-old can read', () => {
       .filter((t) => reading(t.text).words >= 8 && reading(t.text).grade > MAX_GRADE)
       .map((t) => `${t.where} (grade ${reading(t.text).grade}): ${t.text}`);
     expect(hard).toEqual([]);
+  });
+
+  it('every text that says where fingers go has a chord picture beside it', () => {
+    const words = (step: Step) => [
+      typeof step.goal === 'string' ? step.goal : '',
+      step.type === 'tip' ? step.text : ''
+    ];
+    const missing = allSteps()
+      .filter(({ step }) => words(step).some(placesFingers) && !showsShape(step))
+      .map(({ where, step }) => `${where}: ${words(step).join(' ')}`);
+    expect(missing).toEqual([]);
+  });
+
+  it('spots finger placements in words', () => {
+    expect(placesFingers('1st finger: B string, fret 1.')).toBe(true);
+    expect(placesFingers('2nd and 3rd fingers on the A and D strings.')).toBe(true);
+    expect(placesFingers('Lift all your fingers together and land them as one shape.')).toBe(false);
+    expect(placesFingers('A is the G string at fret 2.')).toBe(false);
   });
 });

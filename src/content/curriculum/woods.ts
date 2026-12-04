@@ -25,7 +25,7 @@ export const WOODS: Unit = {
     }),
     changeLesson('ww3', 'Em to G', {
       chords: ['Em', 'G'],
-      tip: 'Em is the easiest chord of all: 2nd and 3rd fingers on the A and D strings, fret 2. To reach G, keep your hand loose and land all three G fingers together.',
+      tip: 'Em is the easiest chord of all: just two fingers. Keep your hand loose and land all three G fingers together.',
       song: 'Auld Lang Syne'
     }),
     songLesson('ww4', 'Red River Valley', {
@@ -34,7 +34,7 @@ export const WOODS: Unit = {
     }),
     changeLesson('ww5', 'F, the easy way', {
       chords: ['C', 'F'],
-      tip: 'F comes in three sizes; the Barre switch picks one. Easy is three fingers with the high E string left open. Small adds your 1st finger flat across two strings. Pick Easy or Small for now.',
+      tip: 'F comes in three sizes, and the Barre switch picks one. Pick Easy or Small for now: the picture shows your size.',
       song: 'Michael, Row the Boat Ashore'
     }),
     songLesson('ww6', 'Oh! Susanna', {
@@ -43,7 +43,7 @@ export const WOODS: Unit = {
     }),
     changeLesson('ww7', 'D7', {
       chords: ['D7', 'G'],
-      tip: 'D7 looks like D upside down: 2nd finger G string fret 2, 1st finger B string fret 1, 3rd finger high E fret 2. It wants to go home to G.',
+      tip: 'D7 looks like D upside down. It wants to go home to G.',
       song: "My Country, 'Tis of Thee",
       beats: 3
     }),

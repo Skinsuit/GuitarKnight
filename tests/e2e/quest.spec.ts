@@ -6,7 +6,7 @@ test('the recital unit has its lessons, and a clean run climbs the tempo ladder'
   const errors = watchErrors(page);
   await startAs(page);
   await listView(page);
-  await page.getByText('Recital: Heralds & Angels').click();
+  await page.getByText('Christmas Recital: Heralds & Angels').click();
   await expect(page.locator('.unit.open .lesson')).toHaveCount(9);
   await page.locator('.lesson', { hasText: 'The real Gloria' }).getByRole('button', { name: 'Start' }).click();
   await page.locator('.stepper button').nth(2).click();

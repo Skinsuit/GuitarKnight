@@ -27,6 +27,9 @@
   import SongPlay from '../songs/SongPlay.svelte';
   import BarreGym from '../practice/BarreGym.svelte';
   import SongQuiz from '../practice/SongQuiz.svelte';
+  import ChordDiagram from '../../ui/ChordDiagram.svelte';
+  import { barreShape, chord } from '../../music/chords';
+  import { barreStage } from '../../app/session.svelte.js';
 
   import type { Step } from '../../content/curriculum';
   import type { LessonPart } from '../../content/curriculum/types';
@@ -74,6 +77,15 @@
     ask = false
   }: Props = $props();
   const songs = allSongs();
+  /** Pictures of the chord shapes a step shows how to make: a tip's chords or barre, a strum's chord. */
+  function pictures(st: Step) {
+    if (st.type === 'tip')
+      return st.barre
+        ? [barreShape(st.barre.fret, st.barre.strings)]
+        : (st.chords ?? []).map((c) => chord(c, barreStage()));
+    if (st.type === 'rhythm' && st.chord) return [chord(st.chord, barreStage())];
+    return [];
+  }
   let i = $state(0);
   let done = $state(untrack(() => steps.map(() => false)));
   let reached = $state(false); // an auto-checked goal (echo rounds, quiz score) was reached
@@ -289,13 +301,32 @@
   {/if}
   {#key `${i}-${attempt}`}
     {#if step.type === 'tip'}
-      <div class="tip">
-        <h3>💡 {step.title}</h3>
-        <p>{step.text}</p>
+      {@const pics = pictures(step)}
+      <div class="tip" class:pics={pics.length > 0}>
+        <div>
+          <h3>💡 {step.title}</h3>
+          <p>{step.text}</p>
+        </div>
+        {#if pics.length}
+          <div class="shapes">
+            {#each pics as c}
+              <figure>
+                <ChordDiagram chord={c} size={pics.length > 2 ? 110 : 150} />
+                <figcaption>{c.name}</figcaption>
+              </figure>
+            {/each}
+          </div>
+        {/if}
       </div>
     {:else if step.type === 'tune'}
       <Tuner />
     {:else if step.type === 'rhythm'}
+      {#each pictures(step) as c}
+        <figure class="strumchord">
+          <ChordDiagram chord={c} size={110} />
+          <figcaption>Strum {c.name}</figcaption>
+        </figure>
+      {/each}
       <Metronome
         simple
         preset={{
@@ -524,6 +555,49 @@
   }
   .tip h3 {
     margin-top: 0;
+  }
+  .tip.pics {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+    max-width: 860px;
+  }
+  .tip.pics > div:first-child {
+    flex: 1 1 260px;
+  }
+  .shapes {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+    flex: 0 1 auto;
+    margin: 0 auto; /* centred when it wraps under the words */
+  }
+  figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  figcaption {
+    font-weight: 800;
+    font-size: 1.05rem;
+  }
+  .strumchord {
+    float: right;
+    margin: 0 0 6px 12px;
+    background: #1f222b;
+    border-radius: 14px;
+    padding: 8px 10px 6px;
+  }
+  /* too narrow to sit beside the strum: above it, in the middle */
+  @media (max-width: 640px) {
+    .strumchord {
+      float: none;
+      width: fit-content;
+      margin: 0 auto 10px;
+    }
   }
   .foot {
     display: flex;

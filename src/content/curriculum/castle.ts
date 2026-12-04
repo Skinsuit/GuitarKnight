@@ -18,7 +18,7 @@ export const CASTLE: Unit = {
     }),
     changeLesson('kc2', 'B minor, the small way', {
       chords: ['D', 'Bm'],
-      tip: 'The small Bm: 1st finger high E string fret 2, 2nd finger B string fret 3, 3rd and 4th fingers on the G and D strings at fret 4. Strum just the top four strings.',
+      tip: 'The small Bm uses all four fingers on the thin strings. Strum just the top four strings.',
       song: { title: 'Swing Low, Sweet Chariot', level: 1 }
     }),
     songLesson('kc3', 'Castle Climb', {
@@ -32,7 +32,7 @@ export const CASTLE: Unit = {
     }),
     changeLesson('kc5', 'F♯ minor', {
       chords: ['Bm', 'F#m'],
-      tip: 'The small F♯m: your 1st finger across the top three strings at fret 2, and your 3rd finger on the D string at fret 4.',
+      tip: 'The small F♯m: one finger flat across three strings, and one more reaching up.',
       song: 'Canon in D'
     }),
     songLesson('kc6', 'Canon in D', {

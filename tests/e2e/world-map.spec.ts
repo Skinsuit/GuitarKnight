@@ -1,8 +1,8 @@
-// End-to-end: the world map — worlds in order with the avatar on the stone up next, stones and
+// End-to-end: the atlas of worlds (tap one to fly in), then the world map — worlds in order with the avatar on the stone up next, stones and
 // sheets, the walk after a lesson, locked worlds and the grown-ups' override, side quests, and a
 // review stone that glows when a world's skills are due.
 import { expect, test, type Page } from '@playwright/test';
-import { startAs, tap, watchErrors } from './helpers';
+import { mapView, tap, watchErrors } from './helpers';
 
 const SUMMER = new Date(2026, 6, 1, 10).getTime(); // outside winter, when Frostfjord is open to all
 
@@ -30,12 +30,29 @@ function seed({ now }: { now: number }) {
   );
 }
 
-async function openSam(page: Page) {
+async function openSam(page: Page, view: 'atlas' | 'map' = 'map') {
   await page.clock.setFixedTime(SUMMER);
   await page.addInitScript(seed, { now: SUMMER });
   await page.goto('/');
   await page.getByText('Sam').first().click();
+  if (view === 'map') await mapView(page);
 }
+
+test('the quest opens on the atlas; tapping a world flies in to its part of the map', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openSam(page, 'atlas');
+  await expect(page.locator('.atlas .island')).toHaveCount(9);
+  await expect(page.locator('.atlas .wlabel')).toHaveCount(9);
+  await expect(page.locator('.atlas .wlabel.here')).toContainText('Meadowvale');
+  await expect(page.locator('.atlas .wlabel', { hasText: 'Meadowvale' })).toContainText('2/');
+  await expect(page.locator('.atlas .wlabel', { hasText: 'Christmas Recital' })).toContainText('Bonus');
+  await page.getByRole('button', { name: /Frostfjord: 0 of \d+ lessons/ }).click();
+  await expect(page.locator('.region[data-world="frostfjord"]')).toBeInViewport();
+  await expect(page.locator('.views button.sel')).toContainText('Map');
+  await tap(page, /All worlds/);
+  await expect(page.locator('.atlas .island')).toHaveCount(9);
+  expect(errors).toEqual([]);
+});
 
 test('the map shows every world in order, with the avatar on the stone up next', async ({ page }) => {
   const errors = watchErrors(page);
@@ -56,7 +73,7 @@ test('later worlds are under fog until the one before is finished; a grown-up ca
   const errors = watchErrors(page);
   await openSam(page);
   await expect(page.locator('.region[data-world="woods"] .fog')).toContainText('Pass the Meadowvale checkpoint');
-  await expect(page.locator('.region[data-world="bonus"] .fog')).toHaveCount(0); // the festival is always open
+  await expect(page.locator('.region[data-world="bonus"] .fog')).toHaveCount(0); // the Christmas Recital is always open
   await page.locator('.region[data-world="woods"] .fog').click();
   await expect(page.locator('.sheet')).toContainText('still closed');
   await page.locator('.sheet .close').click();

@@ -1,8 +1,17 @@
 <script lang="ts">
-  // A chord box: six strings, four frets, dots for fingers, a bar for a barre, ✕ / ○ for muted and open strings.
-  import { BARRE_LABEL, type Chord } from '../music/chords';
-  let { chord, size = 140 }: { chord: Pick<Chord, 'name' | 'frets' | 'barre'> & Partial<Chord>; size?: number } =
-    $props();
+  // A chord box: six strings, four frets, dots for fingers (with the finger number in each dot), one bar
+  // for a barre, ✕ / ○ for muted and open strings. Small boxes leave the numbers out.
+  import { BARRE_LABEL, fingering, type Chord } from '../music/chords';
+  let {
+    chord,
+    size = 140,
+    numbers = size >= 90
+  }: {
+    chord: Pick<Chord, 'name' | 'frets' | 'barre'> & Partial<Chord>;
+    size?: number;
+    /** Show the finger numbers (default: when the box is big enough to read them). */
+    numbers?: boolean;
+  } = $props();
   const W = 100,
     H = 124,
     x0 = 18,
@@ -13,6 +22,10 @@
   const pressed = $derived(chord.frets.filter((f): f is number => !!f));
   const base = $derived(Math.max(...pressed, 0) > ROWS ? Math.min(...pressed) : 1);
   const fy = (fret: number) => y0 + (fret - base + 0.5) * fretH;
+  const fingers = $derived(chord.fingers ?? fingering(chord.frets, chord.barre));
+  /** Strings under the barre (the bar carries their number, so their own dots are left out). */
+  const underBarre = (s: number, fret: number) =>
+    !!chord.barre && fret === chord.barre.fret && s >= chord.barre.from && s <= chord.barre.to;
 </script>
 
 <svg viewBox="0 0 {W} {H}" width={size} height={size * 1.24} aria-label="{chord.name} diagram">
@@ -36,22 +49,49 @@
   {/each}
   {#if chord.barre}
     <!-- one finger across several strings -->
+    {@const b = chord.barre}
     <rect
-      x={x0 + chord.barre.from * gap - 6}
-      y={fy(chord.barre.fret) - 6}
-      width={(chord.barre.to - chord.barre.from) * gap + 12}
+      x={x0 + b.from * gap - 6}
+      y={fy(b.fret) - 6}
+      width={(b.to - b.from) * gap + 12}
       height="12"
       rx="6"
       fill="#f2c14e"
     />
+    {#if numbers}
+      <text
+        class="num"
+        x={x0 + ((b.from + b.to) / 2) * gap}
+        y={fy(b.fret) + 3.4}
+        text-anchor="middle"
+        font-size="9"
+        font-weight="800"
+        fill="#1b1d24"
+      >
+        {fingers[b.from] ?? 1}
+      </text>
+    {/if}
   {/if}
   {#each chord.frets as fret, s}
     {#if fret === null}
       <text x={x0 + s * gap} y={y0 - 8} text-anchor="middle" font-size="10" fill="#e4572e">✕</text>
     {:else if fret === 0}
       <circle cx={x0 + s * gap} cy={y0 - 11} r="4" fill="none" stroke="currentColor" />
-    {:else}
+    {:else if !underBarre(s, fret)}
       <circle cx={x0 + s * gap} cy={fy(fret)} r="6" fill="#f2c14e" />
+      {#if numbers && fingers[s]}
+        <text
+          class="num"
+          x={x0 + s * gap}
+          y={fy(fret) + 3.4}
+          text-anchor="middle"
+          font-size="9"
+          font-weight="800"
+          fill="#1b1d24"
+        >
+          {fingers[s]}
+        </text>
+      {/if}
     {/if}
   {/each}
   {#if chord.voicing}

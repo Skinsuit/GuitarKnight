@@ -19,7 +19,8 @@ export const MEADOWVALE: Unit = {
         ),
         tip(
           'Your first chord: C',
-          'Three fingers. 1st finger: B string, fret 1. 2nd finger: D string, fret 2. 3rd finger: A string, fret 3. Strum from the A string down; skip the thick low E string.'
+          'Copy the picture: three fingers, each number is a finger. Strum from the A string down, and skip the thick low E string.',
+          ['C']
         )
       ],
       strum: 'All downs',
@@ -30,7 +31,7 @@ export const MEADOWVALE: Unit = {
     }),
     changeLesson('mv2', 'C to G', {
       chords: ['C', 'G'],
-      tip: 'G: 2nd finger on the low E string, fret 3. 1st finger on the A string, fret 2. 3rd finger on the high E string, fret 3. Lift all your fingers together and land them as one shape.',
+      tip: 'Copy the G picture. Lift all your fingers together and land them as one shape.',
       song: 'Mary Had a Little Lamb'
     }),
     songLesson('mv3', 'Ode to Joy', {
@@ -39,7 +40,7 @@ export const MEADOWVALE: Unit = {
     }),
     changeLesson('mv4', 'G to D', {
       chords: ['G', 'D'],
-      tip: 'D is a little triangle on the top three strings: 1st finger G string fret 2, 3rd finger B string fret 3, 2nd finger high E fret 2. Strum just the top four strings.',
+      tip: 'D is a little triangle on the thin strings. Strum just the top four strings.',
       song: 'Hot Cross Buns'
     }),
     changeLesson('mv5', 'C to D', {
