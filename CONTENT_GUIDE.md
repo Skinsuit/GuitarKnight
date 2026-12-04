@@ -77,20 +77,20 @@ A level can set its own `strum`, `practice` and `notes`. Levels build on each ot
 The quest lives in `src/content/curriculum/`: one file per world, each one unit of lessons ending in
 a checkpoint.
 
-| File            | Holds                                                         |
-| --------------- | ------------------------------------------------------------- |
-| `meadowvale.ts` | World 1: first chords and songs                               |
-| `woods.ts`      | World 2: down-up strumming, campfire songs                    |
-| `caverns.ts`    | World 3: reading tunes string by string, ear games            |
-| `marsh.ts`      | World 4: minor chords, picking, the first barre gym           |
-| `peaks.ts`      | World 5: the pop strum, power chords, palm muting, the blues  |
-| `citadel.ts`    | World 6: colour chords, walking bass, hymns                   |
-| `recital.ts`    | The recital festival (Hark! and Angels), written step by step |
-| `frostfjord.ts` | World 7: winter carols                                        |
-| `castle.ts`     | World 8: the barre ladder to the full barre                   |
-| `index.ts`      | The worlds' names and the quest order                         |
-| `build.ts`      | The lesson builders (below)                                   |
-| `types.ts`      | Every kind of step and what it needs                          |
+| File            | Holds                                                          |
+| --------------- | -------------------------------------------------------------- |
+| `meadowvale.ts` | World 1: first chords and songs                                |
+| `woods.ts`      | World 2: down-up strumming, campfire songs                     |
+| `caverns.ts`    | World 3: reading tunes string by string, ear games             |
+| `marsh.ts`      | World 4: minor chords, picking, the first barre gym            |
+| `peaks.ts`      | World 5: the pop strum, power chords, palm muting, the blues   |
+| `citadel.ts`    | World 6: colour chords, walking bass, hymns                    |
+| `recital.ts`    | The Christmas Recital (Hark! and Angels), written step by step |
+| `frostfjord.ts` | World 7: winter carols                                         |
+| `castle.ts`     | World 8: the barre ladder to the full barre                    |
+| `index.ts`      | The worlds' names and the quest order                          |
+| `build.ts`      | The lesson builders (below)                                    |
+| `types.ts`      | Every kind of step and what it needs                           |
 
 Every lesson teaches **one new thing** in the same pattern: 👀 watch and listen → 🤝 play with help
 (the app plays along) → 🎸 play on your own → 🎵 use it straight away in a real song. You don't write

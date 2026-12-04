@@ -1,5 +1,5 @@
 // World 6 · Cloud Citadel ☁️: colour chords (sus, add9, maj7, slash chords), walking bass, boom-chick
-// and the chuck, hymns — and the home of Hark! and Angels (the recital festival comes right after).
+// and the chuck, hymns — and the home of Hark! and Angels (the Christmas Recital comes right after).
 import { changeLesson, check, gymLesson, songLesson, strumLesson } from './build';
 import type { Unit } from './types';
 

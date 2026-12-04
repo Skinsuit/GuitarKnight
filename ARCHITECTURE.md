@@ -42,7 +42,8 @@ be unit-tested thoroughly.
 | Add or change a lesson              | `src/content/curriculum/` (one file per world) — see `CONTENT_GUIDE.md`          |
 | Change the lesson pattern           | `src/content/curriculum/build.ts` (the lesson builders)                          |
 | Add a song                          | `src/content/songs/` — see `CONTENT_GUIDE.md`                                    |
-| Change how a chord is fingered      | `src/music/chords.ts` (`SHAPES`, and the barre sizes)                            |
+| Change how a chord is fingered      | `src/music/chords.ts` (`SHAPES`, the barre sizes, finger numbers `fingering`)    |
+| Change how a chord box looks        | `src/ui/ChordDiagram.svelte`                                                     |
 | Change the backing band             | `src/audio/songPlayer.ts` (timing), `src/audio/synth.ts` (instruments)           |
 | Change what's saved, or its format  | `src/storage/saveData.ts` (add a migration step)                                 |
 | Change practice-room challenges     | `src/learning/mastery.ts`                                                        |
@@ -52,6 +53,8 @@ be unit-tested thoroughly.
 | Change today's plan                 | `src/learning/dailyPlan.ts`, shown in `src/features/quest/Quest.svelte`          |
 | Change when worlds open             | `src/learning/questProgress.ts`                                                  |
 | Change the world map                | `src/features/quest/WorldMap.svelte`; positions `src/ui/map/layout.ts`           |
+| Change the atlas of worlds          | `src/features/quest/Atlas.svelte`; islands `src/ui/map/atlas.ts`                 |
+| Change an island's pictures         | `src/ui/map/atlasArt.ts` (SVG symbols, one per kind of scenery)                  |
 | Change a world's scenery or colours | `src/ui/map/art/<World>.svelte`; path colours and bosses `src/ui/map/themes.ts`  |
 | Change song sorting and filters     | `src/learning/songLibrary.ts`, shown in `src/features/songs/Songs.svelte`        |
 | Change the placement check          | `src/learning/placement.ts` (deciding), `src/features/placement/`                |
@@ -84,7 +87,7 @@ placement inside a bar is in `src/music/barEdit.ts`.
 ### The quest: worlds, lessons, steps
 
 The quest is eight worlds (`src/content/curriculum/`, one file each), each one unit of lessons ending
-in a checkpoint, plus the recital festival. A lesson is a list of `Step`s: a tip, the tuner, a strum
+in a checkpoint, plus the Christmas Recital (the bonus world). A lesson is a list of `Step`s: a tip, the tuner, a strum
 pattern, a chord-change drill, a song (with modes such as from-memory, jump-in or performance), a tempo
 ladder, a quiz, the Echo ear game, or the barre finger gym. `features/lesson/Lesson.svelte` shows one
 step at a time and moves on when the player rates it (see the learning engine, below). Lessons, the
@@ -102,14 +105,31 @@ its chord changes are scored by how often they happen and how far the fingers mo
 drilled, and `hardestBars` finds the two bars where the hand moves most, which the song player loops
 on their own (bar-range loops in `audio/songPlayer.ts`).
 
+### The atlas of worlds
+
+The Quest tab opens on an atlas (`features/quest/Atlas.svelte`): every world at once, each a small toy
+island in its world's own style, seen from above at a slant. Labels show each world's progress, the
+sea route runs gold as far as the world up next, and the player's avatar stands on the stone up next.
+The islands (ground, scenery, path and boss) are data in `ui/map/atlas.ts`, pure and tested: lesson
+stones are spread along each island's path and scenery is scattered with a seeded generator, kept on
+the island and off the stones. Their pictures are SVG symbols in `ui/map/atlasArt.ts`.
+
+No 3D engine: the sea and the islands are flat pictures tilted by CSS perspective, and the scenery is
+flat cut-outs placed by a small projection (`proj`), worked out only while the camera moves. Tapping a
+world flies the camera over it (it grows, its neighbours shrink), then the Quest tab switches to that
+world on the illustrated map below; a 🏝️ button on each world's banner goes back. Where the trophy
+hall's speed check (`use3D()` in `ui/three/stage.ts`) says the device is slow, the atlas lies flat
+with no animation; reduced motion skips the flight. On a narrow screen the atlas fills its height,
+starts at the world you're in, and swipes sideways.
+
 ### The world map
 
-The Quest tab draws the quest as an illustrated map (`features/quest/WorldMap.svelte`), one tall
+Inside a world, the Quest tab draws the quest as an illustrated map (`features/quest/WorldMap.svelte`), one tall
 region per world, top to bottom. Each region has:
 
 - **Scenery** drawn in code in the world's own style (`ui/map/art/`): a watercolour village, a firefly
   forest, crystal caverns, a misty marsh, a comic-book volcano, a cloud citadel, a papercut fjord, a
-  heraldic castle, and the festival town. Scenery is 1000 units wide; decorations are placed with a
+  heraldic castle, and the Christmas Recital's snowy town with its Nativity scene. Scenery is 1000 units wide; decorations are placed with a
   seeded random generator (`scatter.ts`) so a world looks the same every time, and they keep to the
   sides so the path stays readable. Light animations (fireflies, ripples, snow) pause off screen and
   stop for players who ask their device for reduced motion.
@@ -119,12 +139,13 @@ region per world, top to bottom. Each region has:
   practice room), and a review stone that glows when skills first taught in that world are due (it
   opens a review of just those).
 - **Fog** over worlds that are not open yet. Worlds open in order (`learning/questProgress.ts`): when
-  the one before is passed or all its lessons are dealt with. The festival is always open, Frostfjord
+  the one before is passed or all its lessons are dealt with. The Christmas Recital is always open, Frostfjord
   opens to everyone in winter, and a grown-up can open every world.
 
 The player's avatar stands on the stone up next; after a lesson it walks there stone by stone (it
 remembers where it stood in `sessionStorage`). Tapping anything opens a sheet with what it is and what
-to do. A "📜 List" view shows the same quest as a plain list.
+to do. The Quest tab's views are 🏝️ Worlds (the atlas), 🗺️ Map and 📜 List (the same quest as a plain
+list).
 
 A **checkpoint** passes only when every part is rated clean at its own tempo; otherwise the player sees
 "not yet" and what to practise. When the course is rewritten, `placeFromSkills` carries players'
@@ -227,6 +248,15 @@ or a 20-word sentence.
 Each barre chord has an easy stand-in, a small (top-four-string) shape and the full barre. The
 player's barre stage (0, 1, 2) picks the size everywhere: chord boxes, drills and the band. A chord
 name can force a size, e.g. `F:full`. See `src/music/chords.ts`.
+
+### Chord shapes are pictures
+
+Every chord carries finger numbers (`fingering` in `music/chords.ts`: the barre is finger 1, then the
+other notes in fret order, with a few taught shapes written out in `TAUGHT`), and `ChordDiagram`
+draws them in the dots, with ✕ and ○ over muted and open strings and a barre as one bar. Lessons show
+the picture instead of describing it: a tip carries the `chords` (or `barre`) it teaches, and a strum
+step shows the chord it strums. `content/wording.test.ts` fails on any sentence that places fingers on
+strings or frets without a picture beside it.
 
 ### Timing
 

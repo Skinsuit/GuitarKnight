@@ -3,7 +3,7 @@
   // illustrated world map (WorldMap.svelte), or as a plain list — and the screens it opens: lessons,
   // checkpoints, the warm-up, a world's review, side quests (a song's practice room), placement, and the
   // reward screen after each. Which worlds are open, and what is up next: learning/questProgress.ts.
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import {
     UNITS,
     ALL_LESSONS,
@@ -32,6 +32,8 @@
   import Placement from '../placement/Placement.svelte';
   import SongRoom from '../songs/SongRoom.svelte';
   import WorldMap, { type MapRegion } from './WorldMap.svelte';
+  import Atlas from './Atlas.svelte';
+  import { use3D } from '../../ui/three/stage';
   import { upNext, worldStates } from '../../learning/questProgress';
   import { skillStatus } from '../../learning/skillState';
   import type { Song } from '../../music/types';
@@ -60,31 +62,39 @@
   let openUnit = $state<string | null>(null);
 
   const status = (id: string) => P.lessons[id];
-  /** "World 3", or "Festival" for the recital. */
+  /** "World 3", or "Christmas Recital" for the recital. */
   const where = (u: Unit) =>
     u.world === 'bonus'
       ? WORLDS.bonus.name
       : `World ${UNITS.filter((x) => x.world !== 'bonus').findIndex((x) => x.id === u.id) + 1}`;
   const unitDone = (u: Unit) => u.lessons.filter((l) => status(l.id) === 'done').length;
-  // Which worlds are open (in order; the festival always; Frostfjord in winter; or all, if a grown-up
+  // Which worlds are open (in order; the Christmas Recital always; Frostfjord in winter; or all, if a grown-up
   // says so), and the lesson up next in an open world.
   const states = $derived(worldStates(UNITS, P, { allOpen: !!profile.allWorlds }));
   const isOpen = (u: Unit) => states.get(u.id)?.open ?? true;
   const next = $derived(upNext(ALL_LESSONS, P, (l) => isOpen(l.unit)));
 
-  // The map: each world with its lessons, side quests (songs it plays first) and due reviews.
-  let mode = $state<'map' | 'list'>(readMode());
-  function readMode(): 'map' | 'list' {
+  // The quest is shown three ways: the atlas of all the worlds (where a visit starts), one world's
+  // illustrated map (after flying in, and on the way back from a lesson), or a plain list. The list is
+  // remembered on this device; the atlas or map only for this visit.
+  type Mode = 'atlas' | 'map' | 'list';
+  let mode = $state<Mode>(readMode());
+  /** The world to show on the illustrated map after flying in from the atlas. */
+  let focusWorld = $state<string | null>(null);
+  const lite = typeof document !== 'undefined' && !use3D();
+  function readMode(): Mode {
     try {
-      return localStorage.getItem('guitarknight.questView') === 'list' ? 'list' : 'map';
+      if (localStorage.getItem('guitarknight.questView') === 'list') return 'list';
+      return sessionStorage.getItem('guitarknight.questMode') === 'map' ? 'map' : 'atlas';
     } catch {
-      return 'map';
+      return 'atlas';
     }
   }
-  function setMode(m: 'map' | 'list') {
+  function setMode(m: Mode) {
     mode = m;
     try {
-      localStorage.setItem('guitarknight.questView', m);
+      localStorage.setItem('guitarknight.questView', m === 'list' ? 'list' : 'map');
+      sessionStorage.setItem('guitarknight.questMode', m);
     } catch {
       /* private browsing */
     }
@@ -122,7 +132,7 @@
   const regions = $derived<MapRegion[]>(
     UNITS.map((u) => ({
       unit: u,
-      label: u.world === 'bonus' ? `Festival · ${u.title}` : `${where(u)} · ${u.title}`,
+      label: u.world === 'bonus' ? `${WORLDS.bonus.name} · ${u.title}` : `${where(u)} · ${u.title}`,
       state: states.get(u.id)!,
       lessons: u.lessons.map((l) => ({ id: l.id, title: l.title, status: P.lessons[l.id], icon: iconFor(l) })),
       songs: sideQuests(u),
@@ -444,12 +454,38 @@
   {/if}
 
   <div class="views" role="tablist" aria-label="Quest view">
-    <button class:sel={mode === 'map'} onclick={() => setMode('map')}>🗺️ Map</button>
+    <button class:sel={mode === 'atlas'} onclick={() => setMode('atlas')}>🏝️ Worlds</button>
+    <button
+      class:sel={mode === 'map'}
+      onclick={() => {
+        focusWorld = null;
+        setMode('map');
+      }}
+    >
+      🗺️ Map
+    </button>
     <button class:sel={mode === 'list'} onclick={() => setMode('list')}>📜 List</button>
   </div>
-  {#if mode === 'map'}
+  {#if mode === 'atlas'}
+    <Atlas
+      {regions}
+      current={next?.id ?? null}
+      avatar={profile.avatar ?? '🎸'}
+      color={profile.color}
+      {lite}
+      onenter={(unitId) => {
+        focusWorld = unitId;
+        setMode('map');
+      }}
+    />
+  {:else if mode === 'map'}
     <WorldMap
       {regions}
+      focus={focusWorld}
+      onatlas={() => {
+        setMode('atlas');
+        void tick().then(() => document.querySelector('.atlas')?.scrollIntoView({ block: 'nearest' }));
+      }}
       current={next?.id ?? null}
       avatar={profile.avatar ?? '🎸'}
       color={profile.color}

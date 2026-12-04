@@ -3,10 +3,10 @@
   import type { Song } from '../../music/types';
   import type { WorldState } from '../../learning/questProgress';
 
-  /** One world (or the festival) as the map shows it. */
+  /** One world (or the Christmas Recital) as the map shows it. */
   export interface MapRegion {
     unit: Unit;
-    /** "World 1 · Meadowvale", "Festival". */
+    /** "World 1 · Meadowvale", "Christmas Recital · …". */
     label: string;
     state: WorldState;
     lessons: { id: string; title: string; status?: string; icon: string }[];
@@ -51,8 +51,25 @@
     ontest: (unitId: string) => void;
     onsong: (song: Song) => void;
     onreview: (unitId: string) => void;
+    /** A unit to show first (the world just flown into from the atlas); default: where the avatar stands. */
+    focus?: string | null;
+    /** Back to the atlas of all the worlds. */
+    onatlas?: () => void;
   }
-  let { regions, current, avatar, color, walkKey, onlesson, onskip, ontest, onsong, onreview }: Props = $props();
+  let {
+    regions,
+    current,
+    avatar,
+    color,
+    walkKey,
+    onlesson,
+    onskip,
+    ontest,
+    onsong,
+    onreview,
+    focus = null,
+    onatlas
+  }: Props = $props();
 
   const ART = {
     meadowvale: Meadowvale,
@@ -138,11 +155,20 @@
   });
   const avatarAt = $derived(stops[Math.max(0, Math.min(shown, stops.length - 1))]);
 
-  // Scroll to the avatar the first time the map is drawn.
+  // The first time the map is drawn, scroll to the world flown into from the atlas, or to the avatar
+  // when it stands in that world (or when no world was picked).
   let avatarEl = $state<HTMLElement | null>(null);
   let scrolled = false;
   $effect(() => {
-    if (scrolled || !avatarEl || !avatarAt) return;
+    if (scrolled || !layouts.length) return;
+    const wanted = focus ? regions.findIndex((r) => r.unit.id === focus) : -1;
+    const here = regions.findIndex((r) => r.lessons.some((l) => l.id === current));
+    if (wanted >= 0 && wanted !== here) {
+      scrolled = true;
+      void tick().then(() => sections[wanted]?.scrollIntoView({ block: 'start' }));
+      return;
+    }
+    if (!avatarEl || !avatarAt) return;
     scrolled = true;
     void tick().then(() => avatarEl?.scrollIntoView({ block: 'center' }));
   });
@@ -202,6 +228,9 @@
           <span class="prog">
             {region.state.covered}/{region.state.total}{#if region.state.passed}&nbsp;🛡️{/if}
           </span>
+          {#if onatlas}
+            <button class="toatlas" aria-label="All worlds" title="All worlds" onclick={onatlas}>🏝️</button>
+          {/if}
         </div>
         {#if region.state.reason === 'winter'}<p class="season">❄️ Open for the winter: carols for everyone!</p>{/if}
 
@@ -500,6 +529,19 @@
     margin: 12px -8px 0;
     border-radius: 20px;
     overflow: hidden;
+  }
+  .toatlas {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: #ffffff22;
+    font-size: 1.3rem;
+    cursor: pointer;
+  }
+  .toatlas:hover {
+    background: #ffffff40;
   }
   .region {
     position: relative;

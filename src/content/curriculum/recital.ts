@@ -8,8 +8,8 @@ export const RECITAL: Unit[] = [
   {
     id: 'recital',
     world: 'bonus',
-    title: 'Recital: Heralds & Angels',
-    emoji: '🎺',
+    title: 'Heralds & Angels',
+    emoji: '🎄',
     about:
       'Hark! The Herald Angels Sing and Angels We Have Heard on High, from the first chords to the concert. On the way: quizzes, tempo ladders, memory games, duets and a dress rehearsal.',
     lessons: [

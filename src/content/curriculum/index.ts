@@ -1,5 +1,5 @@
 // The GuitarKnight quest: eight worlds, each one unit of lessons ending in a checkpoint, plus the
-// recital festival. Every lesson teaches one new thing in the same pattern (see build.ts):
+// Christmas Recital. Every lesson teaches one new thing in the same pattern (see build.ts):
 // watch → play with help → play on your own → use it in a real song.
 //
 //   1 Meadowvale 🏡        first chords and songs           meadowvale.ts
@@ -8,7 +8,7 @@
 //   4 Moonlit Marsh 🌙     minor chords, picking            marsh.ts
 //   5 Ember Peaks 🌋       pop strum, power chords, blues   peaks.ts
 //   6 Cloud Citadel ☁️     colour chords, hymns             citadel.ts
-//     🎺 Recital festival  Hark! and Angels                 recital.ts
+//     🎄 Christmas Recital Hark! and Angels                 recital.ts
 //   7 Frostfjord ❄️        winter carols                    frostfjord.ts
 //   8 The Knight's Castle 🏰 the barre ladder                castle.ts
 //
@@ -78,10 +78,10 @@ export const WORLDS: Record<WorldId, World> = {
     art: 'Heraldic tapestry style, stone, pennants, a throne room'
   },
   bonus: {
-    name: 'Festival',
-    emoji: '🎺',
-    about: 'Recitals and special events. Open any time.',
-    art: 'A festival town with bunting and a stage'
+    name: 'Christmas Recital',
+    emoji: '🎄',
+    about: 'Get ready for the Christmas recital. Open any time.',
+    art: 'A snowy town at dusk: a Nativity scene, a lit Christmas tree, presents and falling snow'
   }
 };
 
@@ -91,5 +91,5 @@ export const UNITS: Unit[] = [MEADOWVALE, WOODS, CAVERNS, MARSH, PEAKS, CITADEL,
 /** Every lesson in quest order, each with a link back to its unit. */
 export const ALL_LESSONS: (Lesson & { unit: Unit })[] = UNITS.flatMap((u) => u.lessons.map((l) => ({ ...l, unit: u })));
 
-/** The worlds in quest order (the eight, plus the festival where it falls). */
+/** The worlds in quest order (the eight, plus the Christmas Recital where it falls). */
 export const WORLD_ORDER: WorldId[] = [...new Set(UNITS.map((u) => u.world))];

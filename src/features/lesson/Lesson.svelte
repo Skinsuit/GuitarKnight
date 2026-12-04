@@ -572,6 +572,7 @@
     flex-wrap: wrap;
     justify-content: center;
     flex: 0 1 auto;
+    margin: 0 auto; /* centred when it wraps under the words */
   }
   figure {
     margin: 0;
@@ -589,6 +590,14 @@
     background: #1f222b;
     border-radius: 14px;
     padding: 8px 10px 6px;
+  }
+  /* too narrow to sit beside the strum: above it, in the middle */
+  @media (max-width: 640px) {
+    .strumchord {
+      float: none;
+      width: fit-content;
+      margin: 0 auto 10px;
+    }
   }
   .foot {
     display: flex;

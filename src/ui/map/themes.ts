@@ -73,5 +73,12 @@ export const MAP_THEMES: Record<WorldId, MapTheme> = {
     boss: '🤴',
     bossName: 'The Knight King'
   },
-  bonus: { path: '#e6c28f', edge: '#9a6a3a', stone: '#fff0d6', gate: '#b0574f', boss: '🎺', bossName: 'The Bandleader' }
+  bonus: {
+    path: '#ffd6d6',
+    edge: '#b3262c',
+    stone: '#ffffff',
+    gate: '#2e7d32',
+    boss: '👼',
+    bossName: 'The Christmas Angel'
+  }
 };

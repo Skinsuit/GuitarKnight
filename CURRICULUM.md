@@ -1,6 +1,6 @@
 # GuitarKnight Curriculum
 
-_8 worlds and a recital festival: 9 units, 83 lessons (10–15 min each), each unit ending in a checkpoint. Nothing is locked: any lesson can be skipped, and passing a checkpoint completes the whole unit. Each finished lesson adds one part to the player's chosen build (robot, airplane, rocket, silly monster; 12 parts each)._
+_8 worlds and the Christmas Recital: 9 units, 83 lessons (10–15 min each), each unit ending in a checkpoint. Nothing is locked: any lesson can be skipped, and passing a checkpoint completes the whole unit. Each finished lesson adds one part to the player's chosen build (robot, airplane, rocket, silly monster; 12 parts each)._
 
 **One new thing per lesson, always in the same pattern:** 👀 watch and listen → 🤝 play with help (the app plays along) → 🎸 play on your own → 🎵 use it straight away in a real song. Some lessons add 🔀 mix it up (the new chord with an older one) or 👂 by ear (the Echo game). Song lessons loop the song’s two hardest bars before the whole song and a performance.
 
@@ -531,7 +531,7 @@ _New skills: Barre gym: 4 strings at fret 5_
 - Strum: Boom-chick on G @ 70 BPM — 🎯 8 clean bars with just the click.
 - Song: Amazing Grace ★★ (chords) @ 80 — 🎯 All the way through, clean, on your own.
 
-# 🎺 Festival: Recital: Heralds & Angels
+# 🎄 Christmas Recital: Heralds & Angels
 
 _Hark! The Herald Angels Sing and Angels We Have Heard on High, from the first chords to the concert. On the way: quizzes, tempo ladders, memory games, duets and a dress rehearsal._
 

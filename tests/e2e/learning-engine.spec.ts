@@ -1,7 +1,7 @@
 // End-to-end: the learning engine — the lesson pattern and ratings, the slower retry, checkpoints,
 // the placement check, today's plan, the song list's sorting and filters, and the grown-ups' page.
 import { expect, test, type Page } from '@playwright/test';
-import { howWasIt, listView, startAs, tap, watchErrors } from './helpers';
+import { howWasIt, listView, mapView, startAs, tap, watchErrors } from './helpers';
 
 /** The first player's saved skill records. */
 const skills = (page: Page) =>
@@ -75,6 +75,7 @@ test('a new player can take the placement check, and lessons they know are marke
   await expect(page.locator('.result')).toContainText('You start at Count in three'); // the waltz is new
   await tap(page, /Start my quest/);
   await expect(page.locator('.welcome')).toHaveCount(0);
+  await mapView(page);
   await expect(page.locator('.stone[data-lesson="mv2"]')).toContainText('📍'); // on the map
   await listView(page);
   await expect(page.locator('.lesson', { hasText: 'C to G' }).locator('.mark')).toHaveText('📍');
