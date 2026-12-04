@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { UNITS, WORLD_ORDER } from '../../content/curriculum';
 import { ISLANDS, atlasBounds, islandLayout, pathAt, seaRoute, stoneT } from './atlas';
-import { SYMBOL_SIZE } from './atlasArt';
+import { ATLAS_DEFS, SYMBOL_SIZE } from './atlasArt';
 
 const lessonsIn = (world: string) => UNITS.find((u) => u.world === world)!.lessons.length;
 const inside = (u: number, v: number) => (u / 0.5) ** 2 + (v / 0.5) ** 2 <= 1;
@@ -58,6 +58,10 @@ describe('the atlas', () => {
   it('only uses pictures it has', () => {
     for (const w of WORLD_ORDER)
       for (const s of islandLayout(w, lessonsIn(w)).sprites) expect(SYMBOL_SIZE[s.name], s.name).toBeDefined();
+  });
+
+  it('keeps its pictures still (moving parts are animated with CSS, which phones run smoothly)', () => {
+    expect(ATLAS_DEFS).not.toMatch(/<animate/);
   });
 
   it('runs the path left to right, the gate at the end', () => {
