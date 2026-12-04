@@ -21,6 +21,13 @@ interface StepBase {
 export interface TipStep extends StepBase {
   type: 'tip';
   text: string;
+  /**
+   * Chord pictures shown beside the words, by chord name ("F:mini" forces a size). A tip that says where
+   * fingers go needs one: children copy a picture far more easily than they follow a sentence.
+   */
+  chords?: string[];
+  /** A barre picture instead: one finger across the top `strings` strings at `fret`. */
+  barre?: { fret: number; strings: number };
 }
 
 /** The tuner. */

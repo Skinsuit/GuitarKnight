@@ -12,7 +12,7 @@ export const CITADEL: Unit = {
   lessons: [
     changeLesson('cc1', 'Sus chords', {
       chords: ['D', 'Dsus4'],
-      tip: 'Dsus4 is D with the high E string at fret 3 instead of fret 2: add your little finger there. Put it down, lift it off: the chord leans, then comes home.',
+      tip: 'Dsus4 is D plus your little finger. Put it down, lift it off: the chord leans, then comes home.',
       song: 'Drawbridge'
     }),
     songLesson('cc2', 'Drawbridge', {
@@ -21,7 +21,7 @@ export const CITADEL: Unit = {
     }),
     changeLesson('cc3', 'Anchor fingers', {
       chords: ['G', 'Cadd9'],
-      tip: 'The finger on the high E string at fret 3 is in both chords: keep it planted, like an anchor. The other fingers move across together.',
+      tip: 'One finger is in both chords: keep it planted, like an anchor. The other fingers move across together.',
       song: 'Stained Glass'
     }),
     songLesson('cc4', 'Amazing Grace, with colour', {
@@ -36,7 +36,7 @@ export const CITADEL: Unit = {
     }),
     changeLesson('cc6', 'Walking bass', {
       chords: ['C', 'C/B'],
-      tip: 'C/B is C with a B in the bass: the finger on the A string steps down from fret 3 to fret 2. Everything else stays. Listen to the bass walk down.',
+      tip: 'C/B is C with one finger stepped down a fret. Everything else stays. Listen to the bass walk down.',
       song: 'Moat Walk'
     }),
     strumLesson('cc7', 'Boom-chick', {

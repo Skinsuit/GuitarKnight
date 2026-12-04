@@ -25,7 +25,7 @@ _New skills: All downs strum, Are You Sleeping (Frère Jacques) ★_
 
 - Tune up
 - Tip — Sit like a guitarist: Sit up tall with the guitar resting on your leg and its neck pointing a little up. Strum from your wrist, over the sound hole.
-- Tip — Your first chord: C: Three fingers. 1st finger: B string, fret 1. 2nd finger: D string, fret 2. 3rd finger: A string, fret 3. Strum from the A string down; skip the thick low E string.
+- Tip — Your first chord: C: Copy the picture: three fingers, each number is a finger. Strum from the A string down, and skip the thick low E string.
 - 👀 Strum: All downs on C @ 60 BPM — 🎯 Press Start and watch the arrows light up: one down-strum on every beat. Tap your knee with each one and count out loud: 1, 2, 3, 4.
 - 🤝 Strum: All downs on C @ 60 BPM — 🎯 Strum along with the app. Keep your hand swinging, even when it misses the strings.
 - 🎸 Strum: All downs on C @ 70 BPM — 🎯 Just the click: 8 bars without stopping. Try 🎤 Check my timing!
@@ -34,7 +34,7 @@ _New skills: All downs strum, Are You Sleeping (Frère Jacques) ★_
 ### 1.2 C to G
 _New skills: C ↔ G change, Mary Had a Little Lamb ★_
 
-- 👀 Chord changes: C ↔ G every 4 beats @ 50 — 🎯 G: 2nd finger on the low E string, fret 3. 1st finger on the A string, fret 2. 3rd finger on the high E string, fret 3. Lift all your fingers together and land them as one shape.
+- 👀 Chord changes: C ↔ G every 4 beats @ 50 — 🎯 Copy the G picture. Lift all your fingers together and land them as one shape.
 - 🤝 Chord changes: C ↔ G every 4 beats @ 60 — 🎯 Strum once on beat 1 with the app, then get ready for the next chord.
 - 🎸 Chord changes: C ↔ G every 4 beats @ 60 — 🎯 Just the click now. Change on beat 1: lift your fingers together, land them together.
 - 🎵 Song: Mary Had a Little Lamb (chords) @ 75 — 🎯 Play along with the band. Keep going even if you miss a chord!
@@ -51,7 +51,7 @@ _New skills: Ode to Joy ★_
 ### 1.4 G to D
 _New skills: D ↔ G change, Hot Cross Buns ★_
 
-- 👀 Chord changes: G ↔ D every 4 beats @ 50 — 🎯 D is a little triangle on the top three strings: 1st finger G string fret 2, 3rd finger B string fret 3, 2nd finger high E fret 2. Strum just the top four strings.
+- 👀 Chord changes: G ↔ D every 4 beats @ 50 — 🎯 D is a little triangle on the thin strings. Strum just the top four strings.
 - 🤝 Chord changes: G ↔ D every 4 beats @ 60 — 🎯 Strum once on beat 1 with the app, then get ready for the next chord.
 - 🎸 Chord changes: G ↔ D every 4 beats @ 60 — 🎯 Just the click now. Change on beat 1: lift your fingers together, land them together.
 - 🎵 Song: Hot Cross Buns (chords) @ 70 — 🎯 Play along with the band. Keep going even if you miss a chord!
@@ -112,7 +112,7 @@ _New skills: Folk strum_
 ### 2.3 Em to G
 _New skills: Em ↔ G change, Auld Lang Syne ★_
 
-- 👀 Chord changes: Em ↔ G every 4 beats @ 50 — 🎯 Em is the easiest chord of all: 2nd and 3rd fingers on the A and D strings, fret 2. To reach G, keep your hand loose and land all three G fingers together.
+- 👀 Chord changes: Em ↔ G every 4 beats @ 50 — 🎯 Em is the easiest chord of all: just two fingers. Keep your hand loose and land all three G fingers together.
 - 🤝 Chord changes: Em ↔ G every 4 beats @ 60 — 🎯 Strum once on beat 1 with the app, then get ready for the next chord.
 - 🎸 Chord changes: Em ↔ G every 4 beats @ 60 — 🎯 Just the click now. Change on beat 1: lift your fingers together, land them together.
 - 🎵 Song: Auld Lang Syne (chords) @ 65 — 🎯 Play along with the band. Keep going even if you miss a chord!
@@ -130,7 +130,7 @@ _New skills: Red River Valley ★_
 ### 2.5 F, the easy way
 _New skills: C ↔ F change, Michael, Row the Boat Ashore ★_
 
-- 👀 Chord changes: C ↔ F every 4 beats @ 50 — 🎯 F comes in three sizes; the Barre switch picks one. Easy is three fingers with the high E string left open. Small adds your 1st finger flat across two strings. Pick Easy or Small for now.
+- 👀 Chord changes: C ↔ F every 4 beats @ 50 — 🎯 F comes in three sizes, and the Barre switch picks one. Pick Easy or Small for now: the picture shows your size.
 - 🤝 Chord changes: C ↔ F every 4 beats @ 60 — 🎯 Strum once on beat 1 with the app, then get ready for the next chord.
 - 🎸 Chord changes: C ↔ F every 4 beats @ 60 — 🎯 Just the click now. Change on beat 1: lift your fingers together, land them together.
 - 🎵 Song: Michael, Row the Boat Ashore (chords) @ 75 — 🎯 Play along with the band. Keep going even if you miss a chord!
@@ -148,7 +148,7 @@ _New skills: Oh! Susanna ★_
 ### 2.7 D7
 _New skills: D7 ↔ G change, My Country, 'Tis of Thee ★_
 
-- 👀 Chord changes: D7 ↔ G every 4 beats @ 50 — 🎯 D7 looks like D upside down: 2nd finger G string fret 2, 1st finger B string fret 1, 3rd finger high E fret 2. It wants to go home to G.
+- 👀 Chord changes: D7 ↔ G every 4 beats @ 50 — 🎯 D7 looks like D upside down. It wants to go home to G.
 - 🤝 Chord changes: D7 ↔ G every 3 beats @ 60 — 🎯 Strum once on beat 1 with the app, then get ready for the next chord.
 - 🎸 Chord changes: D7 ↔ G every 3 beats @ 60 — 🎯 Just the click now. Change on beat 1: lift your fingers together, land them together.
 - 🎵 Song: My Country, 'Tis of Thee (chords) @ 70 — 🎯 Play along with the band. Keep going even if you miss a chord!
@@ -258,7 +258,7 @@ _Minor chords, picking, and songs that sound like moonlight._
 ### 4.1 A minor
 _New skills: Am ↔ C change, Simple Gifts ★_
 
-- 👀 Chord changes: C ↔ Am every 4 beats @ 50 — 🎯 Am and C share two fingers! Only your 3rd finger moves: from the A string at fret 3 to the G string at fret 2. Hear how Am sounds sad?
+- 👀 Chord changes: C ↔ Am every 4 beats @ 50 — 🎯 Am and C share two fingers! Only your 3rd finger moves. Hear how Am sounds sad?
 - 🤝 Chord changes: C ↔ Am every 4 beats @ 60 — 🎯 Strum once on beat 1 with the app, then get ready for the next chord.
 - 🎸 Chord changes: C ↔ Am every 4 beats @ 60 — 🎯 Just the click now. Change on beat 1: lift your fingers together, land them together.
 - 🎵 Song: Simple Gifts (chords) @ 75 — 🎯 Play along with the band. Keep going even if you miss a chord!
@@ -266,7 +266,7 @@ _New skills: Am ↔ C change, Simple Gifts ★_
 ### 4.2 D minor
 _New skills: C ↔ Dm change, What Shall We Do with the Drunken Sailor ★_
 
-- 👀 Chord changes: C ↔ Dm every 4 beats @ 50 — 🎯 Dm is a small triangle on the top three strings, like D with the high E string at fret 1. Strum just the top four strings.
+- 👀 Chord changes: C ↔ Dm every 4 beats @ 50 — 🎯 Dm is a small triangle, like D but with a sad twist. Strum just the top four strings.
 - 🤝 Chord changes: C ↔ Dm every 4 beats @ 60 — 🎯 Strum once on beat 1 with the app, then get ready for the next chord.
 - 🎸 Chord changes: C ↔ Dm every 4 beats @ 60 — 🎯 Just the click now. Change on beat 1: lift your fingers together, land them together.
 - 🎵 Song: What Shall We Do with the Drunken Sailor (chords) @ 85 — 🎯 Play along with the band. Keep going even if you miss a chord!
@@ -358,7 +358,7 @@ _New skills: D-DU-UDU strum, Wildwood Flower ★_
 ### 5.2 Four chords, a hundred songs
 _New skills: Am ↔ F change, Demons ★_
 
-- 👀 Chord changes: Am ↔ F every 4 beats @ 50 — 🎯 Keep your 1st finger on the B string at fret 1: it is in both Am and F. The other fingers move around it.
+- 👀 Chord changes: Am ↔ F every 4 beats @ 50 — 🎯 Your 1st finger stays put: it is in both Am and F. The other fingers move around it.
 - 🤝 Chord changes: Am ↔ F every 4 beats @ 60 — 🎯 Strum once on beat 1 with the app, then get ready for the next chord.
 - 🎸 Chord changes: Am ↔ F every 4 beats @ 60 — 🎯 Just the click now. Change on beat 1: lift your fingers together, land them together.
 - 🎵 Song: Demons (chords) @ 70 — 🎯 Play along with the band. Keep going even if you miss a chord!
@@ -374,7 +374,7 @@ _New skills: Am ↔ F change, Demons ★_
 ### 5.4 Power chords
 _New skills: A5 ↔ E5 change, Knight Riff ★_
 
-- 👀 Chord changes: E5 ↔ A5 every 4 beats @ 50 — 🎯 Power chords are just two or three strings. E5: the open low E string plus the A and D strings at fret 2. A5 is the same shape one string over. Mute the rest!
+- 👀 Chord changes: E5 ↔ A5 every 4 beats @ 50 — 🎯 Power chords are just two or three strings. A5 is the E5 shape, one string over. Mute the rest!
 - 🤝 Chord changes: E5 ↔ A5 every 4 beats @ 60 — 🎯 Strum once on beat 1 with the app, then get ready for the next chord.
 - 🎸 Chord changes: E5 ↔ A5 every 4 beats @ 60 — 🎯 Just the click now. Change on beat 1: lift your fingers together, land them together.
 - 🎵 Song: Knight Riff (chords) @ 80 — 🎯 Play along with the band. Keep going even if you miss a chord!
@@ -443,7 +443,7 @@ _Colour chords, walking bass and hymns — the home of Hark! and Angels._
 ### 6.1 Sus chords
 _New skills: D ↔ Dsus4 change, Drawbridge ★_
 
-- 👀 Chord changes: D ↔ Dsus4 every 4 beats @ 50 — 🎯 Dsus4 is D with the high E string at fret 3 instead of fret 2: add your little finger there. Put it down, lift it off: the chord leans, then comes home.
+- 👀 Chord changes: D ↔ Dsus4 every 4 beats @ 50 — 🎯 Dsus4 is D plus your little finger. Put it down, lift it off: the chord leans, then comes home.
 - 🤝 Chord changes: D ↔ Dsus4 every 4 beats @ 60 — 🎯 Strum once on beat 1 with the app, then get ready for the next chord.
 - 🎸 Chord changes: D ↔ Dsus4 every 4 beats @ 60 — 🎯 Just the click now. Change on beat 1: lift your fingers together, land them together.
 - 🎵 Song: Drawbridge (chords) @ 70 — 🎯 Play along with the band. Keep going even if you miss a chord!
@@ -461,7 +461,7 @@ _New skills: Asus4 ↔ G change_
 ### 6.3 Anchor fingers
 _New skills: Cadd9 ↔ G change, Stained Glass ★_
 
-- 👀 Chord changes: G ↔ Cadd9 every 4 beats @ 50 — 🎯 The finger on the high E string at fret 3 is in both chords: keep it planted, like an anchor. The other fingers move across together.
+- 👀 Chord changes: G ↔ Cadd9 every 4 beats @ 50 — 🎯 One finger is in both chords: keep it planted, like an anchor. The other fingers move across together.
 - 🤝 Chord changes: G ↔ Cadd9 every 4 beats @ 60 — 🎯 Strum once on beat 1 with the app, then get ready for the next chord.
 - 🎸 Chord changes: G ↔ Cadd9 every 4 beats @ 60 — 🎯 Just the click now. Change on beat 1: lift your fingers together, land them together.
 - 🎵 Song: Stained Glass (chords) @ 70 — 🎯 Play along with the band. Keep going even if you miss a chord!
@@ -487,7 +487,7 @@ _New skills: Cmaj7 ↔ Fmaj7 change, Moonlit Moat ★_
 ### 6.6 Walking bass
 _New skills: C ↔ C/B change, Moat Walk ★_
 
-- 👀 Chord changes: C ↔ C/B every 4 beats @ 50 — 🎯 C/B is C with a B in the bass: the finger on the A string steps down from fret 3 to fret 2. Everything else stays. Listen to the bass walk down.
+- 👀 Chord changes: C ↔ C/B every 4 beats @ 50 — 🎯 C/B is C with one finger stepped down a fret. Everything else stays. Listen to the bass walk down.
 - 🤝 Chord changes: C ↔ C/B every 4 beats @ 60 — 🎯 Strum once on beat 1 with the app, then get ready for the next chord.
 - 🎸 Chord changes: C ↔ C/B every 4 beats @ 60 — 🎯 Just the click now. Change on beat 1: lift your fingers together, land them together.
 - 🎵 Song: Moat Walk (chords) @ 70 — 🎯 Play along with the band. Keep going even if you miss a chord!
@@ -618,7 +618,7 @@ _Winter carols, from Jingle Bells to Silent Night picked with your fingers._
 ### 7.1 G to G7
 _New skills: G ↔ G7 change, Jingle Bells ★_
 
-- 👀 Chord changes: G ↔ G7 every 4 beats @ 50 — 🎯 G7 is G with one finger moved. Take your finger off the high E string at fret 3. Press the high E string at fret 1 with your 1st finger instead. G7 wants to move on to C.
+- 👀 Chord changes: G ↔ G7 every 4 beats @ 50 — 🎯 G7 is G with one finger moved: copy the picture. G7 wants to move on to C.
 - 🤝 Chord changes: G ↔ G7 every 4 beats @ 60 — 🎯 Strum once on beat 1 with the app, then get ready for the next chord.
 - 🎸 Chord changes: G ↔ G7 every 4 beats @ 60 — 🎯 Just the click now. Change on beat 1: lift your fingers together, land them together.
 - 🎵 Song: Jingle Bells (chords) @ 80 — 🎯 Play along with the band. Keep going even if you miss a chord!
@@ -725,7 +725,7 @@ _New skills: Barre gym: 2 strings at fret 1_
 ### 8.2 B minor, the small way
 _New skills: Bm ↔ D change, Swing Low, Sweet Chariot ★★_
 
-- 👀 Chord changes: D ↔ Bm every 4 beats @ 50 — 🎯 The small Bm: 1st finger high E string fret 2, 2nd finger B string fret 3, 3rd and 4th fingers on the G and D strings at fret 4. Strum just the top four strings.
+- 👀 Chord changes: D ↔ Bm every 4 beats @ 50 — 🎯 The small Bm uses all four fingers on the thin strings. Strum just the top four strings.
 - 🤝 Chord changes: D ↔ Bm every 4 beats @ 60 — 🎯 Strum once on beat 1 with the app, then get ready for the next chord.
 - 🎸 Chord changes: D ↔ Bm every 4 beats @ 60 — 🎯 Just the click now. Change on beat 1: lift your fingers together, land them together.
 - 🎵 Song: Swing Low, Sweet Chariot ★★ (chords) @ 65 — 🎯 Play along with the band. Keep going even if you miss a chord!
@@ -750,7 +750,7 @@ _New skills: Barre gym: 6 strings at fret 5_
 ### 8.5 F♯ minor
 _New skills: Bm ↔ F#m change, Canon in D ★_
 
-- 👀 Chord changes: Bm ↔ F#m every 4 beats @ 50 — 🎯 The small F♯m: your 1st finger across the top three strings at fret 2, and your 3rd finger on the D string at fret 4.
+- 👀 Chord changes: Bm ↔ F#m every 4 beats @ 50 — 🎯 The small F♯m: one finger flat across three strings, and one more reaching up.
 - 🤝 Chord changes: Bm ↔ F#m every 4 beats @ 60 — 🎯 Strum once on beat 1 with the app, then get ready for the next chord.
 - 🎸 Chord changes: Bm ↔ F#m every 4 beats @ 60 — 🎯 Just the click now. Change on beat 1: lift your fingers together, land them together.
 - 🎵 Song: Canon in D (chords) @ 60 — 🎯 Play along with the band. Keep going even if you miss a chord!

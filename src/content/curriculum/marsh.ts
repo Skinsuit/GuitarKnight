@@ -12,12 +12,12 @@ export const MARSH: Unit = {
   lessons: [
     changeLesson('mm1', 'A minor', {
       chords: ['C', 'Am'],
-      tip: 'Am and C share two fingers! Only your 3rd finger moves: from the A string at fret 3 to the G string at fret 2. Hear how Am sounds sad?',
+      tip: 'Am and C share two fingers! Only your 3rd finger moves. Hear how Am sounds sad?',
       song: 'Simple Gifts'
     }),
     changeLesson('mm2', 'D minor', {
       chords: ['C', 'Dm'],
-      tip: 'Dm is a small triangle on the top three strings, like D with the high E string at fret 1. Strum just the top four strings.',
+      tip: 'Dm is a small triangle, like D but with a sad twist. Strum just the top four strings.',
       song: 'What Shall We Do with the Drunken Sailor'
     }),
     changeLesson('mm3', 'Am to E', {

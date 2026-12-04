@@ -92,7 +92,7 @@
     {#each shapes as c, i}
       <div class="card" class:on={idx === i && playing}>
         <div class="name">{c.name}</div>
-        <ChordDiagram chord={c} size={shapes.length > 3 ? 84 : 110} />
+        <ChordDiagram chord={c} size={shapes.length > 3 ? 96 : 140} />
       </div>
     {/each}
   </div>

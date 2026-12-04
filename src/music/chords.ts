@@ -16,6 +16,8 @@ export interface Chord {
   voicing: BarreVoicing | null;
   /** Where one finger lies across several strings (string indexes, low E = 0), if anywhere. */
   barre: { fret: number; from: number; to: number } | null;
+  /** Which finger presses each string, low E → high E: 1 = index … 4 = little; null = open or muted. */
+  fingers: (number | null)[];
   /** The sounding notes, low to high (MIDI numbers). */
   midi: number[];
   /** The sounding note on each string, low E → high E (null = not played). */
@@ -236,6 +238,50 @@ function findBarre(frets: Frets): Chord['barre'] {
   return at.length >= 2 ? { fret, from: at[0], to: at.at(-1)! } : null;
 }
 
+// Shapes the course teaches with other fingers than the rule below would pick: C/B keeps C's fingers,
+// with the 3rd finger stepping down a fret.
+const TAUGHT: Record<string, (number | null)[]> = {
+  x22010: [null, 3, 2, null, 1, null]
+};
+
+/**
+ * Which finger goes where, low E → high E (1 = index … 4 = little; null = open or muted). A barre is
+ * the 1st finger. The other notes take fingers in order: lower frets first, and on the same fret the
+ * thicker string first; a note two frets above the last skips a finger (F♯m: 3rd finger at fret 4). With
+ * more notes than fingers left, the last fingers lie across their fret together (B: 3rd finger across).
+ */
+export function fingering(frets: Frets, barre: Chord['barre'] = findBarre(frets)): (number | null)[] {
+  const taught = TAUGHT[frets.map((f) => f ?? 'x').join('')];
+  if (taught) return [...taught];
+  const out: (number | null)[] = frets.map(() => null);
+  const notes = frets
+    .map((fret, string) => ({ fret, string }))
+    .filter((n): n is { fret: number; string: number } => n.fret !== null && n.fret > 0);
+  if (!notes.length) return out;
+  let next = 1,
+    base = Math.min(...notes.map((n) => n.fret));
+  if (barre) {
+    for (const n of notes)
+      if (n.fret === barre.fret && n.string >= barre.from && n.string <= barre.to) out[n.string] = 1;
+    next = 2;
+    base = barre.fret;
+  }
+  const rest = notes.filter((n) => out[n.string] === null).sort((a, b) => a.fret - b.fret || a.string - b.string);
+  for (const fret of [...new Set(rest.map((n) => n.fret))]) {
+    const group = rest.filter((n) => n.fret === fret);
+    const first = Math.max(next, 1 + fret - base);
+    if (first + group.length - 1 <= 4) {
+      group.forEach((n, k) => (out[n.string] = first + k));
+      next = first + group.length;
+    } else {
+      const finger = Math.min(4, first); // more notes than fingers: one finger lies across them
+      group.forEach((n) => (out[n.string] = finger));
+      next = finger + 1;
+    }
+  }
+  return out;
+}
+
 /**
  * The shape to play for a chord name. `stage` is the player's barre stage (0 easy, 1 mini, 2 full);
  * it only matters for barre chords. Throws on an unreadable name.
@@ -285,9 +331,22 @@ export function chord(name: string, stage = 1): Chord {
     frets: shape,
     voicing,
     barre: findBarre(shape),
+    fingers: fingering(shape),
     midi: strings.filter((n): n is number => n !== null),
     strings,
     bass: 36 + p.bassPc // C2..B2
+  };
+}
+
+/** One finger flat across the top `strings` strings at `fret` (the barre gym's shape), as a chord to draw. */
+export function barreShape(fret: number, strings: number): Pick<Chord, 'name' | 'frets' | 'barre' | 'fingers'> {
+  const first = 6 - strings; // the lowest string under the finger
+  const frets: Frets = OPEN.map((_, i) => (i < first ? null : fret));
+  return {
+    name: `Fret ${fret}`,
+    frets,
+    barre: strings > 1 ? { fret, from: first, to: 5 } : null,
+    fingers: frets.map((f) => (f === null ? null : 1))
   };
 }
 

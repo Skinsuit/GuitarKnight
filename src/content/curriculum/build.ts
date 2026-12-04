@@ -31,8 +31,13 @@ const round5 = (n: number) => Math.round(n / 5) * 5;
 /** The tuner step. */
 export const tune: TuneStep = { type: 'tune', title: 'Tune up' };
 
-/** A tip: something to read and try. */
-export const tip = (title: string, text: string): TipStep => ({ type: 'tip', title, text });
+/** A tip: something to read and try, with pictures of any chords it shows how to make. */
+export const tip = (title: string, text: string, chords?: string[]): TipStep => ({
+  type: 'tip',
+  title,
+  text,
+  ...(chords?.length ? { chords } : {})
+});
 
 /** The 🎵 step: the new skill in a real song, with the band playing along. */
 export function useIn(ref: SongRef, goal = 'Play along with the band. Keep going even if you miss a chord!'): SongStep {
@@ -306,7 +311,7 @@ export function gymLesson(id: string, title: string, o: GymLesson): Lesson {
   const where = `${o.strings} strings at fret ${o.fret}`;
   const steps: Step[] = [
     ...(o.before ?? []),
-    { type: 'tip', part: 'watch', title: `How: ${where}`, text: o.tip },
+    { type: 'tip', part: 'watch', title: `How: ${where}`, text: o.tip, barre: { fret: o.fret, strings: o.strings } },
     {
       type: 'gym',
       part: 'help',
