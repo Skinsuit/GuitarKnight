@@ -9,16 +9,23 @@
   //
   // Light enough for an iPad: no 3D engine. The sea and the islands are flat pictures tilted by the
   // browser (CSS perspective), and the scenery is flat cut-outs placed by a few lines of maths, worked
-  // out only while the camera moves. On a device the trophy hall found slow (or set to Flat on the
+  // out only while the camera moves. To stay smooth on phones: every moving part is a CSS animation the
+  // graphics chip runs on its own (the pictures themselves hold still), scenery out of view is hidden
+  // and stops moving, everything stops while the atlas is scrolled away, the open sea is one plain colour
+  // (which costs the graphics chip almost nothing) with waves only round the worlds, locked scenery is
+  // dimmed once when drawn rather than on every frame,
+  // and during a fly-in the pictures are not redrawn, only moved and scaled. On a device the trophy hall found slow (or set to Flat on the
   // grown-ups' page) the atlas lies flat with no animation; reduced motion skips the flight.
   //
-  // On a narrow screen (a phone held upright) the worlds would be too small to tap if they all had to
-  // fit across, so the atlas fills the height instead, starts at the world you're in, and swipes sideways.
+  // On a narrow screen (a phone, a folding phone opened up, a tablet held upright) the worlds would be
+  // too small to tap if they all had to fit across, so the atlas fills the height instead, starts at the
+  // world you're in, and swipes sideways.
   import { onMount } from 'svelte';
   import type { WorldId } from '../../content/curriculum/types';
   import { ATLAS_DEFS, SYMBOL_SIZE, type SymbolName } from '../../ui/map/atlasArt';
   import { ISLANDS, atlasBounds, islandLayout, seaRoute, type Anim, type Island } from '../../ui/map/atlas';
   import { MAP_THEMES } from '../../ui/map/themes';
+  import { judgeAtlasFlight } from '../../ui/three/stage';
   import { WORLDS } from '../../content/curriculum';
   import type { MapRegion } from './WorldMap.svelte';
 
@@ -220,8 +227,16 @@
     return c;
   }
   /** Too narrow to show every world across: fill the height and swipe sideways. */
-  const narrow = $derived(W > 0 && W < 640);
+  const narrow = $derived(W > 0 && (W < 800 || W / H < 1.4)); // phones, a Fold opened up, tablets held upright
   const bounds = $derived(atlasBounds(islands.map((x) => x.world)));
+  /** The waves: round the worlds only, fading out into the plain open sea (a big picture costs memory). */
+  const WAVE_MARGIN = 320;
+  const waves = $derived({
+    x: bounds.x0 - WAVE_MARGIN,
+    y: bounds.y0 - WAVE_MARGIN,
+    w: bounds.x1 - bounds.x0 + 2 * WAVE_MARGIN,
+    h: bounds.y1 - bounds.y0 + 2 * WAVE_MARGIN
+  });
   const fitAll = () => {
     const b = bounds;
     const side = narrow ? null : 10;
@@ -244,9 +259,12 @@
 
   // ---------- drawing a frame ----------
   let cameraEl = $state<HTMLElement | null>(null);
-  const islandEls: HTMLElement[] = $state([]);
-  const spriteEls: HTMLElement[] = $state([]);
-  const labelEls: HTMLElement[] = $state([]);
+  // plain arrays (not reactive state): render() reads them on every frame of a flight
+  const islandEls: HTMLElement[] = [];
+  const spriteEls: HTMLElement[] = [];
+  const labelEls: HTMLElement[] = [];
+  const hidden: boolean[] = [];
+  let inFlight = false;
   function render() {
     if (!cameraEl || !W || !H) return;
     prep();
@@ -271,8 +289,14 @@
       }
       const p = proj(x, y, h),
         sc = S.size * k * cam.s * p.f;
-      el.style.transform = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0) scale(${sc.toFixed(4)})`;
+      // out of view: hidden, its animation stopped (off-screen animations still cost every frame), and
+      // left where it is (each moved picture costs a little on every frame)
+      const half = (S.w * sc) / 2 + 8;
+      const off = p.x + half < 0 || p.x - half > W || p.y + 8 < 0 || p.y - S.h * sc - 8 > H;
+      if (!off) el.style.transform = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0) scale(${sc.toFixed(4)})`;
+      if (off !== hidden[n]) el.classList.toggle('off', (hidden[n] = off));
     });
+    if (inFlight) return; // the labels fade out during a flight: leave them be
     islands.forEach(({ I }, i) => {
       const el = labelEls[i];
       if (!el) return;
@@ -297,11 +321,16 @@
     const done = () => onenter(target.region.unit.id);
     if (lite || reduceMotion || !W) return done();
     flying = i;
+    inFlight = true;
     const from = { cx: cam.cx, cy: cam.cy, s: cam.s };
     const to = fitIsland(target.I);
     const dur = 900 + Math.min(400, Math.hypot(to.cx - from.cx, to.cy - from.cy) * 0.3);
     const t0 = performance.now();
+    const frames: number[] = [];
+    let last = t0;
     const step = (now: number) => {
+      frames.push((now - last) / 1000);
+      last = now;
       const e = ease(Math.min(1, (now - t0) / dur));
       cam.cx = from.cx + (to.cx - from.cx) * e;
       cam.cy = from.cy + (to.cy - from.cy) * e;
@@ -309,7 +338,10 @@
       islands.forEach((_, j) => (grow[j] = 1 + ((j === i ? GROW : SHRINK) - 1) * e));
       render();
       if (e < 1) raf = requestAnimationFrame(step);
-      else raf = window.setTimeout(done, 220) as unknown as number;
+      else {
+        judgeAtlasFlight(frames); // too slow here? then the atlas lies flat next time
+        raf = window.setTimeout(done, 220) as unknown as number;
+      }
     };
     raf = requestAnimationFrame(step);
   }
@@ -317,6 +349,7 @@
   // ---------- swiping sideways (narrow screens) ----------
   let swipe: { id: number; x: number; cx: number } | null = null;
   let swiped = false;
+  let swipeFrame = 0;
   function down(e: PointerEvent) {
     swiped = false;
     if (!narrow || flying >= 0 || !e.isPrimary) return;
@@ -329,7 +362,12 @@
     if (!swiped) (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     swiped = true;
     cam.cx = clampX(swipe.cx - dx / cam.s, cam.s);
-    render();
+    // touch screens report moves faster than they draw: draw once a frame
+    if (!swipeFrame)
+      swipeFrame = requestAnimationFrame(() => {
+        swipeFrame = 0;
+        render();
+      });
   }
   const up = () => (swipe = null);
 
@@ -341,9 +379,21 @@
     void sprites;
     if (flying < 0) overview();
   });
-  onMount(() => () => {
-    cancelAnimationFrame(raf);
-    clearTimeout(raf);
+  // stop every animation while the atlas is scrolled out of sight
+  let atlasEl = $state<HTMLElement | null>(null);
+  let asleep = $state(false);
+  onMount(() => {
+    const watch =
+      typeof IntersectionObserver !== 'undefined' && atlasEl
+        ? new IntersectionObserver(([e]) => (asleep = !e.isIntersecting))
+        : null;
+    if (watch && atlasEl) watch.observe(atlasEl);
+    return () => {
+      watch?.disconnect();
+      cancelAnimationFrame(raf);
+      cancelAnimationFrame(swipeFrame);
+      clearTimeout(raf);
+    };
   });
 
   const stoneClass = (region: MapRegion, k: number) => {
@@ -365,6 +415,8 @@
   class:lite
   class:narrow
   class:flying={flying >= 0}
+  class:asleep
+  bind:this={atlasEl}
   bind:clientWidth={W}
   bind:clientHeight={H}
   onpointerdown={down}
@@ -379,6 +431,7 @@
   <div class="view">
     <div class="camera" bind:this={cameraEl}>
       <div class="sea"></div>
+      <div class="waves" style="left:{waves.x}px; top:{waves.y}px; width:{waves.w}px; height:{waves.h}px"></div>
       <svg class="route" width="1800" height="1500" viewBox="0 0 1800 1500" aria-hidden="true">
         <path d={route} fill="none" stroke="rgba(120,190,255,.16)" stroke-width="26" stroke-linecap="round" />
         <path
@@ -467,17 +520,15 @@
         bind:this={spriteEls[n]}
       >
         {#if S.emoji}
-          <span class="emo">{S.emoji}</span>
+          <span class="emo"><span>{S.emoji}</span></span>
         {:else if S.name}
-          <svg
-            width={S.w}
-            height={S.h}
-            style="left:{-S.w / 2}px; top:{-S.h}px;{S.color ? ` color:${S.color};` : ''}{S.delay
-              ? ` animation-delay:${S.delay}s`
-              : ''}"
+          <div
+            class="pic"
+            style="left:{-S.w / 2}px; top:{-S.h}px; width:{S.w}px; height:{S.h}px; transform-origin:{S.w /
+              2}px {S.h}px;{S.color ? ` color:${S.color};` : ''}{S.delay ? ` animation-delay:${S.delay}s` : ''}"
           >
-            <use href="#at-{S.name}" />
-          </svg>
+            <svg width={S.w} height={S.h}><use href="#at-{S.name}" /></svg>
+          </div>
         {/if}
       </div>
     {/each}
@@ -546,20 +597,28 @@
     height: 0;
     transform-origin: 0 0;
   }
-  .flying .camera {
+  /* during a fly-in, move and scale the pictures as they are: no redrawing on every frame */
+  .flying .camera,
+  .flying .island,
+  .flying .spr {
     will-change: transform;
   }
   .sea {
     position: absolute;
-    left: -900px;
-    top: -900px;
-    width: 3600px;
-    height: 3200px;
+    left: -2000px;
+    top: -2000px;
+    width: 5800px;
+    height: 5400px;
+    background: #0f3459;
+  }
+  .waves {
+    position: absolute;
     background:
       radial-gradient(circle at 50% 100%, transparent 9px, rgba(170, 215, 255, 0.08) 10px, transparent 11.5px) 0 0 /
         36px 18px,
-      radial-gradient(ellipse 30% 28% at 50% 52%, #1b5687 0%, #164b7a 50%, rgba(16, 58, 98, 0) 100%),
-      #0f3459;
+      radial-gradient(ellipse 42% 42% at 50% 52%, #1b5687 0%, #164b7a 50%, rgba(16, 58, 98, 0) 100%);
+    -webkit-mask-image: radial-gradient(closest-side, #000 65%, transparent);
+    mask-image: radial-gradient(closest-side, #000 65%, transparent);
   }
   .route {
     position: absolute;
@@ -677,6 +736,7 @@
     inset: -5px;
     border-radius: 50%;
     border: 3px solid #fff3b8;
+    transform-origin: 18px 18px;
     animation: ring 1.8s ease-out infinite;
   }
 
@@ -693,6 +753,9 @@
     top: 0;
     transform-origin: 0 0;
   }
+  .spr .pic {
+    position: absolute;
+  }
   .spr svg {
     position: absolute;
     display: block;
@@ -706,8 +769,24 @@
     line-height: 1;
     transform: translate(-50%, -100%);
   }
-  .spr.dim {
+  /* animated parts turn about a point given in pixels (never a percentage of their own size), so the
+     graphics chip can run the animation by itself */
+  .spr .emo > span {
+    display: inline-block;
+    transform-origin: 17px 34px;
+  }
+  /* dimmed on the picture inside, not on the moving layer: drawn once, not an extra pass every frame */
+  .spr.dim svg,
+  .spr.dim .emo {
     filter: brightness(0.6) saturate(0.7);
+  }
+  .spr.off {
+    visibility: hidden;
+  }
+  .spr.off *,
+  .asleep *,
+  .asleep *::after {
+    animation-play-state: paused !important;
   }
   .spr.me .emo {
     font-size: 30px;
@@ -722,25 +801,24 @@
     opacity: 0.2;
     transition: opacity 0.5s;
   }
-  .spr.flicker svg {
-    transform-origin: 50% 100%;
+  .spr.flicker .pic {
     animation: flicker 0.5s ease-in-out infinite alternate;
   }
-  .spr.wisp svg {
+  .spr.wisp .pic {
     animation: wisp 3.2s ease-in-out infinite alternate;
   }
-  .spr.bob svg,
-  .spr.bob .emo {
+  .spr.bob .pic,
+  .spr.bob .emo > span {
     animation: bob 2.6s ease-in-out infinite;
   }
-  .spr.smoke svg {
+  .spr.smoke .pic {
     animation: smoke 4.5s linear infinite;
   }
-  .spr.snow svg {
+  .spr.snow .pic {
     animation: snow 6s linear infinite;
     opacity: 0.9;
   }
-  .spr.aurora svg {
+  .spr.aurora .pic {
     animation: aurora 5s ease-in-out infinite alternate;
   }
 

@@ -299,7 +299,8 @@
       <button class:sel={graphics === mode} onclick={() => setGraphicsMode((graphics = mode))}>{name}</button>
     {/each}
     <small>
-      Auto uses 3D trophies and toys, and switches to flat pictures if this device is too slow for them.
+      Auto uses 3D trophies and toys and a tilted map of the worlds, and switches to flat pictures if this device is too
+      slow for them. Pick Flat if the worlds map stutters.
       {#if speed}
         Last measured here: <b>{speed.fps} frames a second</b> ({speedWords(speed.fps)}).
       {:else}

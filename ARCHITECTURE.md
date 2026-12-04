@@ -117,10 +117,27 @@ the island and off the stones. Their pictures are SVG symbols in `ui/map/atlasAr
 No 3D engine: the sea and the islands are flat pictures tilted by CSS perspective, and the scenery is
 flat cut-outs placed by a small projection (`proj`), worked out only while the camera moves. Tapping a
 world flies the camera over it (it grows, its neighbours shrink), then the Quest tab switches to that
-world on the illustrated map below; a 🏝️ button on each world's banner goes back. Where the trophy
-hall's speed check (`use3D()` in `ui/three/stage.ts`) says the device is slow, the atlas lies flat
-with no animation; reduced motion skips the flight. On a narrow screen the atlas fills its height,
-starts at the world you're in, and swipes sideways.
+world on the illustrated map below; a 🏝️ button on each world's banner goes back. On a narrow screen
+(a phone, a folding phone opened up, a tablet held upright) the atlas fills its height, starts at the
+world you're in, and swipes sideways.
+
+Flat or tilted is decided by `atlasTilts()` in `ui/three/stage.ts`: the grown-ups' graphics setting
+(3D, Flat, or Auto), and on Auto the trophy hall's 3D check plus the atlas's own watchdog, which times
+every fly-in and lays the atlas flat for a week if it ran under 24 frames a second. Flat means no
+tilt, no animation and no flight; reduced motion skips the flight too.
+
+Keeping it smooth on phones (measured with Chrome's tracing at a Galaxy Fold's sizes):
+
+- Moving parts are CSS animations of `transform` and `opacity` only, turning about a point given in
+  pixels, so the graphics chip runs them without the page. The pictures in `atlasArt.ts` hold still
+  (a test checks there is no SVG `<animate>`, which redraws on every frame).
+- Scenery out of view is hidden and paused, and the whole atlas pauses while scrolled out of sight.
+- The open sea is one plain colour, which costs the graphics chip almost nothing at any size; the
+  wave texture covers only the worlds and fades out at its edges.
+- During a fly-in the pictures are moved and scaled as they are (`will-change: transform`), not
+  redrawn on every frame, and labels and hidden scenery are left alone.
+- Locked scenery is dimmed on the picture inside, once when drawn, not with a filter on the moving
+  layer (which would be an extra drawing pass on every frame).
 
 ### The world map
 

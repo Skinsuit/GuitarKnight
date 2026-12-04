@@ -33,7 +33,7 @@
   import SongRoom from '../songs/SongRoom.svelte';
   import WorldMap, { type MapRegion } from './WorldMap.svelte';
   import Atlas from './Atlas.svelte';
-  import { use3D } from '../../ui/three/stage';
+  import { atlasTilts } from '../../ui/three/stage';
   import { upNext, worldStates } from '../../learning/questProgress';
   import { skillStatus } from '../../learning/skillState';
   import type { Song } from '../../music/types';
@@ -81,7 +81,7 @@
   let mode = $state<Mode>(readMode());
   /** The world to show on the illustrated map after flying in from the atlas. */
   let focusWorld = $state<string | null>(null);
-  const lite = typeof document !== 'undefined' && !use3D();
+  const lite = typeof document !== 'undefined' && !atlasTilts();
   function readMode(): Mode {
     try {
       if (localStorage.getItem('guitarknight.questView') === 'list') return 'list';

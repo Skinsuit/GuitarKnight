@@ -3,7 +3,9 @@
 // speed watchdog. If a device can't keep up (the "auto" setting), the stage says so and the screen
 // switches to its 2D view, and the device is remembered as slow for a week.
 //
-// A grown-up can pick 3D, 2D or Auto for this device on the grown-ups' page.
+// A grown-up can pick 3D, 2D or Auto for this device on the grown-ups' page. The same setting decides
+// whether the quest's atlas of worlds tilts and flies or lies flat (`atlasTilts`), and the atlas has
+// its own watchdog: a fly-in that runs too slowly remembers the atlas as slow here, for a week.
 import {
   ACESFilmicToneMapping,
   CanvasTexture,
@@ -23,6 +25,7 @@ export type GraphicsMode = 'auto' | '3d' | '2d';
 const SETTING_KEY = 'guitarknight.graphics';
 const SLOW_KEY = 'guitarknight.slow3d';
 const SPEED_KEY = 'guitarknight.speed3d';
+const ATLAS_SLOW_KEY = 'guitarknight.slowAtlas';
 const WEEK = 7 * 86_400_000;
 
 /** The device's graphics setting. */
@@ -38,7 +41,10 @@ export function graphicsMode(): GraphicsMode {
 export function setGraphicsMode(mode: GraphicsMode): void {
   try {
     localStorage.setItem(SETTING_KEY, mode);
-    if (mode !== 'auto') localStorage.removeItem(SLOW_KEY);
+    if (mode !== 'auto') {
+      localStorage.removeItem(SLOW_KEY);
+      localStorage.removeItem(ATLAS_SLOW_KEY);
+    }
   } catch {
     /* storage blocked */
   }
@@ -53,9 +59,9 @@ function webglWorks(): boolean {
   }
 }
 
-function markedSlow(): boolean {
+function markedSlow(key = SLOW_KEY): boolean {
   try {
-    return Date.now() - Number(localStorage.getItem(SLOW_KEY) ?? 0) < WEEK;
+    return Date.now() - Number(localStorage.getItem(key) ?? 0) < WEEK;
   } catch {
     return false;
   }
@@ -67,6 +73,31 @@ export function use3D(): boolean {
   const mode = graphicsMode();
   if (mode === '2d' || !webglWorks()) return false;
   return mode === '3d' || !markedSlow();
+}
+
+/**
+ * Should the atlas of worlds tilt and fly, or lie flat? Flat when the setting says 2D, and on Auto
+ * when the 3D check or the atlas's own watchdog found this device slow.
+ */
+export function atlasTilts(): boolean {
+  if (typeof document === 'undefined') return false;
+  const mode = graphicsMode();
+  if (mode !== 'auto') return mode === '3d';
+  return webglWorks() && !markedSlow() && !markedSlow(ATLAS_SLOW_KEY);
+}
+
+/** Frame times (seconds) from a fly-in: too slow, and the atlas lies flat from now on (on Auto). */
+export function judgeAtlasFlight(frames: number[]): boolean {
+  if (frames.length < 8 || graphicsMode() !== 'auto') return false;
+  const sorted = frames.slice(2).sort((a, b) => a - b); // the first frames set the flight up
+  const slow = sorted[Math.floor(sorted.length / 2)] > 1 / 24;
+  if (slow)
+    try {
+      localStorage.setItem(ATLAS_SLOW_KEY, String(Date.now()));
+    } catch {
+      /* storage blocked */
+    }
+  return slow;
 }
 
 let glowTex: CanvasTexture | null = null;
