@@ -3,6 +3,7 @@
   import { onDestroy } from 'svelte';
   import { PitchDetector } from 'pitchy';
   import { audioContext } from '../../audio/synth';
+  import { closeMicrophone, openMicrophone } from '../../audio/session';
 
   // Standard tuning, low to high
   const STRINGS = [
@@ -83,9 +84,7 @@
   async function startMic() {
     try {
       setup();
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-      });
+      stream = await openMicrophone();
       ctx.createMediaStreamSource(stream).connect(analyser);
       status = 'listening';
       loop();
@@ -133,7 +132,7 @@
 
   function stop() {
     cancelAnimationFrame(raf);
-    stream?.getTracks().forEach((t) => t.stop());
+    if (stream) closeMicrophone(stream);
     stream = null;
     try {
       demoOsc?.stop();

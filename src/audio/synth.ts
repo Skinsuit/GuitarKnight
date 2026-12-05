@@ -3,18 +3,24 @@
 // Every function schedules a sound at time `t` (in AudioContext seconds) into `out`.
 import { midiToHz } from '../music/chords';
 import type { StrumSlot } from '../music/types';
+import { onContextUsed, preferPlayback, watchContext } from './session';
 
 let shared: AudioContext | null = null;
 
 /**
  * The one AudioContext the app plays through. Sharing one matters on iPad, where Safari allows only a
- * few at a time. Call it from a tap or click so the browser lets sound start.
+ * few at a time. Call it from a tap or click so the browser lets sound start. See session.ts for the
+ * rest of what it takes to be heard on iPad (silent mode, interruptions, the microphone).
  */
 export function audioContext(): AudioContext {
   const Ctor =
     window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-  shared ??= new Ctor();
-  if (shared.state === 'suspended') void shared.resume();
+  if (!shared) {
+    preferPlayback(); // before creating, so the context starts in the music-player session
+    shared = new Ctor();
+    watchContext(() => shared);
+  }
+  onContextUsed(shared);
   return shared;
 }
 

@@ -4,6 +4,7 @@
 // A strum shows up as a sudden jump in loudness. `OnsetDetector` does the deciding from a stream of
 // loudness readings, so it can be tested without a microphone.
 import { audioContext } from './synth';
+import { closeMicrophone, openMicrophone } from './session';
 
 const HOP = 256; // samples per loudness reading (about 6 ms)
 const MIN_LEVEL = 0.012; // quieter than this is never a strum
@@ -35,9 +36,7 @@ export class OnsetDetector {
  */
 export async function startOnsetListener(onOnset: (time: number) => void): Promise<() => void> {
   const ctx = audioContext();
-  const stream = await navigator.mediaDevices.getUserMedia({
-    audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-  });
+  const stream = await openMicrophone();
   const source = ctx.createMediaStreamSource(stream);
   const analyser = ctx.createAnalyser();
   analyser.fftSize = 2048;
@@ -64,6 +63,6 @@ export async function startOnsetListener(onOnset: (time: number) => void): Promi
   return () => {
     clearInterval(timer);
     source.disconnect();
-    stream.getTracks().forEach((track) => track.stop());
+    closeMicrophone(stream);
   };
 }
