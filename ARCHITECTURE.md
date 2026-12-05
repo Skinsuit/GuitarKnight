@@ -16,11 +16,12 @@ Code is arranged in layers. A layer may use the layers below it, never the ones 
 ```
 features/   screens: quest map, lessons, practice tools, songs, editor, trophies, players, placement, grown-ups
 ui/         shared drawing pieces: staff notation, chord boxes, reward figures, the barre switch, small charts,
-            the world map's layout and scenery (ui/map), the 3D stage, toys and trophies (ui/three)
+            the knight and his screens (ui/hero), the world map's layout and scenery (ui/map), the 3D
+            stage, toys and trophies (ui/three)
 content/    the course, the built-in songs and the course's skill map, as data
 learning/   the learning engine: skills, ratings, reviews, adaptive tempo, placement, mic-check scoring,
             the grown-ups' report; plus song workouts and practice-room challenges
-rewards/    the buildable figures (robot, rocket, Herald, Angel, ...)
+rewards/    the knight's gear and ranks; the song characters (Herald, Angel, ...) and older builds
 audio/      the synthesiser, the song player (backing band), microphone listening
 storage/    the save file and its upgrades; the player's own songs
 music/      pure music logic: notes, chords, the song format, levels, tab — no screens, no sound
@@ -58,6 +59,8 @@ be unit-tested thoroughly.
 | Change a world's scenery or colours | `src/ui/map/art/<World>.svelte`; path colours and bosses `src/ui/map/themes.ts`  |
 | Change song sorting and filters     | `src/learning/songLibrary.ts`, shown in `src/features/songs/Songs.svelte`        |
 | Change the placement check          | `src/learning/placement.ts` (deciding), `src/features/placement/`                |
+| Change the knight's gear or ranks   | `src/rewards/knight.ts` (which lesson earns what); his picture `src/ui/hero/`    |
+| Change the recital date             | `src/learning/countdown.ts` (`RECITAL_DATE`)                                     |
 | Change the microphone checks        | `src/learning/micChecks.ts` (scoring), `src/audio/onsets.ts`, `micListener.ts`   |
 | Change the grown-ups' page          | `src/learning/report.ts` (the numbers), `src/features/parents/`                  |
 | Change how a song workout is built  | `src/learning/songWorkout.ts`                                                    |
@@ -117,7 +120,9 @@ the island and off the stones. Their pictures are SVG symbols in `ui/map/atlasAr
 No 3D engine: the sea and the islands are flat pictures tilted by CSS perspective, and the scenery is
 flat cut-outs placed by a small projection (`proj`), worked out only while the camera moves. Tapping a
 world flies the camera over it (it grows, its neighbours shrink), then the Quest tab switches to that
-world on the illustrated map below; a 🏝️ button on each world's banner goes back. On a narrow screen
+world on the illustrated map below. The way back is a big 🏝️ All worlds button that floats at the
+bottom of the screen while the map is in view (and a small one on each world's banner): the atlas then
+starts over the world in view and flies out to show them all. On a narrow screen
 (a phone, a folding phone opened up, a tablet held upright) the atlas fills its height, starts at the
 world you're in, and swipes sideways.
 
@@ -159,10 +164,34 @@ region per world, top to bottom. Each region has:
   the one before is passed or all its lessons are dealt with. The Christmas Recital is always open, Frostfjord
   opens to everyone in winter, and a grown-up can open every world.
 
-The player's avatar stands on the stone up next; after a lesson it walks there stone by stone (it
-remembers where it stood in `sessionStorage`). Tapping anything opens a sheet with what it is and what
+The player's knight (or, before he is set up, the player's emoji) stands on the stone up next, with
+his name and rank under him; after a lesson he walks there stone by stone (it remembers where he
+stood in `sessionStorage`). The Christmas Recital's banner shows the days left until the recital
+(`learning/countdown.ts`), as does the Quest screen. Tapping anything opens a sheet with what it is and what
 to do. The Quest tab's views are 🏝️ Worlds (the atlas), 🗺️ Map and 📜 List (the same quest as a plain
 list).
+
+### The knight
+
+Each player has a knight (`rewards/knight.ts`, pure and tested), named and coloured the first time
+the Quest tab opens (`ui/hero/HeroSetup.svelte`). He starts as a peasant with a patched tunic and a
+stick-and-string guitar, and earns everything by skills:
+
+- **Gear**: 25 items in five slots (head, body, hands, ride, guitar), five a slot, each earned by one
+  lesson the first time its 🎸 on-your-own part is played clean at its tempo (`soloPassed`, from the
+  lesson's `missed` steps; for the dress rehearsal, its concert songs). A checkpoint earns every item
+  in its unit, and lessons the placement check passed over count. Players who had finished lessons
+  before the knight arrived get that gear once (`seedGear`); `progress.gear` records when each came.
+- **Ranks**: nine, from Peasant to Champion, one for each world cleared (checkpoint passed, or every
+  lesson done or known). The Christmas Recital gives gear but no rank.
+
+`ui/hero/KnightView.svelte` draws him as an SVG paper doll: one layer per slot, the highest item in
+each, with his mount behind him. It also draws a single item (cropped to it), or its silhouette for
+one still to earn, and a head-and-shoulders portrait for the map and atlas. The Quest screen's hero
+card shows him with his rank, gear count, the next rank and the next three items with the lessons that
+earn them; the armoury (`ui/hero/Armoury.svelte`) shows all 25. The reward screen after a lesson or
+checkpoint shows what it brought, or the item still waiting when the on-your-own part had slips. The
+other heroes in the plan (rock star, pilots, legionary) will use the same slots, lessons and ranks.
 
 A **checkpoint** passes only when every part is rated clean at its own tempo; otherwise the player sees
 "not yet" and what to practise. When the course is rewritten, `placeFromSkills` carries players'
@@ -178,7 +207,8 @@ tested), and only mastery earns it:
   bronze at half;
 - a **statue** of each song's character, on the shelf of the world that plays the song first: gold when
   the song is mastered, silver at two thirds of its practice-room challenges, bronze at a third;
-- the **workshop**: finished builds, the build in progress, and song characters still short of a statue.
+- the **workshop**: builds made before the knight replaced them, and song characters still short of a
+  statue.
 
 Everything is a chunky low-poly toy made from simple shapes in code (`ui/three/`), no model files. Each
 build and song character is 12 parts named as in `rewards/`, so the 3D toy (`toys.ts`) and the 2D figure

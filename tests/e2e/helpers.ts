@@ -11,11 +11,19 @@ export function watchErrors(page: Page): string[] {
   return errors;
 }
 
-/** Opens the app and picks a player by name. */
+/** Opens the app and picks a player by name (meeting the knight on a first visit). */
 export async function startAs(page: Page, name = 'Player 1') {
   await page.goto('/');
   await page.getByText(name).first().click();
   await expect(page.getByRole('button', { name: /Quest/ }).first()).toBeVisible();
+  await meetKnight(page);
+}
+
+/** A player's first visit to the Quest tab meets their knight: keeps the name and colours offered. */
+export async function meetKnight(page: Page) {
+  await expect(page.locator('.setup, .nextbox').first()).toBeVisible();
+  if (await page.locator('.setup').count()) await tap(page, /Start the quest/);
+  await expect(page.locator('.nextbox')).toBeVisible();
 }
 
 /** Switches the Quest tab from the atlas of worlds to the full illustrated map. */

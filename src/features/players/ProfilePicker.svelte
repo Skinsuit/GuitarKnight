@@ -66,7 +66,7 @@
             {/if}
           {/if}
         </div>
-        {#if removing === p.id}<p class="warn">This deletes {p.name}'s progress, builds and trophies.</p>{/if}
+        {#if removing === p.id}<p class="warn">This deletes {p.name}'s progress, knight and trophies.</p>{/if}
       {:else}
         <button class="pick" onclick={() => onpick(p)}>
           <span class="avatar">{p.avatar ?? '🎸'}</span>

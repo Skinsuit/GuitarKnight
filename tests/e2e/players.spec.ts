@@ -1,6 +1,6 @@
 // End-to-end: Players: adding, editing and removing them, and loading saves from older versions of the app.
 import { expect, test } from '@playwright/test';
-import { tap, watchErrors } from './helpers';
+import { meetKnight, tap, watchErrors } from './helpers';
 
 test('players can be added, renamed and removed', async ({ page }) => {
   const errors = watchErrors(page);
@@ -33,10 +33,12 @@ test('an old save from before the restructure still loads, with all progress', a
   });
   await page.goto('/');
   await page.getByText('Ada').first().click();
+  await meetKnight(page);
   // the course has been rewritten since: lessons whose skills Ada has are carried over as 📍
   await expect(page.locator('.nextbox .count')).toContainText(/[1-9]\d* of \d+ lessons done/);
   await expect(page.locator('.nextbox .count')).toContainText('📍 already known');
-  await expect(page.locator('.buildbox p').first()).toContainText('8/12 parts');
+  // and the knight starts with the gear of the lessons carried over
+  await expect(page.locator('.herocard .count')).toContainText(/[1-9]\d* of 25 gear/);
   await page.reload();
   await page.getByText('Ada').first().click();
   await expect(page.locator('.nextbox .count')).toContainText('📍 already known');

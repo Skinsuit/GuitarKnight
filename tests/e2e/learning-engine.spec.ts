@@ -56,6 +56,10 @@ test('a checkpoint passes only when every part is clean; otherwise "not yet"', a
   while (await page.locator('.rate .r3').count()) await page.locator('.rate .r3').click();
   await howWasIt(page);
   await expect(page.locator('.reward h2')).toContainText('passed');
+  // the checkpoint brings the knight his first rank, and the gear of every lesson in the world
+  await expect(page.locator('.reward .promoted')).toContainText('Promoted: Stable boy');
+  await expect(page.locator('.reward')).toContainText('3 new pieces of gear');
+  await expect(page.locator('.reward .got')).toHaveText([/Wool cloak/, /Leather boots/, /Cigar-box guitar/]);
   expect(errors).toEqual([]);
 });
 

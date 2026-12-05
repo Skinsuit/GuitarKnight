@@ -2,8 +2,8 @@
 // The file is generated: edit the content, then run `npm run docs`. A unit test fails if it is out of date.
 import { parseChordName, BARRE_LABEL } from '../music/chords';
 import { arrangement, levelCount, stars } from '../music/songFormat';
-import { BUILDS, PARTS_PER_BUILD } from '../rewards/builds';
 import { CHARACTERS } from '../rewards/characters';
+import { KNIGHT_GEAR, KNIGHT_RANKS, SLOTS, itemFor } from '../rewards/knight';
 import { ALL_LESSONS, UNITS, WORLDS, WORLD_ORDER, type Step } from './curriculum';
 import { library } from './songs';
 import { SKILL_MAP } from './skillMap';
@@ -55,11 +55,9 @@ function stepText(s: Step): string {
 export function buildCurriculumDoc(): string {
   const out = ['# GuitarKnight Curriculum', ''];
   out.push(
-    `_${WORLD_ORDER.filter((w) => w !== 'bonus').length} worlds and the Christmas Recital: ${UNITS.length} units, ${ALL_LESSONS.length} lessons (10–15 min each), each unit ending in a checkpoint. Nothing is locked: any lesson can be skipped, and passing a checkpoint completes the whole unit. Each finished lesson adds one part to the player's chosen build (${Object.values(
-      BUILDS
-    )
-      .map((b) => b.name.toLowerCase())
-      .join(', ')}; ${PARTS_PER_BUILD} parts each)._`,
+    `_${WORLD_ORDER.filter((w) => w !== 'bonus').length} worlds and the Christmas Recital: ${UNITS.length} units, ${ALL_LESSONS.length} lessons (10–15 min each), each unit ending in a checkpoint. Nothing is locked: any lesson can be skipped, and passing a checkpoint completes the whole unit._`,
+    '',
+    `**The knight.** Each player names a knight, who starts as a ${KNIGHT_RANKS[0].title.toLowerCase()} and earns his gear by skills: ${KNIGHT_GEAR.length} items in ${SLOTS.length} slots (${SLOTS.map((s) => `${s.name.toLowerCase()}: ${s.skill}`).join('; ')}). An item is earned the first time its lesson's 🎸 on-your-own part is played clean at its tempo (marked 🛡️ below), and a checkpoint earns all of its unit's items. Each world's checkpoint also brings a new rank: ${KNIGHT_RANKS.map((r) => r.title).join(' → ')}.`,
     '',
     '**One new thing per lesson, always in the same pattern:** 👀 watch and listen → 🤝 play with help (the app plays along) → 🎸 play on your own → 🎵 use it straight away in a real song. Some lessons add 🔀 mix it up (the new chord with an older one) or 👂 by ear (the Echo game). Song lessons loop the song’s two hardest bars before the whole song and a performance.',
     '',
@@ -95,6 +93,12 @@ export function buildCurriculumDoc(): string {
       const teaches = (SKILL_MAP.lessons.get(lesson.id)?.teaches ?? []).map((id) => SKILL_MAP.skills.get(id)!.name);
       out.push(`### ${n}.${li + 1} ${lesson.title}`);
       if (teaches.length) out.push(`_New skills: ${teaches.join(', ')}_`, '');
+      const gear = itemFor(lesson.id);
+      if (gear)
+        out.push(
+          `🛡️ Earns the knight's ${gear.name.toLowerCase().replace(/^(a|the) /, '')} (${gear.slot}, level ${gear.level})`,
+          ''
+        );
       out.push(...lesson.steps.map((s) => `- ${stepLine(s)}`), '');
     });
     out.push('**Checkpoint**', ...unit.test.map((s) => `- ${stepLine(s)}`), '');
