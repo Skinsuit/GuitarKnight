@@ -100,14 +100,21 @@ export const RECITAL: Unit[] = [
             chord: 'G',
             goal: 'Every strum the same size — like a marching band.'
           },
-          { type: 'change', title: 'C ↔ Am', chords: ['C', 'Am'], bpm: 70, beats: 2, goal: 'Only one finger moves!' },
           {
             type: 'change',
-            title: 'D7 ↔ G',
-            chords: ['D7', 'G'],
+            title: 'C ↔ E7',
+            chords: ['C', 'E7'],
             bpm: 70,
             beats: 2,
-            goal: 'The refrain ends with this.'
+            goal: 'The refrain starts with this.'
+          },
+          {
+            type: 'change',
+            title: 'E7 ↔ Am',
+            chords: ['E7', 'Am'],
+            bpm: 70,
+            beats: 2,
+            goal: 'Then it rocks between these two.'
           },
           {
             type: 'song',
@@ -170,14 +177,21 @@ export const RECITAL: Unit[] = [
         id: 'rl5',
         title: 'Colour chords',
         steps: [
-          { type: 'change', title: 'G ↔ Em', chords: ['G', 'Em'], bpm: 70, beats: 2, goal: 'Lift and land together.' },
           {
             type: 'change',
-            title: 'Am ↔ D7',
-            chords: ['Am', 'D7'],
+            title: 'Em ↔ A7',
+            chords: ['Em', 'A7'],
             bpm: 65,
             beats: 2,
-            goal: 'Both songs use this one.'
+            goal: 'Peace on earth, and mercy mild.'
+          },
+          {
+            type: 'change',
+            title: 'E ↔ Am',
+            chords: ['E', 'Am'],
+            bpm: 65,
+            beats: 2,
+            goal: 'One shape, moved over a string. The Gloria uses it.'
           },
           {
             type: 'song',
@@ -186,7 +200,7 @@ export const RECITAL: Unit[] = [
             level: 1,
             mode: 'chords',
             bpm: 75,
-            goal: 'Folk strum with Em and Am.'
+            goal: 'Every chord on your sheet. One strum per chord in the busy bars.'
           },
           {
             type: 'song',
@@ -351,7 +365,7 @@ export const RECITAL: Unit[] = [
             mode: 'chords',
             bpm: 95,
             stage: true,
-            goal: 'Intro and two verses, no stopping.'
+            goal: 'All three verses, no stopping.'
           },
           {
             type: 'song',
@@ -361,7 +375,7 @@ export const RECITAL: Unit[] = [
             mode: 'chords',
             bpm: 90,
             stage: true,
-            goal: 'Intro and two verses, no stopping.'
+            goal: 'All four verses, no stopping.'
           }
         ]
       }

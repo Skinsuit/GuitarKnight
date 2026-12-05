@@ -55,7 +55,7 @@ export const CITADEL: Unit = {
     songLesson('cc9', "Angels: shepherds' colours", {
       song: 'Angels We Have Heard on High',
       level: 2,
-      tip: 'The Gloria with Em and Am, and the pop strum. Ready for the recital festival next!'
+      tip: 'The Gloria with E and Am, and the pop strum. Ready for the recital festival next!'
     }),
     gymLesson('cc10', 'Finger gym: four strings', {
       fret: 5,

@@ -547,9 +547,9 @@ _New skills: Angels We Have Heard on High ★★★_
 
 🛡️ Earns the knight's acoustic painted with his crest (guitar, level 3)
 
-- 👀 Song: Angels We Have Heard on High ★★★ (chords) @ 65 — 🎯 The Gloria with Em and Am, and the pop strum. Ready for the recital festival next!
-- 🤝 Chord changes: Em ↔ D7 every 2 beats @ 55 — 🎯 This change comes up 2 times in the song.
-- 🤝 Chord changes: G ↔ C every 2 beats @ 55 — 🎯 This change comes up 2 times in the song.
+- 👀 Song: Angels We Have Heard on High ★★★ (chords) @ 65 — 🎯 The Gloria with E and Am, and the pop strum. Ready for the recital festival next!
+- 🤝 Chord changes: D7 ↔ G every 2 beats @ 55 — 🎯 This change comes up 6 times in the song.
+- 🤝 Chord changes: C ↔ D every 2 beats @ 55 — 🎯 This change comes up 2 times in the song.
 - 🤝 Song: Angels We Have Heard on High ★★★ (chords) @ 55 (loop section 2, bars 5–6) — 🎯 Round and round, slow and clean, until your fingers know the way.
 - 🎸 Song: Angels We Have Heard on High ★★★ (chords) @ 65 — 🎯 All the way through. The band leaves the strumming to you.
 - 🎵 Song: Angels We Have Heard on High ★★★ (chords, performance) @ 95 — 🎯 At the real tempo, start to finish. If you slip, keep going!
@@ -591,11 +591,11 @@ _New skills: Angels We Have Heard on High (melody)_
 - Tempo ladder: Angels We Have Heard on High (chords) @ 60 → 70 → 80 → 95 — 🎯 Clean at every speed.
 
 ### F.3 Hark: the brass band
-_New skills: Hark! The Herald Angels Sing (melody)_
+_New skills: C ↔ E7 change, Am ↔ E7 change, Hark! The Herald Angels Sing (melody)_
 
 - Strum: All downs on G @ 90 BPM — 🎯 Every strum the same size — like a marching band.
-- Chord changes: C ↔ Am every 2 beats @ 70 — 🎯 Only one finger moves!
-- Chord changes: D7 ↔ G every 2 beats @ 70 — 🎯 The refrain ends with this.
+- Chord changes: C ↔ E7 every 2 beats @ 70 — 🎯 The refrain starts with this.
+- Chord changes: E7 ↔ Am every 2 beats @ 70 — 🎯 Then it rocks between these two.
 - Song: Hark! The Herald Angels Sing (melody) @ 60 (loop section 1) — 🎯 Loop the verse until it sings.
 - Quiz: Hark! The Herald Angels Sing — 5 of 6 right
 
@@ -606,11 +606,11 @@ _New skills: Hark! The Herald Angels Sing (melody)_
 - Echo: phrases from Angels We Have Heard on High ★★ — 2 perfect rounds
 
 ### F.5 Colour chords
-_New skills: Am ↔ D7 change, Hark! The Herald Angels Sing ★★_
+_New skills: A7 ↔ Em change, Hark! The Herald Angels Sing ★★_
 
-- Chord changes: G ↔ Em every 2 beats @ 70 — 🎯 Lift and land together.
-- Chord changes: Am ↔ D7 every 2 beats @ 65 — 🎯 Both songs use this one.
-- Song: Hark! The Herald Angels Sing ★★ (chords) @ 75 — 🎯 Folk strum with Em and Am.
+- Chord changes: Em ↔ A7 every 2 beats @ 65 — 🎯 Peace on earth, and mercy mild.
+- Chord changes: E ↔ Am every 2 beats @ 65 — 🎯 One shape, moved over a string. The Gloria uses it.
+- Song: Hark! The Herald Angels Sing ★★ (chords) @ 75 — 🎯 Every chord on your sheet. One strum per chord in the busy bars.
 - Song: Angels We Have Heard on High ★★★ (chords) @ 70 — 🎯 Most Gloria bars have two chords. Look ahead!
 
 ### F.6 Jump in!
@@ -642,8 +642,8 @@ _New skills: Hark! The Herald Angels Sing ★★★★★, Angels We Have Heard 
 
 - Tip — On stage: Walk on, sit, check your tuning. Look at your partner, count "1, 2, 3, 4" together, and start. If you slip: keep the beat and jump back in. At the end: hold the last chord, then smile and bow. Practise the bow too!
 - Tune up
-- Song: Hark! The Herald Angels Sing ★★★★★ (chords, performance) @ 95 — 🎯 Intro and two verses, no stopping.
-- Song: Angels We Have Heard on High ★★★★★ (chords, performance) @ 90 — 🎯 Intro and two verses, no stopping.
+- Song: Hark! The Herald Angels Sing ★★★★★ (chords, performance) @ 95 — 🎯 All three verses, no stopping.
+- Song: Angels We Have Heard on High ★★★★★ (chords, performance) @ 90 — 🎯 All four verses, no stopping.
 
 **Checkpoint**
 - Quiz: Hark! The Herald Angels Sing — 5 of 6 right
@@ -866,8 +866,8 @@ _New skills: A/C# ↔ Bm change, F#m/A ↔ G change, Canon in D ★★_
 | Silent Night | Basic — Waltz; C G F | Fingerpicked — Arpeggio 3/4; C G G7 C7 F Am |  |
 | We Wish You a Merry Christmas | Basic — Waltz; G C Am D Em | The real carol chords — Waltz DU; G C A7 D B7 Em |  |
 | Joy to the World | Basic — Folk; C G7 G F | Bells ringing — D-DU-UDU; C G7 G F Am Dm |  |
-| Hark! The Herald Angels Sing | Basic — All downs; G D C Am D7 | Colour chords — Folk; G Em D D7 A7 C Am | Walking bass — Boom-chick; G G/B D G/F# A7 C Am D7 |
-| Angels We Have Heard on High | Basic — All downs; G D C | Gloria runs — Folk; G D C | Shepherds' colours — D-DU-UDU; G D7 Em Am C D |
+| Hark! The Herald Angels Sing | Basic — All downs; G D C Em A7 E7 Am | As written — All downs; G D C Em A7 E7 Am | Walking bass — Boom-chick; G D G/B C G/F# Em A7 D/F# E7/G# Am |
+| Angels We Have Heard on High | Basic — All downs; G D E Am C D7 | Gloria runs — Folk; G D E Am C D7 | Shepherds' colours — D-DU-UDU; G D E Am C D7 |
 | O Christmas Tree | Basic — Waltz; G D7 | Colour chords — Waltz DU; G Em Am D7 |  |
 | Oh! Susanna | Basic — Folk; C G F | Sevenths — D-DU-UDU; C G7 F Fmaj7 |  |
 | When the Saints Go Marching In | Basic — Folk; C G C7 F | Gospel sevenths — D-DU-UDU; C G G7 C7 F Fm |  |
