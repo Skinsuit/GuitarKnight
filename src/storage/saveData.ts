@@ -84,14 +84,17 @@ export interface Progress {
   lessons: Record<string, 'done' | 'skipped' | 'placed'>;
   /** Unit id → test passed. */
   tests: Record<string, boolean>;
-  /** The build in progress (robot, airplane, ...), or null if none is chosen. */
+  /**
+   * The build in progress (robot, airplane, ...), or null if none is chosen. Builds are no longer earned
+   * (the knight replaced them); those already made stay in the trophy hall's workshop.
+   */
   build: { kind: string; parts: number } | null;
   /** Parts earned while no build was chosen. */
   bank: number;
   /** Finished builds, in order. */
   gallery: string[];
   lastFinished?: string;
-  /** Warm-up review history: run count, when each item was last reviewed, and the last day it earned a part. */
+  /** Warm-up review history: run count, when each item was last reviewed, and the last day one was done. */
   review?: { n: number; seen: Record<string, number>; day: string };
   /** Older "Learn it" records (song id@level → time); read by the practice room. */
   songs?: Record<string, number>;
@@ -116,6 +119,8 @@ export interface Progress {
   placement?: { when: number; experienced: boolean; lesson: string | null };
   /** The lesson log, oldest first (learning/lessonLog.ts). */
   log?: LessonLogEntry[];
+  /** The knight's gear: lesson id → when its item was earned (rewards/knight.ts). */
+  gear?: Record<string, number>;
 }
 
 export interface Profile {
@@ -135,6 +140,8 @@ export interface Profile {
   pace?: 'gentle' | 'standard' | 'stretch';
   /** false: don't ask "How was that?" after lessons (a grown-up turned it off). */
   askFeel?: boolean;
+  /** The player's knight: his name and colours (rewards/knight.ts). Not set until the player meets him. */
+  hero?: { name: string; livery: string; cape: string; hair: string; skin: string };
   progress?: Progress;
 }
 

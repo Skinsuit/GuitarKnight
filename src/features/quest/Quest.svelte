@@ -1,8 +1,10 @@
 <script lang="ts">
-  // The Quest tab: today's plan, the build the player is making, the quest itself — drawn as the
-  // illustrated world map (WorldMap.svelte), or as a plain list — and the screens it opens: lessons,
-  // checkpoints, the warm-up, a world's review, side quests (a song's practice room), placement, and the
-  // reward screen after each. Which worlds are open, and what is up next: learning/questProgress.ts.
+  // The Quest tab: the player's knight (ui/hero, rewards/knight.ts), today's plan, the countdown to the
+  // Christmas Recital, the quest itself — drawn as the atlas of worlds (Atlas.svelte), one world's
+  // illustrated map (WorldMap.svelte), or a plain list — and the screens it opens: lessons, checkpoints,
+  // the warm-up, a world's review, side quests (a song's practice room), placement, the knight's armoury,
+  // and the reward screen after each, with the gear and rank they brought. Which worlds are open, and
+  // what is up next: learning/questProgress.ts.
   import { tick, untrack } from 'svelte';
   import {
     UNITS,
@@ -24,10 +26,26 @@
   import { LEGACY_LESSON_SKILLS } from '../../content/legacy';
   import { SKILL_MAP } from '../../content/skillMap';
   import BarreSwitch from '../../ui/BarreSwitch.svelte';
-  import { BUILDS, PARTS_PER_BUILD, awardPart, chooseBuild } from '../../rewards/builds';
+  import {
+    KNIGHT_RANKS,
+    earnGear,
+    earnedItems,
+    gains,
+    itemFor,
+    knightName,
+    lookOf,
+    rankIndex,
+    seedGear,
+    soloPassed,
+    type GearItem,
+    type Rank
+  } from '../../rewards/knight';
+  import { recitalCountdown } from '../../learning/countdown';
   import { emptyProgress, type Profile } from '../../storage/saveData';
-  import BuildView from '../../ui/BuildView.svelte';
-  import ToyView from '../../ui/three/ToyView.svelte';
+  import KnightView from '../../ui/hero/KnightView.svelte';
+  import HeroCard from '../../ui/hero/HeroCard.svelte';
+  import HeroSetup from '../../ui/hero/HeroSetup.svelte';
+  import Armoury from '../../ui/hero/Armoury.svelte';
   import Lesson from '../lesson/Lesson.svelte';
   import Placement from '../placement/Placement.svelte';
   import SongRoom from '../songs/SongRoom.svelte';
@@ -40,7 +58,7 @@
 
   type View =
     | { name: 'map' }
-    | { name: 'pick' }
+    | { name: 'armoury' }
     | { name: 'placement' }
     | { name: 'lesson'; lesson: LessonData & { unit: Unit } }
     | { name: 'test'; unit: Unit }
@@ -48,15 +66,34 @@
     | { name: 'review'; steps: Step[]; title?: string }
     | { name: 'room'; song: Song }
     | { name: 'extra'; kind: 'practise' | 'song'; title: string; steps: Step[] }
-    | { name: 'reward'; title: string; parts: number; finished: string[]; test?: boolean; note?: string };
+    | {
+        name: 'reward';
+        title: string;
+        /** Gear it brought, and the new rank if it went up. */
+        items: GearItem[];
+        rank: Rank | null;
+        /** The lesson's item, when the "on your own" part was not clean enough to earn it this time. */
+        almost?: GearItem;
+        test?: boolean;
+        note?: string;
+      };
 
   let { profile }: { profile: Profile } = $props();
   untrack(() => {
     if (!profile.progress) profile.progress = emptyProgress(); // first visit: start a progress record
     seedFromLessons(profile.progress, SKILL_MAP, Date.now(), LEGACY_LESSON_SKILLS); // lessons finished before skills were tracked
     placeFromSkills(profile.progress, UNITS, SKILL_MAP); // the rewritten course: carry progress over through skills
+    seedGear(profile.progress); // lessons finished before the knight arrived bring their gear
   });
   const P = $derived(profile.progress!);
+
+  // The knight: his look (the highest item in each slot), his colours, and setting him up.
+  let editHero = $state(false);
+  const look = $derived(lookOf(P));
+  const knight = $derived(profile.hero ? { look, colours: profile.hero } : null);
+  /** Before and after a lesson or checkpoint: what it brought. */
+  const snapshot = () => ({ items: earnedItems(P), rank: rankIndex(UNITS, P) });
+  const countdown = recitalCountdown();
 
   let view = $state<View>({ name: 'map' });
   let openUnit = $state<string | null>(null);
@@ -136,10 +173,22 @@
       state: states.get(u.id)!,
       lessons: u.lessons.map((l) => ({ id: l.id, title: l.title, status: P.lessons[l.id], icon: iconFor(l) })),
       songs: sideQuests(u),
-      due: dueIn(u).length
+      due: dueIn(u).length,
+      ...(u.world === 'bonus' && countdown ? { note: `🎄 ${countdown}` } : {})
     }))
   );
   const lessonById = (id: string) => ALL_LESSONS.find((l) => l.id === id);
+  /** For the hero card and the armoury: a lesson's title, where it is, and whether its world is open. */
+  const lessonInfo = (id: string) => {
+    const l = lessonById(id)!;
+    return { title: l.title, where: `${where(l.unit)} · ${l.unit.title}`, open: isOpen(l.unit) };
+  };
+  function openLesson(id: string) {
+    const l = lessonById(id);
+    if (l) view = { name: 'lesson', lesson: l };
+  }
+  /** The world just left by the map's zoom-out: the atlas flies out from it. */
+  let atlasFrom = $state<string | null>(null);
   function openWorldReview(unitId: string) {
     const unit = UNITS.find((u) => u.id === unitId)!;
     const due = new Set(dueIn(unit));
@@ -218,8 +267,8 @@
     view = {
       name: 'reward',
       title: `${title}: done!`,
-      parts: 0,
-      finished: [],
+      items: [],
+      rank: null,
       note: 'Nice work — that is how skills stick.'
     };
   }
@@ -233,22 +282,26 @@
     if (openUnit === null) openUnit = (next?.unit ?? UNITS[0]).id;
   });
 
-  /** Awards n build parts; returns how many, and any builds that got finished. */
-  function giveParts(n: number) {
-    const result = { parts: 0, finished: [] as string[] };
-    for (let k = 0; k < n; k++) {
-      const r = awardPart(P);
-      result.parts++;
-      if (r === 'finished') result.finished.push(P.lastFinished!);
-    }
-    return result;
-  }
-
-  function finishLesson(lesson: LessonData) {
+  /**
+   * A lesson finished: it counts as done, and its item (if it has one) is earned when the "on your own"
+   * part was clean at its tempo. The reward screen shows what it brought.
+   */
+  function finishLesson(lesson: LessonData, result: { missed: string[] }) {
     markDone(P, 'lesson', Date.now(), lesson.title);
     const first = P.lessons[lesson.id] !== 'done';
+    const before = snapshot();
     P.lessons[lesson.id] = 'done';
-    view = { name: 'reward', title: lesson.title, ...(first ? giveParts(1) : { parts: 0, finished: [] }) };
+    if (soloPassed(lesson.steps, result.missed)) earnGear(P, lesson.id);
+    const got = gains(before, snapshot());
+    const item = itemFor(lesson.id);
+    const almost = item && !got.items.length && !P.gear?.[lesson.id] ? item : undefined;
+    view = {
+      name: 'reward',
+      title: lesson.title,
+      ...got,
+      ...(almost ? { almost } : {}),
+      note: first ? 'Lesson done! One more stone on the path.' : ''
+    };
   }
   function skipLesson(lesson: LessonData) {
     if (P.lessons[lesson.id] !== 'done') P.lessons[lesson.id] = 'skipped';
@@ -256,23 +309,22 @@
   }
   function finishWarmUp() {
     markDone(P, 'warmup');
-    const first = finishReview(P);
-    view = {
-      name: 'reward',
-      title: 'Warm-up done!',
-      ...(first ? giveParts(1) : { parts: 0, finished: [] }),
-      note: first ? '' : 'One warm-up part a day — come back tomorrow for another!'
-    };
+    finishReview(P);
+    view = { name: 'reward', title: 'Warm-up done!', items: [], rank: null, note: 'Warm fingers remember more.' };
   }
   function finishTest(unit: Unit, result: { passed: boolean; missed: string[] }) {
     if (!result.passed) {
       view = { name: 'notyet', unit, missed: result.missed };
       return;
     }
-    const newly = unit.lessons.filter((l) => P.lessons[l.id] !== 'done');
-    newly.forEach((l) => (P.lessons[l.id] = 'done'));
+    // a checkpoint covers its whole unit: every lesson done, and all its gear
+    const before = snapshot();
+    unit.lessons.forEach((l) => {
+      P.lessons[l.id] = 'done';
+      earnGear(P, l.id);
+    });
     P.tests[unit.id] = true;
-    view = { name: 'reward', title: `${unit.title} test passed!`, test: true, ...giveParts(newly.length) };
+    view = { name: 'reward', title: `${unit.title} checkpoint passed!`, test: true, ...gains(before, snapshot()) };
   }
 </script>
 
@@ -286,7 +338,7 @@
     steps={pacedSteps(l.steps, profile.pace)}
     logAs={l.id}
     ask
-    onfinish={() => finishLesson(l)}
+    onfinish={(result) => finishLesson(l, result)}
     onskip={() => skipLesson(l)}
     onexit={() => (view = { name: 'map' })}
   />
@@ -343,34 +395,60 @@
     <button class="link" onclick={() => (view = { name: 'map' })}>Back to the quest</button>
   </div>
 {:else if view.name === 'reward'}
+  {@const v = view}
+  {@const heroName = knightName(profile.hero?.name ?? profile.name)}
   <div class="reward">
-    <h2>{view.test ? '🏆' : '🎉'} {view.title}</h2>
-    {#if view.parts > 0}
-      <p class="big">+{view.parts} {view.parts === 1 ? 'part' : 'parts'}!</p>
-    {:else}
-      <p>{view.note || 'Already done before — great practice!'}</p>
+    <h2>{v.test ? '🏆' : '🎉'} {v.title}</h2>
+    {#if v.rank}
+      <p class="big promoted">🎖️ Promoted: {v.rank.title}!</p>
+      <p>
+        {v.rank.note
+          ? `${heroName}, ${v.rank.note}.`
+          : `${heroName} is ${/^[AEIOU]/.test(v.rank.title) ? 'an' : 'a'} ${v.rank.title.toLowerCase()} now.`}
+      </p>
     {/if}
-    {#each view.finished as k}
-      <div class="done-build">
-        <ToyView kind={k} size={200} />
-        <p class="big">You finished your {BUILDS[k].name}! {BUILDS[k].emoji}</p>
-      </div>
-    {/each}
-    {#if P.build}
-      <ToyView kind={P.build.kind} parts={P.build.parts} fresh={Math.min(view.parts, P.build.parts)} size={220} />
-      <p>{BUILDS[P.build.kind].name}: {P.build.parts} / {PARTS_PER_BUILD} parts</p>
-    {:else}
-      <p>Pick something new to build — your {P.bank} saved {P.bank === 1 ? 'part goes' : 'parts go'} into it!</p>
-      <div class="picks">
-        {#each Object.entries(BUILDS) as [k, b]}
-          <button onclick={() => chooseBuild(P, k)}>
-            <BuildView kind={k} size={80} /><span>{b.emoji} {b.name}</span>
-          </button>
+    {#if v.items.length}
+      <p class="big">{v.items.length === 1 ? 'New gear!' : `${v.items.length} new pieces of gear!`}</p>
+      <div class="gear">
+        {#each v.items as item (item.lesson)}
+          <div class="got">
+            <KnightView only={item} colours={profile.hero} fit size={92} label={item.name} />
+            <b>{item.name}</b>
+          </div>
         {/each}
       </div>
+    {:else if v.almost}
+      <div class="almost">
+        <KnightView only={v.almost} silhouette fit size={64} label={v.almost.name} />
+        <p>
+          So close! Play the <b>On your own</b> part clean at its tempo to earn the <b>{v.almost.name}</b>. Try this
+          lesson again soon.
+        </p>
+      </div>
+    {:else if !v.rank}
+      <p>{v.note || 'Already done before — great practice!'}</p>
+    {/if}
+    {#if v.items.length || v.rank}
+      <KnightView
+        {look}
+        colours={profile.hero}
+        size={200}
+        label="{heroName}, {KNIGHT_RANKS[rankIndex(UNITS, P)].title}"
+      />
     {/if}
     <button class="go" onclick={() => (view = { name: 'map' })}>Back to the quest →</button>
   </div>
+{:else if view.name === 'armoury'}
+  <Armoury
+    name={profile.hero?.name ?? profile.name}
+    colours={profile.hero}
+    progress={P}
+    {lessonInfo}
+    onlesson={openLesson}
+    onclose={() => (view = { name: 'map' })}
+  />
+{:else if !profile.hero || editHero}
+  <HeroSetup {profile} {look} onclose={() => (editHero = false)} />
 {:else}
   {#if isNew}
     <div class="welcome">
@@ -385,24 +463,21 @@
     </div>
   {/if}
   <div class="hero">
-    <div class="buildbox">
-      {#if P.build}
-        <BuildView kind={P.build.kind} parts={P.build.parts} size={150} />
-        <p><b>{BUILDS[P.build.kind].emoji} {BUILDS[P.build.kind].name}</b> · {P.build.parts}/{PARTS_PER_BUILD} parts</p>
-        <button class="link" onclick={() => (view = { name: 'pick' })}>change</button>
-      {:else}
-        <p><b>What do you want to build?</b><br /><small>Every finished lesson adds a part.</small></p>
-        <div class="picks small">
-          {#each Object.entries(BUILDS) as [k, b]}
-            <button onclick={() => chooseBuild(P, k)}>
-              <BuildView kind={k} size={60} /><span>{b.emoji} {b.name}</span>
-            </button>
-          {/each}
-        </div>
-      {/if}
-      {#if P.gallery.length}<p class="gallery">Finished: {P.gallery.map((k) => BUILDS[k].emoji).join(' ')}</p>{/if}
-    </div>
+    <HeroCard
+      name={profile.hero.name}
+      colours={profile.hero}
+      progress={P}
+      units={UNITS}
+      {lessonInfo}
+      order={lessonOrder}
+      onlesson={openLesson}
+      onarmoury={() => (view = { name: 'armoury' })}
+      onedit={() => (editHero = true)}
+    />
+  </div>
+  <div class="hero">
     <div class="nextbox">
+      {#if countdown}<p class="countdown">🎄 {countdown}</p>{/if}
       <h2>🗺️ {profile.name}'s quest</h2>
       <p class="count">
         {totalCovered} of {ALL_LESSONS.length} lessons done{#if totalPlaced}<small>
@@ -435,26 +510,16 @@
     </div>
   </div>
 
-  {#if view.name === 'pick'}
-    <div class="picks">
-      {#each Object.entries(BUILDS) as [k, b]}
-        <button
-          onclick={() => {
-            if (P.build) P.bank += P.build.parts;
-            P.build = null;
-            chooseBuild(P, k);
-            view = { name: 'map' };
-          }}
-        >
-          <BuildView kind={k} size={80} /><span>{b.emoji} {b.name}</span>
-        </button>
-      {/each}
-    </div>
-    <p class="note">Switching keeps all your parts — they move to the new build.</p>
-  {/if}
-
   <div class="views" role="tablist" aria-label="Quest view">
-    <button class:sel={mode === 'atlas'} onclick={() => setMode('atlas')}>🏝️ Worlds</button>
+    <button
+      class:sel={mode === 'atlas'}
+      onclick={() => {
+        atlasFrom = null;
+        setMode('atlas');
+      }}
+    >
+      🏝️ Worlds
+    </button>
     <button
       class:sel={mode === 'map'}
       onclick={() => {
@@ -472,6 +537,8 @@
       current={next?.id ?? null}
       avatar={profile.avatar ?? '🎸'}
       color={profile.color}
+      {knight}
+      from={atlasFrom}
       {lite}
       onenter={(unitId) => {
         focusWorld = unitId;
@@ -482,18 +549,18 @@
     <WorldMap
       {regions}
       focus={focusWorld}
-      onatlas={() => {
+      onatlas={(unitId) => {
+        atlasFrom = unitId;
         setMode('atlas');
         void tick().then(() => document.querySelector('.atlas')?.scrollIntoView({ block: 'nearest' }));
       }}
       current={next?.id ?? null}
       avatar={profile.avatar ?? '🎸'}
       color={profile.color}
+      {knight}
+      tag="{knightName(profile.hero.name)} · {KNIGHT_RANKS[rankIndex(UNITS, P)].title}"
       walkKey="guitarknight.walk.{profile.id}"
-      onlesson={(id) => {
-        const l = lessonById(id);
-        if (l) view = { name: 'lesson', lesson: l };
-      }}
+      onlesson={openLesson}
       onskip={(id) => {
         const l = lessonById(id);
         if (l) skipLesson(l);
@@ -668,31 +735,48 @@
     background: #2e86ab;
   }
   .hero {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 20px;
-    align-items: center;
     background: #1f222b;
     border-radius: 20px;
     padding: 16px;
   }
-  @media (max-width: 700px) {
-    .hero {
-      grid-template-columns: 1fr;
-    }
+  .hero + .hero {
+    margin-top: 12px;
   }
-  .buildbox {
+  .countdown {
+    font-weight: 800;
+    color: #f2c14e;
+  }
+  .promoted {
+    color: #5dade2;
+  }
+  .gear {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .got {
     display: flex;
     flex-direction: column;
     align-items: center;
-    text-align: center;
     gap: 4px;
+    background: #1f222b;
+    border: 2px solid #f2c14e88;
+    border-radius: 16px;
+    padding: 10px 14px;
   }
-  .buildbox p {
+  .almost {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 32em;
+    text-align: left;
+    background: #1f222b;
+    border-radius: 16px;
+    padding: 10px 14px;
+  }
+  .almost p {
     margin: 0;
-  }
-  .gallery {
-    font-size: 1.4rem;
   }
   .link {
     background: none;
@@ -876,36 +960,5 @@
     font-weight: 900;
     margin: 0;
     color: #f2c14e;
-  }
-  .done-build {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-  .picks {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    justify-content: center;
-    margin: 10px 0;
-  }
-  .picks button {
-    background: #14161c;
-    border: 2px solid #2c303b;
-    color: inherit;
-    border-radius: 14px;
-    padding: 8px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-  }
-  .picks.small button {
-    padding: 4px;
-    font-size: 0.8rem;
-  }
-  .note {
-    text-align: center;
-    opacity: 0.6;
   }
 </style>

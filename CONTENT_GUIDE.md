@@ -149,3 +149,11 @@ are written. The world's side quests are the songs its lessons play that no earl
 to six), and its checkpoint is the gate at the end. To change a world's name or one-line description,
 edit `WORLDS` in `src/content/curriculum/index.ts`; its boss and path colours are in
 `src/ui/map/themes.ts`, and its scenery in `src/ui/map/art/`.
+
+### The knight's gear
+
+25 lessons each earn the knight one item, listed by lesson id in `src/rewards/knight.ts` (and marked
+🛡️ in `CURRICULUM.md`). The item is earned when the lesson's on-your-own part is played clean, so a
+lesson that earns gear needs an `alone` step (the lesson builders make one). If you rename, move or
+remove one of those lessons, update its line in `knight.ts`: a test checks that every item still
+points at a real lesson with something to play on its own.

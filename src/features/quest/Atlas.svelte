@@ -20,7 +20,7 @@
   // On a narrow screen (a phone, a folding phone opened up, a tablet held upright) the worlds would be
   // too small to tap if they all had to fit across, so the atlas fills the height instead, starts at the
   // world you're in, and swipes sideways.
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import type { WorldId } from '../../content/curriculum/types';
   import { ATLAS_DEFS, SYMBOL_SIZE, type SymbolName } from '../../ui/map/atlasArt';
   import { ISLANDS, atlasBounds, islandLayout, seaRoute, type Anim, type Island } from '../../ui/map/atlas';
@@ -28,6 +28,8 @@
   import { judgeAtlasFlight } from '../../ui/three/stage';
   import { WORLDS } from '../../content/curriculum';
   import type { MapRegion } from './WorldMap.svelte';
+  import KnightView from '../../ui/hero/KnightView.svelte';
+  import type { KnightColours, Look } from '../../rewards/knight';
 
   interface Props {
     regions: MapRegion[];
@@ -35,12 +37,16 @@
     current: string | null;
     avatar: string;
     color: string;
+    /** The player's knight, drawn as the avatar instead of the emoji. */
+    knight?: { look: Look; colours: KnightColours } | null;
+    /** A world just left on its map: the atlas starts over it and flies out to show every world. */
+    from?: string | null;
     /** Flat, with no animation (slow devices). */
     lite?: boolean;
     /** Called when the camera has flown over a world: show that world's map. */
     onenter: (unitId: string) => void;
   }
-  let { regions, current, avatar, color, lite = false, onenter }: Props = $props();
+  let { regions, current, avatar, color, knight = null, from = null, lite = false, onenter }: Props = $props();
 
   const P = 900; // the perspective distance, as in the CSS
   const TILT = (48 * Math.PI) / 180;
@@ -346,6 +352,41 @@
     raf = requestAnimationFrame(step);
   }
 
+  /** The other way: from over a world (just left on its map) out to the overview, centred on it. */
+  let outward = $state(false);
+  function flyOut(i: number) {
+    const target = islands[i];
+    const to = fitAll();
+    if (narrow) to.cx = clampX(target.I.x, to.s);
+    const start = fitIsland(target.I);
+    Object.assign(cam, start, { t: tilt() });
+    flying = i;
+    outward = true;
+    inFlight = true;
+    const dur = 1000;
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const e = ease(Math.min(1, (now - t0) / dur));
+      cam.cx = start.cx + (to.cx - start.cx) * e;
+      cam.cy = start.cy + (to.cy - start.cy) * e;
+      cam.s = start.s + (to.s - start.s) * e;
+      islands.forEach((_, j) => {
+        const g = j === i ? GROW : SHRINK;
+        grow[j] = g + (1 - g) * e;
+      });
+      if (e >= 1) {
+        flying = -1;
+        outward = false;
+        inFlight = false;
+      }
+      render();
+      if (e < 1) raf = requestAnimationFrame(step);
+    };
+    render();
+    raf = requestAnimationFrame(step);
+  }
+  let leaving = untrack(() => from);
+
   // ---------- swiping sideways (narrow screens) ----------
   let swipe: { id: number; x: number; cx: number } | null = null;
   let swiped = false;
@@ -371,14 +412,20 @@
   }
   const up = () => (swipe = null);
 
-  // fit the overview whenever the size changes (not mid-flight)
+  // fit the overview whenever the size changes (not mid-flight); the first time, after the zoom-out
+  // from a world's map, fly out from that world instead
   $effect(() => {
     void W;
     void H;
     void islands;
     void sprites;
-    if (flying < 0) overview();
+    if (untrack(() => flying) >= 0 || !W || !H) return; // (not again when a flight ends)
+    const i = leaving ? islands.findIndex((x) => x.region.unit.world === worldOf(leaving!)) : -1;
+    leaving = null;
+    if (i >= 0 && !lite && !reduceMotion) flyOut(i);
+    else overview();
   });
+  const worldOf = (unitId: string) => regions.find((r) => r.unit.id === unitId)?.unit.world;
   // stop every animation while the atlas is scrolled out of sight
   let atlasEl = $state<HTMLElement | null>(null);
   let asleep = $state(false);
@@ -519,7 +566,11 @@
         style="z-index:{S.z}; --c:{color}"
         bind:this={spriteEls[n]}
       >
-        {#if S.emoji}
+        {#if S.emoji && S.cls === 'me' && knight}
+          <span class="emo">
+            <span class="kn"><KnightView look={knight.look} colours={knight.colours} view="portrait" size={34} /></span>
+          </span>
+        {:else if S.emoji}
           <span class="emo"><span>{S.emoji}</span></span>
         {:else if S.name}
           <div
@@ -552,7 +603,13 @@
     {/each}
   </div>
   <p class="hint">
-    {flying >= 0 ? 'Flying in…' : narrow ? 'Swipe for more worlds · tap one to fly in' : 'Tap a world to fly in'}
+    {outward
+      ? 'All the worlds'
+      : flying >= 0
+        ? 'Flying in…'
+        : narrow
+          ? 'Swipe for more worlds · tap one to fly in'
+          : 'Tap a world to fly in'}
   </p>
 </div>
 
@@ -774,6 +831,13 @@
   .spr .emo > span {
     display: inline-block;
     transform-origin: 17px 34px;
+  }
+  .spr .emo > .kn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    overflow: hidden;
+    vertical-align: top;
   }
   /* dimmed on the picture inside, not on the moving layer: drawn once, not an extra pass every frame */
   .spr.dim svg,

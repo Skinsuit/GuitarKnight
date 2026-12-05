@@ -14,6 +14,8 @@
     songs: Song[];
     /** Skills taught here that are due for review (the review stone glows). */
     due: number;
+    /** A line to show under the world's banner (the countdown to the Christmas Recital). */
+    note?: string;
   }
 </script>
 
@@ -37,6 +39,8 @@
   import Frostfjord from '../../ui/map/art/Frostfjord.svelte';
   import Castle from '../../ui/map/art/Castle.svelte';
   import Festival from '../../ui/map/art/Festival.svelte';
+  import KnightView from '../../ui/hero/KnightView.svelte';
+  import type { KnightColours, Look } from '../../rewards/knight';
 
   interface Props {
     regions: MapRegion[];
@@ -44,6 +48,9 @@
     current: string | null;
     avatar: string;
     color: string;
+    /** The player's knight, drawn as the avatar (instead of the emoji), with a tag under him. */
+    knight?: { look: Look; colours: KnightColours } | null;
+    tag?: string;
     /** Remembers where the avatar last stood, so it can walk from there. */
     walkKey: string;
     onlesson: (lessonId: string) => void;
@@ -53,14 +60,16 @@
     onreview: (unitId: string) => void;
     /** A unit to show first (the world just flown into from the atlas); default: where the avatar stands. */
     focus?: string | null;
-    /** Back to the atlas of all the worlds. */
-    onatlas?: () => void;
+    /** Back up to the atlas of all the worlds, from the world in view. */
+    onatlas?: (unitId: string) => void;
   }
   let {
     regions,
     current,
     avatar,
     color,
+    knight = null,
+    tag,
     walkKey,
     onlesson,
     onskip,
@@ -176,17 +185,35 @@
   // Animations only run in worlds on screen.
   let sections: HTMLElement[] = $state([]);
   let watcher = $state.raw<IntersectionObserver | null>(null);
+  // The zoom-out button floats over the map while it is on screen.
+  let mapEl = $state<HTMLElement | null>(null);
+  let onScreen = $state(false);
   onMount(() => {
-    if (typeof IntersectionObserver !== 'undefined')
+    let seen: IntersectionObserver | undefined;
+    if (typeof IntersectionObserver !== 'undefined') {
       watcher = new IntersectionObserver(
         (entries) => entries.forEach((e) => e.target.classList.toggle('paused', !e.isIntersecting)),
         { rootMargin: '200px' }
       );
+      seen = new IntersectionObserver(([e]) => (onScreen = e.isIntersecting));
+      if (mapEl) seen.observe(mapEl);
+    }
     return () => {
       watcher?.disconnect();
+      seen?.disconnect();
       clearInterval(walking);
     };
   });
+  /** The world in the middle of the screen (where the zoom-out flies up from). */
+  function inView(): string {
+    const mid = window.innerHeight / 2;
+    let best = 0;
+    sections.forEach((el, r) => {
+      const box = el?.getBoundingClientRect();
+      if (box && box.top <= mid) best = r;
+    });
+    return regions[best].unit.id;
+  }
   $effect(() => {
     const io = watcher;
     if (io) sections.forEach((section) => section && io.observe(section));
@@ -208,7 +235,7 @@
   const labelSize = $derived(narrow ? 14 : 17);
 </script>
 
-<div class="map" bind:clientWidth={width}>
+<div class="map" bind:clientWidth={width} bind:this={mapEl}>
   {#each regions as region, r (region.unit.id)}
     {@const layout = layouts[r]}
     {@const theme = MAP_THEMES[region.unit.world]}
@@ -229,10 +256,24 @@
             {region.state.covered}/{region.state.total}{#if region.state.passed}&nbsp;🛡️{/if}
           </span>
           {#if onatlas}
-            <button class="toatlas" aria-label="All worlds" title="All worlds" onclick={onatlas}>🏝️</button>
+            <button
+              class="toatlas"
+              aria-label="All worlds"
+              title="All worlds"
+              onclick={() => onatlas?.(region.unit.id)}
+            >
+              🏝️
+            </button>
           {/if}
         </div>
-        {#if region.state.reason === 'winter'}<p class="season">❄️ Open for the winter: carols for everyone!</p>{/if}
+        {#if region.state.reason === 'winter' || region.note}
+          <div class="pills">
+            {#if region.state.reason === 'winter'}<p class="season">
+                ❄️ Open for the winter: carols for everyone!
+              </p>{/if}
+            {#if region.note}<p class="season note">{region.note}</p>{/if}
+          </div>
+        {/if}
 
         <svg class="overlay" viewBox="0 0 {width} {layout.height}" {width} height={layout.height}>
           <path
@@ -457,10 +498,26 @@
       style="--c:{color}; transform: translate({avatarAt.x - 30}px, {avatarAt.y - 92}px)"
       aria-label="You are here"
     >
-      <span>{avatar}</span>
+      {#if knight}
+        <KnightView look={knight.look} colours={knight.colours} view="portrait" size={52} label={tag} />
+      {:else}
+        <span>{avatar}</span>
+      {/if}
+      {#if tag && knight}<small class="tag">{tag}</small>{/if}
     </div>
   {/if}
 </div>
+
+{#if onatlas}
+  <button
+    class="zoomout"
+    class:show={onScreen && !picked}
+    onclick={() => onatlas?.(inView())}
+    tabindex={onScreen ? 0 : -1}
+  >
+    🏝️ All worlds
+  </button>
+{/if}
 
 {#if picked}
   {@const p = picked}
@@ -584,11 +641,18 @@
     font-weight: 800;
     white-space: nowrap;
   }
-  .season {
+  .pills {
     position: absolute;
     top: 84px;
     left: 14px;
+    right: 14px;
     z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .season {
     margin: 0;
     padding: 6px 12px;
     border-radius: 999px;
@@ -684,6 +748,51 @@
   }
   .avatar span {
     display: block;
+  }
+  .avatar :global(svg) {
+    border-radius: 50%;
+  }
+  .tag {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translate(-50%, 6px);
+    white-space: nowrap;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #14161ce0;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .season.note {
+    background: #8e1b1be6;
+  }
+  /* the zoom-out: a big button that stays at the bottom of the screen while the map is in view */
+  .zoomout {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 15;
+    padding: 14px 20px;
+    border: 3px solid #fff;
+    border-radius: 999px;
+    background: #1d4e70;
+    color: #fff;
+    font-size: 1.15rem;
+    font-weight: 800;
+    box-shadow: 0 6px 16px #0009;
+    opacity: 0;
+    transform: translateY(20px);
+    pointer-events: none;
+    transition:
+      opacity 0.2s,
+      transform 0.2s;
+  }
+  .zoomout.show {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
   }
   @keyframes hop {
     to {

@@ -71,8 +71,8 @@
 
   {#if !anything}
     <p class="empty">
-      The shelves are waiting! Pass a world's checkpoint for a gold cup, open a song's <b>🏅 Practice room</b> to win a statue
-      of its character, and finish Quest lessons to build robots and rockets in the workshop.
+      The shelves are waiting! Pass a world's checkpoint for a gold cup, and open a song's <b>🏅 Practice room</b> to win
+      a statue of its character.
     </p>
   {/if}
 

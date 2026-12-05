@@ -25,7 +25,17 @@ function seed({ now }: { now: number }) {
     'guitarknight.save',
     JSON.stringify({
       version: 2,
-      profiles: [{ id: 1, name: 'Sam', color: '#e4572e', avatar: '🐉', minutes: 10, progress }]
+      profiles: [
+        {
+          id: 1,
+          name: 'Sam',
+          color: '#e4572e',
+          avatar: '🐉',
+          minutes: 10,
+          hero: { name: 'Sam', livery: '#c0392b', cape: '#173f73', hair: '#e0b860', skin: '#a26a42' },
+          progress
+        }
+      ]
     })
   );
 }
@@ -51,6 +61,23 @@ test('the quest opens on the atlas; tapping a world flies in to its part of the 
   await expect(page.locator('.views button.sel')).toContainText('Map');
   await tap(page, /All worlds/);
   await expect(page.locator('.atlas .island')).toHaveCount(9);
+  expect(errors).toEqual([]);
+});
+
+test('a big zoom-out button on the map flies back up to the atlas from the world in view', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openSam(page);
+  const zoom = page.locator('.zoomout');
+  await expect(zoom).toBeVisible();
+  await expect(zoom).toHaveText('🏝️ All worlds');
+  await page.locator('.region[data-world="frostfjord"]').scrollIntoViewIfNeeded();
+  await expect(zoom).toBeInViewport();
+  await zoom.click();
+  await expect(page.locator('.views button.sel')).toContainText('Worlds');
+  await expect(page.locator('.atlas .island')).toHaveCount(9);
+  await expect(page.locator('.atlas .hint')).toContainText(/Tap a world|Swipe/); // landed, labels back
+  await expect(page.locator('.atlas .wlabel', { hasText: 'Frostfjord' })).toBeInViewport();
+  await expect(zoom).toHaveCount(0); // only on the map
   expect(errors).toEqual([]);
 });
 

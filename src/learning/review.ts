@@ -186,7 +186,7 @@ export function practiceSteps(progress: Progress, map: SkillMap, ids: string[], 
     });
 }
 
-/** Records a finished warm-up. True the first time on a given day (that earns a build part). */
+/** Records a finished warm-up. True the first time on a given day. */
 export function finishReview(progress: Progress, now = Date.now()): boolean {
   if (!progress.review) progress.review = { n: 0, seen: {}, day: '' };
   const r = progress.review; // read back: Svelte's reactive copy

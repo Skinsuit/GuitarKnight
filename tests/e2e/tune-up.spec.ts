@@ -1,7 +1,7 @@
 // End-to-end: the tune-up kit — the grown-ups' tune-up card reads the lesson log (hard spots, a pace
 // worth trying), switching pace changes the lesson's targets, and the report copies as text.
 import { expect, test } from '@playwright/test';
-import { listView, tap, watchErrors } from './helpers';
+import { listView, tap, watchErrors, meetKnight } from './helpers';
 
 const NOW = Date.now();
 /** Sam has struggled through five Meadowvale lessons this week. */
@@ -64,6 +64,7 @@ test('the tune-up card suggests a gentler pace, which lowers the targets; the re
   // the lesson now aims lower: 26 clean changes a minute instead of 30
   await tap(page, /Players/);
   await page.getByText('Sam').first().click();
+  await meetKnight(page);
   await listView(page);
   await page.locator('.lesson', { hasText: 'C to G' }).getByRole('button', { name: 'Start' }).click();
   await page.locator('.stepper button').nth(1).click();

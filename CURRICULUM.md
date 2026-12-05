@@ -1,6 +1,8 @@
 # GuitarKnight Curriculum
 
-_8 worlds and the Christmas Recital: 9 units, 83 lessons (10–15 min each), each unit ending in a checkpoint. Nothing is locked: any lesson can be skipped, and passing a checkpoint completes the whole unit. Each finished lesson adds one part to the player's chosen build (robot, airplane, rocket, silly monster; 12 parts each)._
+_8 worlds and the Christmas Recital: 9 units, 83 lessons (10–15 min each), each unit ending in a checkpoint. Nothing is locked: any lesson can be skipped, and passing a checkpoint completes the whole unit._
+
+**The knight.** Each player names a knight, who starts as a peasant and earns his gear by skills: 25 items in 5 slots (head: finding single notes; body: chord changes; hands: strumming and picking; ride: keeping time; guitar: whole songs). An item is earned the first time its lesson's 🎸 on-your-own part is played clean at its tempo (marked 🛡️ below), and a checkpoint earns all of its unit's items. Each world's checkpoint also brings a new rank: Peasant → Stable boy → Page → Sword-apprentice → Armor-apprentice → Squire → Knight → Master of Horse → Champion.
 
 **One new thing per lesson, always in the same pattern:** 👀 watch and listen → 🤝 play with help (the app plays along) → 🎸 play on your own → 🎵 use it straight away in a real song. Some lessons add 🔀 mix it up (the new chord with an older one) or 👂 by ear (the Echo game). Song lessons loop the song’s two hardest bars before the whole song and a performance.
 
@@ -33,6 +35,8 @@ _New skills: All downs strum, Are You Sleeping (Frère Jacques) ★_
 
 ### 1.2 C to G
 _New skills: C ↔ G change, Mary Had a Little Lamb ★_
+
+🛡️ Earns the knight's wool cloak (body, level 1)
 
 - 👀 Chord changes: C ↔ G every 4 beats @ 50 — 🎯 Copy the G picture. Lift all your fingers together and land them as one shape.
 - 🤝 Chord changes: C ↔ G every 4 beats @ 60 — 🎯 Strum once on beat 1 with the app, then get ready for the next chord.
@@ -68,6 +72,8 @@ _New skills: C ↔ D change, Good King Wenceslas ★_
 ### 1.6 Count in three
 _New skills: Waltz strum, Down in the Valley ★_
 
+🛡️ Earns the knight's leather boots (ride, level 1)
+
 - 👀 Strum: Waltz on G @ 60 BPM (3/4) — 🎯 Some songs have three beats in a bar. Lean on the first: ONE two three, ONE two three. That is a waltz.
 - 🤝 Strum: Waltz on G @ 60 BPM (3/4) — 🎯 Strum along with the app. Keep your hand swinging, even when it misses the strings.
 - 🎸 Strum: Waltz on G @ 80 BPM (3/4) — 🎯 Just the click: 8 bars without stopping. Try 🎤 Check my timing!
@@ -75,6 +81,8 @@ _New skills: Waltz strum, Down in the Valley ★_
 
 ### 1.7 Happy Birthday
 _New skills: Happy Birthday to You ★_
+
+🛡️ Earns the knight's cigar-box guitar (guitar, level 1)
 
 - 👀 Song: Happy Birthday to You (chords) @ 75 — 🎯 G, D and C in three-four time. It starts before beat 1 — listen for the pickup!
 - 🤝 Chord changes: G ↔ D every 2 beats @ 65 — 🎯 This change comes up 8 times in the song.
@@ -104,6 +112,8 @@ _New skills: Down-up strum, Skip to My Lou ★_
 ### 2.2 The Folk strum
 _New skills: Folk strum_
 
+🛡️ Earns the knight's wooden shield (hands, level 1)
+
 - 👀 Strum: Folk on C @ 60 BPM — 🎯 Down, down-up, down, down-up. Your hand keeps swinging; on beats 1 and 3 it just misses the strings on the way up.
 - 🤝 Strum: Folk on C @ 60 BPM — 🎯 Strum along with the app. Keep your hand swinging, even when it misses the strings.
 - 🎸 Strum: Folk on C @ 75 BPM — 🎯 Just the click: 8 bars without stopping. Try 🎤 Check my timing!
@@ -111,6 +121,8 @@ _New skills: Folk strum_
 
 ### 2.3 Em to G
 _New skills: Em ↔ G change, Auld Lang Syne ★_
+
+🛡️ Earns the knight's leather jerkin (body, level 2)
 
 - 👀 Chord changes: Em ↔ G every 4 beats @ 50 — 🎯 Em is the easiest chord of all: just two fingers. Keep your hand loose and land all three G fingers together.
 - 🤝 Chord changes: Em ↔ G every 4 beats @ 60 — 🎯 Strum once on beat 1 with the app, then get ready for the next chord.
@@ -184,6 +196,8 @@ _Reading tunes, one string at a time, and echo games for your ears._
 ### 3.1 Notes on the G and B strings
 _New skills: Hot Cross Buns (melody), Notes on the G string, Notes on the B string, Echo: open strings_
 
+🛡️ Earns the knight's leather hood (head, level 1)
+
 - Tip — Notes on the staff: Each note sits on a line or in a space. Higher on the staff = higher sound. The open G string sits on the 2nd line from the bottom; the open B string on the middle line.
 - 👀 Song: Hot Cross Buns (melody) @ 70 — 🎯 Three notes: B is the open B string, A is the G string at fret 2, G is the open G string. Listen and hum first.
 - 🤝 Song: Hot Cross Buns (melody) @ 60 — 🎯 The band plays the tune too, so you can hear if you match.
@@ -209,6 +223,8 @@ _New skills: Minuet in G (melody), Notes on the high E string, Echo: the high E 
 ### 3.4 Two strings at once
 _New skills: Happy Birthday to You (melody), Echo: two strings_
 
+🛡️ Earns the knight's lantern (hands, level 2)
+
 - 👀 Song: Happy Birthday to You (melody) @ 75 — 🎯 C is the B string at fret 1, D is the B string at fret 3. Watch for the big jump up in the third line.
 - 🤝 Song: Happy Birthday to You (melody) @ 65 — 🎯 The band plays the tune too, so you can hear if you match.
 - 🎸 Song: Happy Birthday to You (melody) @ 75 — 🎯 Now the tune is all yours. Try 🎤 Check my notes!
@@ -232,6 +248,8 @@ _New skills: Mary Had a Little Lamb (melody)_
 
 ### 3.7 The low E string
 _New skills: Ode to Joy (melody), Notes on the low E string, Echo: the C major scale_
+
+🛡️ Earns the knight's chainmail hood (head, level 2)
 
 - 👀 Song: Ode to Joy (melody) @ 75 — 🎯 The low G is the low E string at fret 3: the bottom note of your G chord. The tune walks up and down step by step.
 - 🤝 Song: Ode to Joy (melody) @ 65 — 🎯 The band plays the tune too, so you can hear if you match.
@@ -274,6 +292,8 @@ _New skills: C ↔ Dm change, What Shall We Do with the Drunken Sailor ★_
 ### 4.3 Am to E
 _New skills: Am ↔ E change, Greensleeves ★_
 
+🛡️ Earns the knight's chainmail (body, level 3)
+
 - 👀 Chord changes: Am ↔ E every 4 beats @ 50 — 🎯 E is the Am shape moved over one string, towards the ceiling. Keep the shape and slide it across!
 - 🤝 Chord changes: Am ↔ E every 3 beats @ 60 — 🎯 Strum once on beat 1 with the app, then get ready for the next chord.
 - 🎸 Chord changes: Am ↔ E every 3 beats @ 60 — 🎯 Just the click now. Change on beat 1: lift your fingers together, land them together.
@@ -281,6 +301,8 @@ _New skills: Am ↔ E change, Greensleeves ★_
 
 ### 4.4 Half time
 _New skills: Half time strum, Largo (Going Home) ★_
+
+🛡️ Earns the knight's pony (ride, level 2)
 
 - 👀 Strum: Half time on Am @ 60 BPM — 🎯 One strum on beats 1 and 3, and let each one ring for two beats. Slow songs need room to breathe.
 - 🤝 Strum: Half time on Am @ 60 BPM — 🎯 Strum along with the app. Keep your hand swinging, even when it misses the strings.
@@ -304,6 +326,8 @@ _New skills: Arpeggio 3/4 strum, House of the Rising Sun ★_
 
 ### 4.7 House of the Rising Sun
 _New skills: D ↔ F change_
+
+🛡️ Earns the knight's acoustic guitar (guitar, level 2)
 
 - 👀 Song: House of the Rising Sun (chords) @ 60 — 🎯 Five chords, all picked. The tricky bit is D to F: F can be easy or small (Barre switch).
 - 🤝 Chord changes: C ↔ D every 3 beats @ 50 — 🎯 This change comes up 4 times in the song.
@@ -382,6 +406,8 @@ _New skills: A5 ↔ E5 change, Knight Riff ★_
 ### 5.5 Palm muting
 _New skills: Palm-mute chug strum_
 
+🛡️ Earns the knight's sword and dragon-scale shield (hands, level 3)
+
 - 👀 Strum: Palm-mute chug on E5 @ 60 BPM — 🎯 Rest the edge of your strumming hand on the strings, right by the bridge, and chug. It should sound tight and crunchy, not ringing.
 - 🤝 Strum: Palm-mute chug on E5 @ 60 BPM — 🎯 Strum along with the app. Keep your hand swinging, even when it misses the strings.
 - 🎸 Strum: Palm-mute chug on E5 @ 80 BPM — 🎯 Just the click: 8 bars without stopping. Try 🎤 Check my timing!
@@ -390,12 +416,16 @@ _New skills: Palm-mute chug strum_
 ### 5.6 Finger gym: three strings
 _New skills: Barre gym: 3 strings at fret 5_
 
+🛡️ Earns the knight's nasal helm (head, level 3)
+
 - 👀 Tip — How: 3 strings at fret 5: One more string: your 1st finger flat across the top three strings at fret 5. Roll it a little onto its bony side.
 - 🤝 Finger gym: one finger across 3 strings at fret 5 — ring check, then squeeze & rest — 🎯 Make every string ring, one at a time. Then 3 squeezes.
 - 🎸 Finger gym: one finger across 3 strings at fret 5 — ring check, then squeeze & rest — 🎯 Every squeeze. Stop if your hand gets sore: strength grows a little each day.
 
 ### 5.7 The shuffle
 _New skills: Shuffle strum, Twelve-Bar Shuffle ★_
+
+🛡️ Earns the knight's warhorse (ride, level 3)
 
 - 👀 Strum: Shuffle on A7 @ 60 BPM — 🎯 Long-short, long-short: say “hump-ty dump-ty” as you strum. That bounce is the swing of the blues.
 - 🤝 Strum: Shuffle on A7 @ 60 BPM — 🎯 Strum along with the app. Keep your hand swinging, even when it misses the strings.
@@ -495,6 +525,8 @@ _New skills: C ↔ C/B change, Moat Walk ★_
 ### 6.7 Boom-chick
 _New skills: Boom-chick strum, Hark! The Herald Angels Sing ★★★_
 
+🛡️ Earns the knight's golden spurs (ride, level 4)
+
 - 👀 Strum: Boom-chick on G @ 60 BPM — 🎯 Pick just the bass note on beats 1 and 3 (“boom”), strum on 2 and 4 (“chick”). Boom-chick, boom-chick: the sound of hymns and country songs.
 - 🤝 Strum: Boom-chick on G @ 60 BPM — 🎯 Strum along with the app. Keep your hand swinging, even when it misses the strings.
 - 🎸 Strum: Boom-chick on G @ 70 BPM — 🎯 Just the click: 8 bars without stopping. Try 🎤 Check my timing!
@@ -503,6 +535,8 @@ _New skills: Boom-chick strum, Hark! The Herald Angels Sing ★★★_
 ### 6.8 The chuck
 _New skills: Chuck strum, Will the Circle Be Unbroken ★★_
 
+🛡️ Earns the knight's banner with his own crest (hands, level 4)
+
 - 👀 Strum: Chuck on G @ 60 BPM — 🎯 X means: slap the strings with your palm for a drum-like “chk” on beats 2 and 4.
 - 🤝 Strum: Chuck on G @ 60 BPM — 🎯 Strum along with the app. Keep your hand swinging, even when it misses the strings.
 - 🎸 Strum: Chuck on G @ 80 BPM — 🎯 Just the click: 8 bars without stopping. Try 🎤 Check my timing!
@@ -510,6 +544,8 @@ _New skills: Chuck strum, Will the Circle Be Unbroken ★★_
 
 ### 6.9 Angels: shepherds' colours
 _New skills: Angels We Have Heard on High ★★★_
+
+🛡️ Earns the knight's acoustic painted with his crest (guitar, level 3)
 
 - 👀 Song: Angels We Have Heard on High ★★★ (chords) @ 65 — 🎯 The Gloria with Em and Am, and the pop strum. Ready for the recital festival next!
 - 🤝 Chord changes: Em ↔ D7 every 2 beats @ 55 — 🎯 This change comes up 2 times in the song.
@@ -520,6 +556,8 @@ _New skills: Angels We Have Heard on High ★★★_
 
 ### 6.10 Finger gym: four strings
 _New skills: Barre gym: 4 strings at fret 5_
+
+🛡️ Earns the knight's great helm (head, level 4)
 
 - 👀 Tip — How: 4 strings at fret 5: Your 1st finger across the top four strings at fret 5. This is the small barre in Bm and F, but higher up where it is easier.
 - 🤝 Finger gym: one finger across 4 strings at fret 5 — ring check, then squeeze & rest — 🎯 Make every string ring, one at a time. Then 3 squeezes.
@@ -600,6 +638,8 @@ _New skills: Hark! The Herald Angels Sing ★★★★, Angels We Have Heard on 
 ### F.9 Dress rehearsal
 _New skills: Hark! The Herald Angels Sing ★★★★★, Angels We Have Heard on High ★★★★★_
 
+🛡️ Earns the knight's shining lute-guitar (guitar, level 4)
+
 - Tip — On stage: Walk on, sit, check your tuning. Look at your partner, count "1, 2, 3, 4" together, and start. If you slip: keep the beat and jump back in. At the end: hold the last chord, then smile and bow. Practise the bow too!
 - Tune up
 - Song: Hark! The Herald Angels Sing ★★★★★ (chords, performance) @ 95 — 🎯 Intro and two verses, no stopping.
@@ -617,6 +657,8 @@ _Winter carols, from Jingle Bells to Silent Night picked with your fingers._
 
 ### 7.1 G to G7
 _New skills: G ↔ G7 change, Jingle Bells ★_
+
+🛡️ Earns the knight's brigandine with fur-lined cape (body, level 4)
 
 - 👀 Chord changes: G ↔ G7 every 4 beats @ 50 — 🎯 G7 is G with one finger moved: copy the picture. G7 wants to move on to C.
 - 🤝 Chord changes: G ↔ G7 every 4 beats @ 60 — 🎯 Strum once on beat 1 with the app, then get ready for the next chord.
@@ -663,6 +705,8 @@ _New skills: F ↔ G7 change, Joy to the World ★_
 ### 7.6 Silent Night, fingerpicked
 _New skills: C7 ↔ F change, Silent Night ★★_
 
+🛡️ Earns the knight's plate gauntlets (hands, level 5)
+
 - 👀 Song: Silent Night ★★ (chords) @ 65 — 🎯 A calm carol, picked one string at a time like a music box. Let every note ring.
 - 🤝 Chord changes: F ↔ C every 3 beats @ 55 — 🎯 This change comes up 3 times in the song.
 - 🤝 Chord changes: C7 ↔ F every 3 beats @ 55 — 🎯 This change comes up 1 time in the song.
@@ -700,6 +744,8 @@ _New skills: Good King Wenceslas (melody)_
 
 ### 7.10 Finger gym: five strings
 _New skills: Barre gym: 5 strings at fret 5_
+
+🛡️ Earns the knight's plumed armet (head, level 5)
 
 - 👀 Tip — How: 5 strings at fret 5: Five strings at fret 5: everything except the low E string. Keep your thumb low behind the neck and pull back gently with your arm, not just your fingers.
 - 🤝 Finger gym: one finger across 5 strings at fret 5 — ring check, then squeeze & rest — 🎯 Make every string ring, one at a time. Then 3 squeezes.
@@ -775,6 +821,8 @@ _New skills: Barre gym: 6 strings at fret 3_
 ### 8.8 The big F
 _New skills: Barre gym: 6 strings at fret 1, When the Saints Go Marching In ★★_
 
+🛡️ Earns the knight's full plate armour (body, level 5)
+
 - 👀 Tip — How: 6 strings at fret 1: The full F: your 1st finger across all six strings at fret 1, with the E shape on top. Set the Barre switch to Full. Take your time: this is the top of the ladder.
 - 🤝 Finger gym: one finger across 6 strings at fret 1 — ring check, then squeeze & rest — 🎯 Make every string ring, one at a time. Then 3 squeezes.
 - 🎸 Finger gym: one finger across 6 strings at fret 1 — ring check, then squeeze & rest — 🎯 Every squeeze. Stop if your hand gets sore: strength grows a little each day.
@@ -782,6 +830,8 @@ _New skills: Barre gym: 6 strings at fret 1, When the Saints Go Marching In ★�
 
 ### 8.9 Castle Climb: the barre tower
 _New skills: Castle Climb ★★★_
+
+🛡️ Earns the knight's flying dragon (ride, level 5)
 
 - 👀 Song: Castle Climb ★★★ (chords) @ 65 — 🎯 The same climb, with full barre chords all the way up. You made it to the top of the castle!
 - 🤝 Chord changes: C ↔ G (full barre) every 4 beats @ 55 — 🎯 This change comes up 4 times in the song.
@@ -792,6 +842,8 @@ _New skills: Castle Climb ★★★_
 
 ### 8.10 Canon in D, with the bass line
 _New skills: A/C# ↔ Bm change, F#m/A ↔ G change, Canon in D ★★_
+
+🛡️ Earns the knight's gold-and-silver magic lute-guitar (guitar, level 5)
 
 - 👀 Song: Canon in D ★★ (chords) @ 60 — 🎯 Slash chords make the bass walk down: D, A/C♯, Bm, F♯m/A… Listen to the bass.
 - 🤝 Chord changes: A/C# ↔ Bm every 4 beats @ 50 — 🎯 This change comes up 4 times in the song.
