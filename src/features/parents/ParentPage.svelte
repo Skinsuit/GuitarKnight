@@ -17,6 +17,9 @@
   import { KIND_LABEL, type SkillKind } from '../../learning/skills';
   import { STATUS_LABEL, type SkillStatus } from '../../learning/skillState';
   import type { Profile } from '../../storage/saveData';
+  import { VERSION } from '../../app/version';
+  import { HERO_KINDS, PROFESSIONS } from '../../rewards/heroes';
+  import { heroKindOf, heroProgress, lessonsDoneByAnyHero, rankIndex } from '../../rewards/knight';
   import MinutesChart from '../../ui/MinutesChart.svelte';
   import Sparkline from '../../ui/Sparkline.svelte';
 
@@ -31,7 +34,22 @@
   ];
   const player = $derived(profiles[Math.min(chosen, profiles.length - 1)]);
   const report = $derived(playerReport(player.progress, skillOf));
-  const lessonsDone = $derived(ALL_LESSONS.filter((l) => player.progress?.lessons[l.id] === 'done').length);
+  // Lessons count for the player whichever hero played them; each hero has his own rank.
+  const lessonsDone = $derived.by(() => {
+    const done = player.progress ? lessonsDoneByAnyHero(player.progress) : new Set<string>();
+    return ALL_LESSONS.filter((l) => done.has(l.id)).length;
+  });
+  /** "Rock star (Lead guitarist), knight waiting (Squire)". */
+  const heroLine = $derived.by(() => {
+    if (!player.hero) return null;
+    const active = heroKindOf(player);
+    const rankOf = (k: (typeof PROFESSIONS)[number]) => HERO_KINDS[k].ranks[rankIndex(UNITS, heroProgress(player, k))];
+    const waiting = PROFESSIONS.filter((k) => k !== active && player.progress?.heroes?.[k]);
+    return [
+      `hero: ${HERO_KINDS[active].name.toLowerCase()} (${rankOf(active)})`,
+      ...waiting.map((k) => `${HERO_KINDS[k].name.toLowerCase()} waiting (${rankOf(k)})`)
+    ].join(', ');
+  });
   const startedAt = $derived.by(() => {
     const id = player.progress?.placement?.lesson;
     return id ? ALL_LESSONS.find((l) => l.id === id)?.title : null;
@@ -63,6 +81,10 @@
     if (id.startsWith('checkpoint:')) {
       const unit = UNITS.find((u) => u.id === id.slice('checkpoint:'.length));
       return `🏆 ${unit?.title ?? id} checkpoint`;
+    }
+    if (id.startsWith('replay:')) {
+      const lesson = ALL_LESSONS.find((l) => l.id === id.slice('replay:'.length));
+      return `⚡ ${lesson ? `${lesson.unit.title}: ${lesson.title}` : title} (quick replay)`;
     }
     if (id.startsWith('room:')) {
       const songId = id.slice('room:'.length).split('/')[0];
@@ -312,15 +334,24 @@
   <p class="facts">
     {[
       `${lessonsDone} of ${ALL_LESSONS.length} quest lessons done`,
+      heroLine,
       startedAt && `placement check: started at “${startedAt}”`,
       report.chords.length && `chords practiced: ${report.chords.join(', ')}`
     ]
       .filter(Boolean)
       .join(' · ')}
   </p>
+  <p class="version">GuitarKnight · {VERSION}</p>
 </div>
 
 <style>
+  .version {
+    text-align: center;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    opacity: 0.5;
+    margin: 0;
+  }
   .page {
     display: flex;
     flex-direction: column;

@@ -49,3 +49,14 @@ export async function howWasIt(
   if (lost) await page.locator('.feel .lost').click();
   await page.locator('.feel .rate button', { hasText: answer }).click();
 }
+
+/** Plays the open lesson to its end: watches, then rates each part clean (or `alone` for "On your own"). */
+export async function playThrough(page: Page, alone: 2 | 3 = 3) {
+  while (!(await page.locator('.feel').count())) {
+    if (await page.locator('.rate').count()) {
+      // the lesson pattern strip, or (a quick replay has one part, so no strip) the current step
+      const part = (await page.locator('.pattern .part.on, .stepper button.cur').first().textContent()) ?? '';
+      await page.locator(`.rate .r${part.includes('On your own') ? alone : 3}`).click();
+    } else await page.locator('.foot .nail').click();
+  }
+}

@@ -16,12 +16,12 @@ Code is arranged in layers. A layer may use the layers below it, never the ones 
 ```
 features/   screens: quest map, lessons, practice tools, songs, editor, trophies, players, placement, grown-ups
 ui/         shared drawing pieces: staff notation, chord boxes, reward figures, the barre switch, small charts,
-            the knight and his screens (ui/hero), the world map's layout and scenery (ui/map), the 3D
+            the heroes and their screens (ui/hero), the world map's layout and scenery (ui/map), the 3D
             stage, toys and trophies (ui/three)
 content/    the course, the built-in songs and the course's skill map, as data
 learning/   the learning engine: skills, ratings, reviews, adaptive tempo, placement, mic-check scoring,
             the grown-ups' report; plus song workouts and practice-room challenges
-rewards/    the knight's gear and ranks; the song characters (Herald, Angel, ...) and older builds
+rewards/    the heroes' gear and ranks; the song characters (Herald, Angel, ...) and older builds
 audio/      the synthesiser, the song player (backing band), microphone listening
 storage/    the save file and its upgrades; the player's own songs
 music/      pure music logic: notes, chords, the song format, levels, tab — no screens, no sound
@@ -59,7 +59,7 @@ be unit-tested thoroughly.
 | Change a world's scenery or colors  | `src/ui/map/art/<World>.svelte`; path colors and bosses `src/ui/map/themes.ts`   |
 | Change song sorting and filters     | `src/learning/songLibrary.ts`, shown in `src/features/songs/Songs.svelte`        |
 | Change the placement check          | `src/learning/placement.ts` (deciding), `src/features/placement/`                |
-| Change the knight's gear or ranks   | `src/rewards/knight.ts` (which lesson earns what); his picture `src/ui/hero/`    |
+| Change a hero's gear or ranks       | `src/rewards/knight.ts` (lessons), `heroes.ts` (names); pictures `src/ui/hero/`  |
 | Change the recital date             | `src/learning/countdown.ts` (`RECITAL_DATE`)                                     |
 | Change the microphone checks        | `src/learning/micChecks.ts` (scoring), `src/audio/onsets.ts`, `micListener.ts`   |
 | Change the grown-ups' page          | `src/learning/report.ts` (the numbers), `src/features/parents/`                  |
@@ -171,11 +171,14 @@ stood in `sessionStorage`). The Christmas Recital's banner shows the days left u
 to do. The Quest tab's views are 🏝️ Worlds (the atlas), 🗺️ Map and 📜 List (the same quest as a plain
 list).
 
-### The knight
+### The heroes
 
-Each player has a knight (`rewards/knight.ts`, pure and tested), named and colored the first time
-the Quest tab opens (`ui/hero/HeroSetup.svelte`). He starts as a peasant with a patched tunic and a
-stick-and-string guitar, and earns everything by skills:
+Each player has a hero, picked, named and colored the first time the Quest tab opens
+(`ui/hero/HeroSetup.svelte`): the knight, the rock star, the civilian pilot, the naval aviator or the
+Roman legionary (`rewards/heroes.ts`: their item and rank names, homes and how each is called, such as
+"Sir Leo", "Captain Leo" or Leo "Strum"). They share everything else (`rewards/knight.ts`, pure and
+tested). The knight starts as a peasant with a patched tunic and a stick-and-string guitar, and every
+hero earns everything by skills:
 
 - **Gear**: 25 items in five slots (head, body, hands, ride, guitar), five a slot, each earned by one
   lesson the first time its 🎸 on-your-own part is played clean at its tempo (`soloPassed`, from the
@@ -185,13 +188,30 @@ stick-and-string guitar, and earns everything by skills:
 - **Ranks**: nine, from Peasant to Champion, one for each world cleared (checkpoint passed, or every
   lesson done or known). The Christmas Recital gives gear but no rank.
 
-`ui/hero/KnightView.svelte` draws him as an SVG paper doll: one layer per slot, the highest item in
-each, with his mount behind him. It also draws a single item (cropped to it), or its silhouette for
-one still to earn, and a head-and-shoulders portrait for the map and atlas. The Quest screen's hero
-card shows him with his rank, gear count, the next rank and the next three items with the lessons that
-earn them; the armory (`ui/hero/Armory.svelte`) shows all 25. The reward screen after a lesson or
-checkpoint shows what it brought, or the item still waiting when the on-your-own part had slips. The
-other heroes in the plan (rock star, pilots, legionary) will use the same slots, lessons and ranks.
+`ui/hero/Hero.svelte` draws any hero as an SVG paper doll in the same 240 × 240 frame: one layer per
+slot, with his ride beside him, and his rank badge, which he wears whatever else he has on. The knight
+is a Svelte component (`KnightView.svelte`); the other four are SVG markup strings (`heroArt.ts`,
+ported from the Lance hero gallery and kept out of Prettier, one layer per line), shown with one
+`{@html}`. Each also draws a single item (cropped to it: `heroBoxes.ts`, measured by
+`node scripts/heroBoxes.mjs` after a drawing changes), or its silhouette for one still to earn, a
+picture without his ride (standing), and a head-and-shoulders portrait for the map and atlas. Only the
+patterns and gradients a picture uses are drawn (the armory shows 31 at once). The call sign is the
+only text from a player that reaches the markup, and it is escaped.
+
+The Quest screen's hero card shows him with his rank, gear count, the next rank and the next three
+items with the lessons that earn them. The armory (`ui/hero/Armory.svelte`) shows all 25 and what he
+started with, and is where he **dresses up**: any item he has earned can be worn instead of his best
+(`progress.wear`, `wornLook`); new gear goes on by itself and "Wear my best" puts everything back. The
+reward screen after a lesson or checkpoint shows what it brought, or the item still waiting when the
+on-your-own part had slips; the naval aviator is asked for his call sign when he gets his wings.
+
+**Switching heroes.** Each hero keeps his own quest: lessons, checkpoints, gear and what he wears
+(`HERO_FIELDS`). The active hero's live in the progress record itself, so nothing else needs to know
+about heroes; the others wait in `progress.heroes` (`switchHero`, `heroProgress`). Skills, reviews, the
+lesson log and the grown-ups' page belong to the player and carry over, so a new hero's lessons whose
+skills are already learned run as **quick replays**: only the on-your-own part, logged as
+`replay:<lesson>`, still earning the item, and counting as a review. The trophy hall becomes the active
+hero's home (castle hall, green room, hangar, ready room or barracks), in his colors.
 
 A **checkpoint** passes only when every part is rated clean at its own tempo; otherwise the player sees
 "not yet" and what to practice. When the course is rewritten, `placeFromSkills` carries players'
@@ -319,8 +339,8 @@ steady even when the screen is busy. All sound goes through one shared `AudioCon
 `SkillRecord`, `LessonLogEntry`) and stores it as `{ version, profiles }`. When the shape of existing
 data changes, bump `SAVE_VERSION` and add a step to `MIGRATIONS`; `loadProfiles` upgrades older saves
 automatically. The very first format is still read and upgraded, and left in place as a backup. A new
-optional field needs no version bump: `skills`, `days` (minutes per day), `placement`, `log` and
-`pace` were added that way, and a player who finished lessons before skills existed gets their skills
+optional field needs no version bump: `skills`, `days` (minutes per day), `placement`, `log`, `pace`,
+`wear` and `heroes` were added that way (version 3, Lance I, only made the existing hero a knight), and a player who finished lessons before skills existed gets their skills
 seeded from those lessons (`seedFromLessons`).
 
 Svelte's reactive state wraps the profiles, and `App.svelte` saves after every change.

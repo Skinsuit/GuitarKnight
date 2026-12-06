@@ -4,6 +4,7 @@ import { parseChordName, BARRE_LABEL } from '../music/chords';
 import { arrangement, levelCount, stars } from '../music/songFormat';
 import { CHARACTERS } from '../rewards/characters';
 import { KNIGHT_GEAR, KNIGHT_RANKS, SLOTS, itemFor } from '../rewards/knight';
+import { HERO_KINDS, PROFESSIONS } from '../rewards/heroes';
 import { ALL_LESSONS, UNITS, WORLDS, WORLD_ORDER, type Step } from './curriculum';
 import { library } from './songs';
 import { SKILL_MAP } from './skillMap';
@@ -58,6 +59,12 @@ export function buildCurriculumDoc(): string {
     `_${WORLD_ORDER.filter((w) => w !== 'bonus').length} worlds and the Christmas Recital: ${UNITS.length} units, ${ALL_LESSONS.length} lessons (10–15 min each), each unit ending in a checkpoint. Nothing is locked: any lesson can be skipped, and passing a checkpoint completes the whole unit._`,
     '',
     `**The knight.** Each player names a knight, who starts as a ${KNIGHT_RANKS[0].title.toLowerCase()} and earns his gear by skills: ${KNIGHT_GEAR.length} items in ${SLOTS.length} slots (${SLOTS.map((s) => `${s.name.toLowerCase()}: ${s.skill}`).join('; ')}). An item is earned the first time its lesson's 🎸 on-your-own part is played clean at its tempo (marked 🛡️ below), and a checkpoint earns all of its unit's items. Each world's checkpoint also brings a new rank: ${KNIGHT_RANKS.map((r) => r.title).join(' → ')}.`,
+    '',
+    `**Five heroes.** Instead of the knight a player can be ${PROFESSIONS.slice(1)
+      .map((k) => `a ${HERO_KINDS[k].name.toLowerCase()} (${HERO_KINDS[k].ranks[0]} → ${HERO_KINDS[k].ranks[8]})`)
+      .join(
+        ', '
+      )}: the same lessons earn their own gear in the same slots. Each hero keeps his own quest, gear and rank, so a player can switch and come back; skills belong to the player, so a lesson whose skills are already learned runs as a quick replay (only its 🎸 on-your-own part), which also counts as a review. The gear named below is the knight's.`,
     '',
     '**One new thing per lesson, always in the same pattern:** 👀 watch and listen → 🤝 play with help (the app plays along) → 🎸 play on your own → 🎵 use it straight away in a real song. Some lessons add 🔀 mix it up (the new chord with an older one) or 👂 by ear (the Echo game). Song lessons loop the song’s two hardest bars before the whole song and a performance.',
     '',

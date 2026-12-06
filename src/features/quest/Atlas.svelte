@@ -28,8 +28,8 @@
   import { judgeAtlasFlight } from '../../ui/three/stage';
   import { WORLDS } from '../../content/curriculum';
   import type { MapRegion } from './WorldMap.svelte';
-  import KnightView from '../../ui/hero/KnightView.svelte';
-  import type { KnightColors, Look } from '../../rewards/knight';
+  import Hero from '../../ui/hero/Hero.svelte';
+  import type { HeroLook } from '../../rewards/knight';
 
   interface Props {
     regions: MapRegion[];
@@ -37,8 +37,8 @@
     current: string | null;
     avatar: string;
     color: string;
-    /** The player's knight, drawn as the avatar instead of the emoji. */
-    knight?: { look: Look; colors: KnightColors } | null;
+    /** The player's hero, drawn as the avatar instead of the emoji. */
+    knight?: HeroLook | null;
     /** A world just left on its map: the atlas starts over it and flies out to show every world. */
     from?: string | null;
     /** Flat, with no animation (slow devices). */
@@ -568,7 +568,17 @@
       >
         {#if S.emoji && S.cls === 'me' && knight}
           <span class="emo">
-            <span class="kn"><KnightView look={knight.look} colors={knight.colors} view="portrait" size={34} /></span>
+            <span class="kn">
+              <Hero
+                kind={knight.kind}
+                look={knight.look}
+                colors={knight.colors}
+                rank={knight.rank}
+                callSign={knight.callSign}
+                view="portrait"
+                size={34}
+              />
+            </span>
           </span>
         {:else if S.emoji}
           <span class="emo"><span>{S.emoji}</span></span>

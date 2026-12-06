@@ -4,6 +4,8 @@ _8 worlds and the Christmas Recital: 9 units, 83 lessons (10–15 min each), eac
 
 **The knight.** Each player names a knight, who starts as a peasant and earns his gear by skills: 25 items in 5 slots (head: finding single notes; body: chord changes; hands: strumming and picking; ride: keeping time; guitar: whole songs). An item is earned the first time its lesson's 🎸 on-your-own part is played clean at its tempo (marked 🛡️ below), and a checkpoint earns all of its unit's items. Each world's checkpoint also brings a new rank: Peasant → Stable boy → Page → Sword-apprentice → Armor-apprentice → Squire → Knight → Master of Horse → Champion.
 
+**Five heroes.** Instead of the knight a player can be a rock star (Busker → Rock Legend), a civilian pilot (Hangar helper → Captain), a naval aviator (Cadet → Admiral), a roman legionary (Recruit → General): the same lessons earn their own gear in the same slots. Each hero keeps his own quest, gear and rank, so a player can switch and come back; skills belong to the player, so a lesson whose skills are already learned runs as a quick replay (only its 🎸 on-your-own part), which also counts as a review. The gear named below is the knight's.
+
 **One new thing per lesson, always in the same pattern:** 👀 watch and listen → 🤝 play with help (the app plays along) → 🎸 play on your own → 🎵 use it straight away in a real song. Some lessons add 🔀 mix it up (the new chord with an older one) or 👂 by ear (the Echo game). Song lessons loop the song’s two hardest bars before the whole song and a performance.
 
 **Checkpoints** test the skills for real: every part must be rated clean at the tempo shown.

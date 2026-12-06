@@ -1,8 +1,8 @@
 <script lang="ts">
-  // The Quest tab: the player's knight (ui/hero, rewards/knight.ts), today's plan, the countdown to the
+  // The Quest tab: the player's hero (ui/hero, rewards/knight.ts and heroes.ts), today's plan, the countdown to the
   // Christmas Recital, the quest itself — drawn as the atlas of worlds (Atlas.svelte), one world's
   // illustrated map (WorldMap.svelte), or a plain list — and the screens it opens: lessons, checkpoints,
-  // the warm-up, a world's review, side quests (a song's practice room), placement, the knight's armory,
+  // the warm-up, a world's review, side quests (a song's practice room), placement, the hero's armory,
   // and the reward screen after each, with the gear and rank they brought. Which worlds are open, and
   // what is up next: learning/questProgress.ts.
   import { tick, untrack } from 'svelte';
@@ -27,22 +27,24 @@
   import { SKILL_MAP } from '../../content/skillMap';
   import BarreSwitch from '../../ui/BarreSwitch.svelte';
   import {
-    KNIGHT_RANKS,
     earnGear,
     earnedItems,
     gains,
+    heroKindOf,
     itemFor,
-    knightName,
-    lookOf,
     rankIndex,
     seedGear,
     soloPassed,
+    soloSteps,
+    wornLook,
     type GearItem,
+    type HeroLook,
     type Rank
   } from '../../rewards/knight';
+  import { CALL_SIGN_MAX, CALL_SIGN_RANK, HERO_KINDS, cleanCallSign, heroTitle } from '../../rewards/heroes';
   import { recitalCountdown } from '../../learning/countdown';
   import { emptyProgress, type Profile } from '../../storage/saveData';
-  import KnightView from '../../ui/hero/KnightView.svelte';
+  import Hero from '../../ui/hero/Hero.svelte';
   import HeroCard from '../../ui/hero/HeroCard.svelte';
   import HeroSetup from '../../ui/hero/HeroSetup.svelte';
   import Armory from '../../ui/hero/Armory.svelte';
@@ -60,7 +62,7 @@
     | { name: 'map' }
     | { name: 'armory' }
     | { name: 'placement' }
-    | { name: 'lesson'; lesson: LessonData & { unit: Unit } }
+    | { name: 'lesson'; lesson: LessonData & { unit: Unit }; replay?: boolean }
     | { name: 'test'; unit: Unit }
     | { name: 'notyet'; unit: Unit; missed: string[] }
     | { name: 'review'; steps: Step[]; title?: string }
@@ -87,12 +89,26 @@
   });
   const P = $derived(profile.progress!);
 
-  // The knight: his look (the highest item in each slot), his colors, and setting him up.
+  // The hero: which one he is, what he wears (his best in each slot, or what he chose), his rank, his
+  // name as he is called, and setting him up.
   let editHero = $state(false);
-  const look = $derived(lookOf(P));
-  const knight = $derived(profile.hero ? { look, colors: profile.hero } : null);
+  const kind = $derived(heroKindOf(profile));
+  const H = $derived(HERO_KINDS[kind]);
+  const look = $derived(wornLook(P));
+  const rank = $derived(rankIndex(UNITS, P));
+  const heroName = $derived(heroTitle(kind, profile.hero?.name ?? profile.name, rank, profile.hero?.callSign));
+  const knight = $derived<HeroLook | null>(
+    profile.hero ? { kind, look, colors: profile.hero, rank, callSign: profile.hero.callSign } : null
+  );
   /** Before and after a lesson or checkpoint: what it brought. */
-  const snapshot = () => ({ items: earnedItems(P), rank: rankIndex(UNITS, P) });
+  const snapshot = () => ({ items: earnedItems(P, kind), rank: rankIndex(UNITS, P) });
+  /** The naval aviator has his wings but no call sign yet: the reward screen asks for one. */
+  const needsCallSign = $derived(kind === 'naval' && rank >= CALL_SIGN_RANK && !profile.hero?.callSign);
+  let callSignDraft = $state('');
+  function saveCallSign() {
+    const cs = cleanCallSign(callSignDraft);
+    if (cs && profile.hero) profile.hero.callSign = cs;
+  }
   const countdown = recitalCountdown();
 
   let view = $state<View>({ name: 'map' });
@@ -183,9 +199,21 @@
     const l = lessonById(id)!;
     return { title: l.title, where: `${where(l.unit)} · ${l.unit.title}`, open: isOpen(l.unit) };
   };
+  /**
+   * Replays are reviews: a lesson whose skills the player has already learned (with another hero, or
+   * before) runs as a quick replay, only its "on your own" part, and still earns its item.
+   */
+  function replayable(l: LessonData): boolean {
+    const teaches = SKILL_MAP.lessons.get(l.id)?.teaches ?? [];
+    return (
+      teaches.length > 0 &&
+      teaches.every((id) => ['learned', 'due'].includes(skillStatus(P.skills?.[id]))) &&
+      soloSteps(l.steps).length < l.steps.length
+    );
+  }
   function openLesson(id: string) {
     const l = lessonById(id);
-    if (l) view = { name: 'lesson', lesson: l };
+    if (l) view = { name: 'lesson', lesson: l, replay: replayable(l) };
   }
   /** The world just left by the map's zoom-out: the atlas flies out from it. */
   let atlasFrom = $state<string | null>(null);
@@ -206,7 +234,7 @@
     }
   }
   // A brand-new player is asked whether they have played before.
-  const isNew = $derived(!P.placement && !Object.keys(P.lessons).length);
+  const isNew = $derived(!P.placement && !Object.keys(P.lessons).length && !P.heroes);
   function startFresh() {
     P.placement = { when: Date.now(), experienced: false, lesson: ALL_LESSONS[0].id };
   }
@@ -241,7 +269,7 @@
         title: '💪 Keep going',
         steps: practiceSteps(P, SKILL_MAP, keepGoing, Date.now(), profile.pace)
       };
-    else if (kind === 'lesson' && next) view = { name: 'lesson', lesson: next };
+    else if (kind === 'lesson' && next) view = { name: 'lesson', lesson: next, replay: replayable(next) };
     else if (kind === 'song' && readySong)
       view = {
         name: 'extra',
@@ -291,9 +319,9 @@
     const first = P.lessons[lesson.id] !== 'done';
     const before = snapshot();
     P.lessons[lesson.id] = 'done';
-    if (soloPassed(lesson.steps, result.missed)) earnGear(P, lesson.id);
-    const got = gains(before, snapshot());
-    const item = itemFor(lesson.id);
+    if (soloPassed(lesson.steps, result.missed)) earnGear(P, lesson.id, Date.now(), kind);
+    const got = gains(before, snapshot(), kind);
+    const item = itemFor(lesson.id, kind);
     const almost = item && !got.items.length && !P.gear?.[lesson.id] ? item : undefined;
     view = {
       name: 'reward',
@@ -321,10 +349,15 @@
     const before = snapshot();
     unit.lessons.forEach((l) => {
       P.lessons[l.id] = 'done';
-      earnGear(P, l.id);
+      earnGear(P, l.id, Date.now(), kind);
     });
     P.tests[unit.id] = true;
-    view = { name: 'reward', title: `${unit.title} checkpoint passed!`, test: true, ...gains(before, snapshot()) };
+    view = {
+      name: 'reward',
+      title: `${unit.title} checkpoint passed!`,
+      test: true,
+      ...gains(before, snapshot(), kind)
+    };
   }
 </script>
 
@@ -332,16 +365,25 @@
   <Placement progress={P} name={profile.name} onclose={() => (view = { name: 'map' })} />
 {:else if view.name === 'lesson'}
   {@const l = view.lesson}
-  <Lesson
-    title={l.title}
-    subtitle="{where(l.unit)} · {l.unit.title}"
-    steps={pacedSteps(l.steps, profile.pace)}
-    logAs={l.id}
-    ask
-    onfinish={(result) => finishLesson(l, result)}
-    onskip={() => skipLesson(l)}
-    onexit={() => (view = { name: 'map' })}
-  />
+  {@const replay = !!view.replay}
+  {#if replay}
+    <p class="replay">
+      ⚡ <b>Quick replay.</b> You already know these skills, so it is just the <i>On your own</i> part.
+      <button class="link" onclick={() => (view = { name: 'lesson', lesson: l })}>Play the whole lesson</button>
+    </p>
+  {/if}
+  {#key replay}
+    <Lesson
+      title={l.title}
+      subtitle="{replay ? '⚡ Quick replay · ' : ''}{where(l.unit)} · {l.unit.title}"
+      steps={pacedSteps(replay ? soloSteps(l.steps) : l.steps, profile.pace)}
+      logAs={replay ? `replay:${l.id}` : l.id}
+      ask
+      onfinish={(result) => finishLesson(l, result)}
+      onskip={() => skipLesson(l)}
+      onexit={() => (view = { name: 'map' })}
+    />
+  {/key}
 {:else if view.name === 'test'}
   {@const u = view.unit}
   <Lesson
@@ -396,7 +438,6 @@
   </div>
 {:else if view.name === 'reward'}
   {@const v = view}
-  {@const heroName = knightName(profile.hero?.name ?? profile.name)}
   <div class="reward">
     <h2>{v.test ? '🏆' : '🎉'} {v.title}</h2>
     {#if v.rank}
@@ -412,14 +453,23 @@
       <div class="gear">
         {#each v.items as item (item.lesson)}
           <div class="got">
-            <KnightView only={item} colors={profile.hero} fit size={92} label={item.name} />
+            <Hero
+              {kind}
+              only={item}
+              colors={profile.hero}
+              {rank}
+              callSign={profile.hero?.callSign}
+              fit
+              size={92}
+              label={item.name}
+            />
             <b>{item.name}</b>
           </div>
         {/each}
       </div>
     {:else if v.almost}
       <div class="almost">
-        <KnightView only={v.almost} silhouette fit size={64} label={v.almost.name} />
+        <Hero {kind} only={v.almost} silhouette fit size={64} label={v.almost.name} />
         <p>
           So close! Play the <b>On your own</b> part clean at its tempo to earn the <b>{v.almost.name}</b>. Try this
           lesson again soon.
@@ -428,27 +478,46 @@
     {:else if !v.rank}
       <p>{v.note || 'Already done before — great practice!'}</p>
     {/if}
+    {#if needsCallSign && v.rank}
+      <form class="callsign" onsubmit={(e) => (e.preventDefault(), saveCallSign())}>
+        <p>🪽 Every naval aviator with wings gets a <b>call sign</b>. What is his?</p>
+        <input
+          value={callSignDraft}
+          oninput={(e) => (callSignDraft = e.currentTarget.value = cleanCallSign(e.currentTarget.value))}
+          maxlength={CALL_SIGN_MAX}
+          placeholder="STRUM"
+          aria-label="Call sign"
+        />
+        <button class="go small" disabled={!callSignDraft}>Paint it on</button>
+      </form>
+    {/if}
     {#if v.items.length || v.rank}
-      <KnightView
+      <Hero
+        {kind}
         {look}
         colors={profile.hero}
+        {rank}
+        callSign={profile.hero?.callSign}
         size={200}
-        label="{heroName}, {KNIGHT_RANKS[rankIndex(UNITS, P)].title}"
+        label="{heroName}, {H.ranks[rank]}"
       />
     {/if}
     <button class="go" onclick={() => (view = { name: 'map' })}>Back to the quest →</button>
   </div>
 {:else if view.name === 'armory'}
   <Armory
-    name={profile.hero?.name ?? profile.name}
+    {kind}
+    title={heroName}
     colors={profile.hero}
+    {rank}
+    callSign={profile.hero?.callSign}
     progress={P}
     {lessonInfo}
     onlesson={openLesson}
     onclose={() => (view = { name: 'map' })}
   />
 {:else if !profile.hero || editHero}
-  <HeroSetup {profile} {look} onclose={() => (editHero = false)} />
+  <HeroSetup {profile} onclose={() => (editHero = false)} />
 {:else}
   {#if isNew}
     <div class="welcome">
@@ -464,8 +533,10 @@
   {/if}
   <div class="hero">
     <HeroCard
+      {kind}
       name={profile.hero.name}
       colors={profile.hero}
+      callSign={profile.hero.callSign}
       progress={P}
       units={UNITS}
       {lessonInfo}
@@ -497,7 +568,7 @@
         {/each}
         {#if plan.finished}<p class="yay">🎉 Today's practice is done! Anything more is a bonus.</p>{/if}
         {#if lessonDoneToday && next}
-          <button class="link more" onclick={() => (view = { name: 'lesson', lesson: next })}>
+          <button class="link more" onclick={() => (view = { name: 'lesson', lesson: next, replay: replayable(next) })}>
             ➕ Bonus: {next.title}
           </button>
         {/if}
@@ -558,7 +629,7 @@
       avatar={profile.avatar ?? '🎸'}
       color={profile.color}
       {knight}
-      tag="{knightName(profile.hero.name)} · {KNIGHT_RANKS[rankIndex(UNITS, P)].title}"
+      tag="{heroName} · {H.ranks[rank]}"
       walkKey="guitarknight.walk.{profile.id}"
       onlesson={openLesson}
       onskip={(id) => {
@@ -596,7 +667,10 @@
                       {l.quest ? "🎯 built from this song's own chord changes · " : ''}{l.steps.length} steps
                     </small>
                   </span>
-                  <button class="play" onclick={() => (view = { name: 'lesson', lesson: { ...l, unit: u } })}>
+                  <button
+                    class="play"
+                    onclick={() => (view = { name: 'lesson', lesson: { ...l, unit: u }, replay: replayable(l) })}
+                  >
                     {st === 'done' ? 'Again' : 'Start'}
                   </button>
                   {#if !st}<button class="skip" onclick={() => skipLesson(l)} title="Skip this lesson">
@@ -946,6 +1020,46 @@
   .test small {
     font-weight: 400;
     opacity: 0.7;
+  }
+  .replay {
+    background: #2a2618;
+    border: 1px solid #f2c14e66;
+    border-radius: 12px;
+    padding: 8px 12px;
+    margin: 0 0 10px;
+  }
+  .callsign {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    background: #1f222b;
+    border-radius: 14px;
+    padding: 10px 14px;
+  }
+  .callsign p {
+    margin: 0;
+    flex-basis: 100%;
+  }
+  .callsign input {
+    font: inherit;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    width: 8em;
+    padding: 6px 10px;
+    border-radius: 10px;
+    border: 2px solid #2c303b;
+    background: #14161c;
+    color: inherit;
+  }
+  .go.small {
+    font-size: 1rem;
+    padding: 8px 16px;
+  }
+  .go:disabled {
+    opacity: 0.5;
   }
   .reward {
     display: flex;
