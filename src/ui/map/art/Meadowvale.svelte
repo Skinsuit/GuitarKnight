@@ -1,5 +1,5 @@
 <script lang="ts">
-  // World 1 scenery: a sunny storybook village in soft watercolour greens — rolling hills, thatched
+  // World 1 scenery: a sunny storybook village in soft watercolor greens — rolling hills, thatched
   // cottages, hedgerows and flowers down the sides, a sun and clouds at the top.
   import { anywhere, sides } from './scatter';
   let { height }: { height: number } = $props();
@@ -22,7 +22,7 @@
     </radialGradient>
   </defs>
   <rect width="1000" {height} fill="url(#mv-sky)" />
-  <!-- watercolour washes: big soft blobs of colour -->
+  <!-- watercolor washes: big soft blobs of color -->
   {#each washes as w (w.i)}
     <ellipse
       cx={w.x}

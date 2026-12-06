@@ -47,7 +47,7 @@
               class="sw"
               class:sel={p.color === c}
               style="background:{c}"
-              aria-label="Colour"
+              aria-label="Color"
               onclick={() => (p.color = c)}
             ></button>{/each}
         </div>

@@ -19,7 +19,7 @@ export async function startAs(page: Page, name = 'Player 1') {
   await meetKnight(page);
 }
 
-/** A player's first visit to the Quest tab meets their knight: keeps the name and colours offered. */
+/** A player's first visit to the Quest tab meets their knight: keeps the name and colors offered. */
 export async function meetKnight(page: Page) {
   await expect(page.locator('.setup, .nextbox').first()).toBeVisible();
   if (await page.locator('.setup').count()) await tap(page, /Start the quest/);

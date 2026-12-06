@@ -39,7 +39,7 @@ export const WOODS: Unit = {
     }),
     songLesson('ww6', 'Oh! Susanna', {
       song: 'Oh! Susanna',
-      tip: 'C, G and F with the Folk strum. The trickiest moment is C to F: you have just practised it!'
+      tip: 'C, G and F with the Folk strum. The trickiest moment is C to F: you have just practiced it!'
     }),
     changeLesson('ww7', 'D7', {
       chords: ['D7', 'G'],

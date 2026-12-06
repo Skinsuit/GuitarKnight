@@ -86,7 +86,7 @@ Verse x2: G D Em C | G D C C
 Chorus: C G D Em | C G [D C] D
 ~ E4 D4 C4 D4 | E4 E4 E4:2 | D4 D4 E4 F#4 | G4:4 | E4:2 G4:2 | D4:4 | C4 D4 E4 C4 | D4:4
 
-level: Colour chords
+level: Color chords
 strum: D-DU-UDU
 Intro: G D/F# Em7 Cadd9
 Verse x2: G D/F# Em7 Cadd9 | G Dsus4 Cadd9 C

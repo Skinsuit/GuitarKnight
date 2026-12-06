@@ -1,4 +1,4 @@
-// Each world's colours for the parts of the map drawn on top of its scenery: the path, the stones and
+// Each world's colors for the parts of the map drawn on top of its scenery: the path, the stones and
 // the gate. Text on the map is always light with a dark outline, so it reads on every background.
 import type { WorldId } from '../../content/curriculum/types';
 

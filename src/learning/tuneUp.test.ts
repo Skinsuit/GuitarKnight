@@ -74,7 +74,7 @@ describe('tune-up report', () => {
     const easy = Array.from({ length: 5 }, (_, k) => entry({ id: `l${k}`, feel: 'easy' }));
     expect(tuneUp(player(easy), NOW).suggest?.pace).toBe('stretch');
     expect(tuneUp(player(easy.slice(0, 3)), NOW).suggest).toBeNull(); // too little to go on
-    // reviews and practice rooms don't count towards the pace
+    // reviews and practice rooms don't count toward the pace
     const rooms = easy.map((e) => ({ ...e, id: `room:x/${e.id}` }));
     expect(tuneUp(player(rooms), NOW).suggest).toBeNull();
   });

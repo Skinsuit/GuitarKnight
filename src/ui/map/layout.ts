@@ -1,7 +1,7 @@
 // Where everything goes in one world of the map, at any screen width. Pure numbers (no drawing), so it
 // is tested. A world is a tall region: a banner at the top, a winding path down through its lesson
 // stones to the checkpoint gate, side-quest signposts off to the sides, and a review stone near the top.
-// The path enters at the top centre and leaves at the bottom centre, so the worlds join up.
+// The path enters at the top center and leaves at the bottom center, so the worlds join up.
 
 export interface Point {
   x: number;
@@ -41,7 +41,7 @@ export interface RegionLayout {
 export const HEADER = 120;
 /** At most this many side quests per world. */
 export const MAX_SIGNS = 6;
-/** The path swings: centre, left, centre, right, … */
+/** The path swings: center, left, center, right, … */
 const SWING = [0, -1, 0, 1];
 
 /** Breaks a title into at most `maxLines` lines of about `chars` characters (the last one shortened with …). */

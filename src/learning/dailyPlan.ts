@@ -7,13 +7,13 @@
 //   3. ▶ Next lesson   about 8 minutes
 //   4. 🎵 A song       one the player is ready for, if there is time left
 //
-// Each item ticks off once it is done today. The day's streak is celebrated; a missed day is never
+// Each item is checked off once it is done today. The day's streak is celebrated; a missed day is never
 // mentioned. Pure, so it is tested; the Quest screen shows it and opens each item.
 import type { Progress } from '../storage/saveData';
 import { isTechnique, type SkillMap } from './skills';
 import { dayKey, dayStreak, skillStatus } from './skillState';
 
-export type PlanKind = 'warmup' | 'practise' | 'lesson' | 'song';
+export type PlanKind = 'warmup' | 'practice' | 'lesson' | 'song';
 
 export interface PlanItem {
   kind: PlanKind;
@@ -37,7 +37,7 @@ export interface PlanInput {
   /** The warm-up: how many items, if there is one today. */
   warmup: { items: number; due: number } | null;
   /** New skills still short of their target (see stillLearning). */
-  practise: { ids: string[]; names: string[] } | null;
+  practice: { ids: string[]; names: string[] } | null;
   next: { title: string; where: string } | null;
   song: { title: string } | null;
 }
@@ -57,7 +57,7 @@ export function markDone(progress: Progress, kind: PlanKind, now = Date.now(), t
 
 /**
  * Technique skills taught by the player's latest finished lessons (the last `lessons` of them, in
- * quest order) that are not learned yet: what "keep going" practises, at most `max`.
+ * quest order) that are not learned yet: what "keep going" practices, at most `max`.
  */
 export function stillLearning(
   progress: Progress,
@@ -81,7 +81,7 @@ export function stillLearning(
 export function dailyPlan(progress: Progress, goal: number, input: PlanInput, now = Date.now()): DailyPlan {
   const today = dayKey(now);
   const done = new Set(progress.plan?.day === today ? progress.plan.done : []);
-  const practisedToday = (id: string) => progress.skills?.[id]?.runs.some((r) => dayKey(r.t) === today) ?? false;
+  const practicedToday = (id: string) => progress.skills?.[id]?.runs.some((r) => dayKey(r.t) === today) ?? false;
 
   const items: PlanItem[] = [];
   if (input.warmup || done.has('warmup'))
@@ -94,13 +94,13 @@ export function dailyPlan(progress: Progress, goal: number, input: PlanInput, no
       minutes: Math.max(2, Math.ceil((input.warmup?.items ?? 3) * 1.5)),
       done: done.has('warmup')
     });
-  if (input.practise?.ids.length)
+  if (input.practice?.ids.length)
     items.push({
-      kind: 'practise',
+      kind: 'practice',
       title: '💪 Keep going',
-      detail: input.practise.names.join(', '),
-      minutes: 2 * input.practise.ids.length,
-      done: done.has('practise') || input.practise.ids.every(practisedToday)
+      detail: input.practice.names.join(', '),
+      minutes: 2 * input.practice.ids.length,
+      done: done.has('practice') || input.practice.ids.every(practicedToday)
     });
   // once today's lesson is done, the item shows that lesson (the next one is a bonus)
   const finished = progress.plan?.day === today ? progress.plan.labels?.lesson : undefined;

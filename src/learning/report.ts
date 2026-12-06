@@ -43,9 +43,9 @@ export interface PlayerReport {
   skills: SkillLine[];
   helpWith: HelpItem[];
   faster: FasterItem[];
-  /** Chords used in chord changes the player has practised or placed, in the order they came up. */
+  /** Chords used in chord changes the player has practiced or placed, in the order they came up. */
   chords: string[];
-  /** Skills practised in the last 7 days, newest day first. */
+  /** Skills practiced in the last 7 days, newest day first. */
   recent: { day: string; label: string; names: string[] }[];
 }
 

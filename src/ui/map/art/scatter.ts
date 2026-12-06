@@ -16,7 +16,7 @@ export function seeded(seed: number): () => number {
 export interface Spot {
   x: number;
   y: number;
-  /** 0–1, for varying size, colour or timing. */
+  /** 0–1, for varying size, color or timing. */
   r: number;
   side: 'left' | 'right';
   /** Its position in the list (for animation delays). */

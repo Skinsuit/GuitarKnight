@@ -31,9 +31,9 @@
     'F:mini': 'F (small)',
     'F:full': 'F (full barre)',
     power: 'Power chords',
-    colour: 'Colour chords'
+    color: 'Color chords'
   };
-  const CHORD_SHAPE: Record<string, string> = { power: 'E5', colour: 'Cadd9' };
+  const CHORD_SHAPE: Record<string, string> = { power: 'E5', color: 'Cadd9' };
   const NOTES: { value: PlacementAnswers['notes']; label: string; sub: string }[] = [
     { value: 'none', label: 'Not yet', sub: 'Chords only so far' },
     { value: 'top', label: 'The top three strings', sub: 'G, B and high E' },

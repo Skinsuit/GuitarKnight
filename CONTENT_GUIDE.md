@@ -59,7 +59,7 @@ It writes this text for you.
 Add a `level:` line after the song to give it a harder arrangement (shown as ★★, ★★★, ...):
 
 ```
-level: Colour chords
+level: Color chords
 strum: D-DU-UDU
 notes: Sus chords wobble away from the chord and back again.
 Verse x2: G Gsus4 G D7 | D Dsus4 D7 G
@@ -84,7 +84,7 @@ a checkpoint.
 | `caverns.ts`    | World 3: reading tunes string by string, ear games             |
 | `marsh.ts`      | World 4: minor chords, picking, the first barre gym            |
 | `peaks.ts`      | World 5: the pop strum, power chords, palm muting, the blues   |
-| `citadel.ts`    | World 6: colour chords, walking bass, hymns                    |
+| `citadel.ts`    | World 6: color chords, walking bass, hymns                     |
 | `recital.ts`    | The Christmas Recital (Hark! and Angels), written step by step |
 | `frostfjord.ts` | World 7: winter carols                                         |
 | `castle.ts`     | World 8: the barre ladder to the full barre                    |
@@ -128,16 +128,16 @@ sentences and plain words fix it. A checkpoint is a list of `check.change(...)`,
 
 A lesson's `id` must be unique and never change once released, because players' progress is saved by
 it. Songs are named by their exact title; `level: 1` means the ★★ version. `npm test` catches mistakes:
-a misspelt song title, an unknown strum or chord, a lesson that breaks the pattern, or one that brings
+a misspelled song title, an unknown strum or chord, a lesson that breaks the pattern, or one that brings
 in more than two new techniques at once. The recital is written step by step, the older way: a list of
 steps of any type from `types.ts`.
 
 ### Skills come for free
 
 You don't list skills anywhere. Each step's skills are read from the step itself
-(`src/learning/skills.ts`): a `change` step practises the change between each pair of its chords, a
+(`src/learning/skills.ts`): a `change` step practices the change between each pair of its chords, a
 `rhythm` step its strum, a melody step the tune and the strings its notes are on, and so on. The first
-lesson in the course that practises a skill teaches it; `CURRICULUM.md` lists each lesson's new skills.
+lesson in the course that practices a skill teaches it; `CURRICULUM.md` lists each lesson's new skills.
 So when you add a lesson, its drills feed straight into the player's skill records, reviews, the
 daily plan, the song list's "ready for you" and the grown-ups' page. A skill's target (for example 30 clean changes a minute, on 2 different days) is set
 by its kind in `describeSkill`.
@@ -147,7 +147,7 @@ by its kind in `describeSkill`.
 Lessons appear on the world map automatically, as stones in their world's region, in the order they
 are written. The world's side quests are the songs its lessons play that no earlier world played (up
 to six), and its checkpoint is the gate at the end. To change a world's name or one-line description,
-edit `WORLDS` in `src/content/curriculum/index.ts`; its boss and path colours are in
+edit `WORLDS` in `src/content/curriculum/index.ts`; its boss and path colors are in
 `src/ui/map/themes.ts`, and its scenery in `src/ui/map/art/`.
 
 ### The knight's gear

@@ -11,7 +11,7 @@ import type { Progress, Rating } from '../storage/saveData';
 import { isTechnique, type SkillMap } from './skills';
 import { markPlaced, recordRun } from './skillState';
 
-/** Chords offered in the check. "power" and "colour" stand for whole families. */
+/** Chords offered in the check. "power" and "color" stand for whole families. */
 export const PLACEMENT_CHORDS = [
   'Em',
   'Am',
@@ -30,7 +30,7 @@ export const PLACEMENT_CHORDS = [
   'F:full',
   'Bm',
   'power',
-  'colour'
+  'color'
 ];
 /** Strums offered in the check (names from music/strums.ts; each counts in 3/4 and 4/4). */
 export const PLACEMENT_STRUMS = [
@@ -69,7 +69,7 @@ const knowsStrum = (pattern: string, answers: PlacementAnswers) =>
   answers.strums.includes(pattern) || (IMPLIED[pattern]?.every((p) => answers.strums.includes(p)) ?? false);
 
 const plain = (name: string) => name.replace(/:(easy|mini|full)$/, '');
-const COLOUR = /(sus|add|maj7|m7|6|9|\/)/;
+const COLOR = /(sus|add|maj7|m7|6|9|\/)/;
 
 /** True if the answers say the player can play this chord. */
 function knowsChord(name: string, answers: PlacementAnswers): boolean {
@@ -77,7 +77,7 @@ function knowsChord(name: string, answers: PlacementAnswers): boolean {
   const c = plain(name);
   if (known.has(c)) return true;
   if (/5$/.test(c)) return known.has('power');
-  if (COLOUR.test(c)) return known.has('colour');
+  if (COLOR.test(c)) return known.has('color');
   return false;
 }
 

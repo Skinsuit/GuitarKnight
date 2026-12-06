@@ -32,6 +32,6 @@ Pushing to `main` deploys to GitHub Pages via `.github/workflows/deploy.yml`.
 
 ## Read next
 
-- [`ARCHITECTURE.md`](ARCHITECTURE.md): how the code is organised and how the main pieces work.
+- [`ARCHITECTURE.md`](ARCHITECTURE.md): how the code is organized and how the main pieces work.
 - [`CONTENT_GUIDE.md`](CONTENT_GUIDE.md): adding songs and lessons, no coding needed.
 - [`CURRICULUM.md`](CURRICULUM.md): the whole course, lesson by lesson (generated).

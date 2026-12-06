@@ -38,7 +38,7 @@ function changeCost(a: string, b: string, stage: number): number {
 }
 
 /** Every chord and chord change in the song, in playing order. */
-export function analyseSong(arr: Arrangement, stage = 1): { chords: string[]; changes: ChordChange[] } {
+export function analyzeSong(arr: Arrangement, stage = 1): { chords: string[]; changes: ChordChange[] } {
   const events: { name: string; beats: number }[] = [];
   arr.sections.forEach((s) => {
     for (let r = 0; r < s.repeat; r++)
@@ -65,7 +65,7 @@ export function analyseSong(arr: Arrangement, stage = 1): { chords: string[]; ch
 
 /** The changes most worth drilling (frequent and awkward), listed easiest → hardest. */
 export function keyChanges(arr: Arrangement, stage = 1, max = 4): ChordChange[] {
-  return analyseSong(arr, stage)
+  return analyzeSong(arr, stage)
     .changes.sort((a, b) => b.score - a.score)
     .slice(0, max)
     .sort((a, b) => a.cost - b.cost);
@@ -106,7 +106,7 @@ export function hardestBars(arr: Arrangement, stage = 1, width = 2): BarSpan | n
 /** The workout lesson for `song` at `level`; `stage` is the player's barre size. */
 export function songWorkout(song: Song, level = 0, stage = 1): { title: string; steps: Step[] } {
   const arr = arrangement(song, level);
-  const { chords, changes } = analyseSong(arr, stage);
+  const { chords, changes } = analyzeSong(arr, stage);
   const drills = keyChanges(arr, stage);
   const slow = clamp(round5(arr.practiceTempo - 15), 50, 80);
   const ref = { songObj: song, song: song.title, level };

@@ -13,14 +13,14 @@
     rankIndex,
     cleared,
     type GearItem,
-    type KnightColours
+    type KnightColors
   } from '../../rewards/knight';
   import type { Progress } from '../../storage/saveData';
   import KnightView from './KnightView.svelte';
 
   interface Props {
     name: string;
-    colours: KnightColours;
+    colors: KnightColors;
     progress: Progress;
     units: Unit[];
     /** The lesson's title, where it is, and whether its world is open yet. */
@@ -28,10 +28,10 @@
     /** The lessons in course order (the next items are shown soonest first). */
     order: string[];
     onlesson: (id: string) => void;
-    onarmoury: () => void;
+    onarmory: () => void;
     onedit: () => void;
   }
-  let { name, colours, progress, units, lessonInfo, order, onlesson, onarmoury, onedit }: Props = $props();
+  let { name, colors, progress, units, lessonInfo, order, onlesson, onarmory, onedit }: Props = $props();
 
   const look = $derived(lookOf(progress));
   const rank = $derived(rankIndex(units, progress));
@@ -54,7 +54,7 @@
 
 <div class="herocard">
   <div class="knight">
-    <KnightView {look} {colours} size={220} label="{knightName(name)}, {KNIGHT_RANKS[rank].title}" />
+    <KnightView {look} {colors} size={220} label="{knightName(name)}, {KNIGHT_RANKS[rank].title}" />
   </div>
   <div class="about">
     <h2>{knightName(name)} <button class="link" onclick={onedit}>change</button></h2>
@@ -83,7 +83,7 @@
         {/each}
       </ul>
     {/if}
-    <button class="all" onclick={onarmoury}>🛡️ All his gear</button>
+    <button class="all" onclick={onarmory}>🛡️ All his gear</button>
   </div>
 </div>
 

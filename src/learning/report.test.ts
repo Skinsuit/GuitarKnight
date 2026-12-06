@@ -56,13 +56,13 @@ describe('parent report', () => {
     expect(r.faster[0].values).toHaveLength(4);
   });
 
-  it('lists what was practised each day this week, newest first', () => {
+  it('lists what was practiced each day this week, newest first', () => {
     const r = playerReport(player().progress, skillOf, T0);
     expect(r.recent[0].label).toBe('Tue 1');
     expect(r.recent[0].names).toEqual(expect.arrayContaining(['C ↔ G change', 'D ↔ G change', 'Folk strum']));
   });
 
-  it('a player who has never practised gets an empty report', () => {
+  it('a player who has never practiced gets an empty report', () => {
     const r = playerReport(undefined, skillOf, T0);
     expect(r.minutesThisWeek).toBe(0);
     expect(r.skills).toEqual([]);

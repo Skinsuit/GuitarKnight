@@ -35,7 +35,7 @@
     { name: 'Song phrases', desc: 'Two bars from songs you know', songs: true }
   ];
 
-  // song: only use phrases from this song (at songLevel) — for practising one song's tune by ear.
+  // song: only use phrases from this song (at songLevel) — for practicing one song's tune by ear.
   interface Props {
     presetLevel?: number;
     /** Perfect rounds to aim for (shown as a goal). */

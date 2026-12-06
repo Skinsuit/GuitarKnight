@@ -1,7 +1,7 @@
 // The skill map: every skill the course teaches, named once, with a target that says when it counts
 // as learned.
 //
-// Skills are not listed by hand. They are read off the course itself: each lesson step practises one
+// Skills are not listed by hand. They are read off the course itself: each lesson step practices one
 // or more skills, found by `stepSkills`. A skill's id says what it is:
 //
 //   change:C|G         switching between two chords (names sorted; barre sizes ignored)
@@ -12,7 +12,7 @@
 //   song:<id>@<level>  strumming a song's chords at one of its levels (0 = ★, 1 = ★★, ...)
 //   tune:<id>          playing a song's melody
 //
-// `buildSkillMap` walks the course in order: the first lesson that practises a skill teaches it, and
+// `buildSkillMap` walks the course in order: the first lesson that practices a skill teaches it, and
 // every lesson lists the skills it teaches and the older skills it uses (its prerequisites).
 import type { Step, Unit } from '../content/curriculum/types';
 import { isBarreChord } from '../music/chords';
@@ -101,12 +101,12 @@ function findSong(title: string, own: Song | undefined, songs: Song[]): Song | u
 }
 
 /**
- * The skills a step practises, the main one first. The main skill is the one its rating measures
- * (a tempo, or changes a minute); the rest are practised along the way. Tips, the tuner, quizzes,
- * duets and "watch" steps practise nothing that is tracked.
+ * The skills a step practices, the main one first. The main skill is the one its rating measures
+ * (a tempo, or changes a minute); the rest are practiced along the way. Tips, the tuner, quizzes,
+ * duets and "watch" steps practice nothing that is tracked.
  */
 export function stepSkills(step: Step, songs: Song[]): string[] {
-  if (step.part === 'watch') return []; // watching isn't practising
+  if (step.part === 'watch') return []; // watching isn't practicing
   switch (step.type) {
     case 'change': {
       const c = step.chords;
@@ -223,7 +223,7 @@ export interface SkillMap {
   /** Every skill in the course, in the order the course first teaches them. */
   skills: Map<string, Skill & { firstLesson: string }>;
   lessons: Map<string, LessonSkills>;
-  /** The latest course step for each skill, with its lesson's title: what a review practises. */
+  /** The latest course step for each skill, with its lesson's title: what a review practices. */
   steps: Map<string, { step: Step; lesson: string; lessonId: string }>;
 }
 

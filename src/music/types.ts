@@ -57,7 +57,7 @@ export interface StrumSettings {
   swing: boolean;
 }
 
-/** A harder arrangement of a song ("level: Colour chords" in the text). Anything left out comes from below. */
+/** A harder arrangement of a song ("level: Color chords" in the text). Anything left out comes from below. */
 export interface SongLevel extends Partial<StrumSettings> {
   name: string;
   notes?: string;

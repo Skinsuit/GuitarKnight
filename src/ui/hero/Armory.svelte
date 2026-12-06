@@ -1,22 +1,22 @@
 <script lang="ts">
-  // The armoury: all 25 of the knight's items, slot by slot. Earned ones in colour; the rest as
+  // The armory: all 25 of the knight's items, slot by slot. Earned ones in color; the rest as
   // silhouettes with the lesson that earns each (tap to play it, once its world is open).
-  import { KNIGHT_GEAR, SLOTS, hasItem, knightName, type KnightColours } from '../../rewards/knight';
+  import { KNIGHT_GEAR, SLOTS, hasItem, knightName, type KnightColors } from '../../rewards/knight';
   import type { Progress } from '../../storage/saveData';
   import KnightView from './KnightView.svelte';
 
   interface Props {
     name: string;
-    colours?: KnightColours;
+    colors?: KnightColors;
     progress: Progress;
     lessonInfo: (id: string) => { title: string; where: string; open: boolean };
     onlesson: (id: string) => void;
     onclose: () => void;
   }
-  let { name, colours, progress, lessonInfo, onlesson, onclose }: Props = $props();
+  let { name, colors, progress, lessonInfo, onlesson, onclose }: Props = $props();
 </script>
 
-<div class="armoury">
+<div class="armory">
   <div class="top">
     <h2>🛡️ {knightName(name)}'s gear</h2>
     <button class="back" onclick={onclose}>← Back to the quest</button>
@@ -36,7 +36,7 @@
             aria-label="{item.name}: {mine ? 'earned' : `play ${l.title} on your own to earn it`}"
           >
             <span class="pic">
-              <KnightView only={item} {colours} silhouette={!mine} fit size={64} label={item.name} />
+              <KnightView only={item} {colors} silhouette={!mine} fit size={64} label={item.name} />
             </span>
             <b>{item.name}</b>
             <small>{mine ? '✓ earned' : l.open ? `“${l.title}”` : `“${l.title}” · ${l.where}`}</small>
@@ -48,7 +48,7 @@
 </div>
 
 <style>
-  .armoury {
+  .armory {
     display: flex;
     flex-direction: column;
     gap: 12px;

@@ -15,8 +15,8 @@ const INK = 0x14161c,
   RED = 0xe4572e,
   BLUE = 0x2e86ab,
   GREEN = 0x3bb273,
-  GREY = 0xaab7b8,
-  DGREY = 0x5d6d7e,
+  GRAY = 0xaab7b8,
+  DGRAY = 0x5d6d7e,
   WHITE = 0xecf0f1,
   SNOW = 0xfdfefe,
   LBLUE = 0x5dade2,
@@ -65,30 +65,30 @@ type Maker = () => Group[];
 
 const MAKERS: Record<string, Maker> = {
   robot: () => [
-    part('Left foot', box(0.34, 0.14, 0.44, DGREY, [-0.25, 0.07, 0.04])),
-    part('Right foot', box(0.34, 0.14, 0.44, DGREY, [0.25, 0.07, 0.04])),
-    part('Legs', ...pair((s) => cyl(0.08, 0.08, 0.42, GREY, [s * 0.25, 0.35, 0]))),
+    part('Left foot', box(0.34, 0.14, 0.44, DGRAY, [-0.25, 0.07, 0.04])),
+    part('Right foot', box(0.34, 0.14, 0.44, DGRAY, [0.25, 0.07, 0.04])),
+    part('Legs', ...pair((s) => cyl(0.08, 0.08, 0.42, GRAY, [s * 0.25, 0.35, 0]))),
     part('Body', box(0.9, 0.66, 0.55, BLUE, [0, 0.88, 0])),
     part(
       'Control panel',
       box(0.6, 0.3, 0.06, 0x1b4f72, [0, 0.9, 0.29]),
       ...[GOLD, RED, GREEN].map((c, i) => ball(0.05, c, [(i - 1) * 0.16, 0.9, 0.33]))
     ),
-    part('Left arm', cyl(0.09, 0.09, 0.56, GREY, [-0.57, 0.82, 0], [0, 0, 0.25])),
-    part('Right arm', cyl(0.09, 0.09, 0.56, GREY, [0.57, 0.82, 0], [0, 0, -0.25])),
+    part('Left arm', cyl(0.09, 0.09, 0.56, GRAY, [-0.57, 0.82, 0], [0, 0, 0.25])),
+    part('Right arm', cyl(0.09, 0.09, 0.56, GRAY, [0.57, 0.82, 0], [0, 0, -0.25])),
     part(
       'Claws',
-      ...pair((s) => cone(0.06, 0.16, DGREY, [s * 0.66, 0.5, 0.06], [PI, 0, 0])),
-      ...pair((s) => cone(0.06, 0.16, DGREY, [s * 0.66, 0.5, -0.06], [PI, 0, 0]))
+      ...pair((s) => cone(0.06, 0.16, DGRAY, [s * 0.66, 0.5, 0.06], [PI, 0, 0])),
+      ...pair((s) => cone(0.06, 0.16, DGRAY, [s * 0.66, 0.5, -0.06], [PI, 0, 0]))
     ),
-    part('Head', cyl(0.08, 0.08, 0.14, DGREY, [0, 1.27, 0]), box(0.72, 0.46, 0.5, GREEN, [0, 1.56, 0])),
+    part('Head', cyl(0.08, 0.08, 0.14, DGRAY, [0, 1.27, 0]), box(0.72, 0.46, 0.5, GREEN, [0, 1.56, 0])),
     part(
       'Face',
       ...pair((s) => ball(0.09, WHITE, [s * 0.15, 1.6, 0.26], [1, 1, 0.4])),
       ...pair((s) => ball(0.04, INK, [s * 0.15, 1.6, 0.31])),
       box(0.3, 0.04, 0.02, INK, [0, 1.44, 0.26])
     ),
-    part('Antenna', cyl(0.02, 0.02, 0.24, DGREY, [0, 1.9, 0]), ball(0.06, RED, [0, 2.04, 0])),
+    part('Antenna', cyl(0.02, 0.02, 0.24, DGRAY, [0, 1.9, 0]), ball(0.06, RED, [0, 2.04, 0])),
     part('Guitar!', guitar(0.05, 0.58, 0.42, -0.6, 0.85))
   ],
 
@@ -106,10 +106,10 @@ const MAKERS: Record<string, Maker> = {
     part('Cockpit', ball(0.17, LBLUE, [0.48, 1.1, 0], [1.3, 0.8, 1])),
     part('Windows', ...[-0.4, -0.2, 0, 0.2].map((x) => ball(0.05, LBLUE, [x, 1.02, 0.2]))),
     part('Stripe', ...[-0.3, 0.3].map((x) => ring(0.225, 0.03, RED, [x, 0.95, 0], [0, PI / 2, 0]))),
-    part('Propeller', box(0.04, 0.72, 0.08, DGREY, [1.08, 0.95, 0]), ball(0.05, GOLD, [1.1, 0.95, 0])),
+    part('Propeller', box(0.04, 0.72, 0.08, DGRAY, [1.08, 0.95, 0]), ball(0.05, GOLD, [1.1, 0.95, 0])),
     part(
       'Wheels',
-      ...pair((s) => box(0.03, 0.22, 0.03, DGREY, [0.1, 0.65, s * 0.22])),
+      ...pair((s) => box(0.03, 0.22, 0.03, DGRAY, [0.1, 0.65, s * 0.22])),
       ...pair((s) => cyl(0.09, 0.09, 0.06, INK, [0.1, 0.52, s * 0.22], [PI / 2, 0, 0]))
     ),
     part('Banner', box(0.34, 0.01, 0.01, 0xaaaaaa, [-1.0, 0.95, 0]), box(0.55, 0.2, 0.02, GOLD, [-1.45, 0.95, 0]))
@@ -133,19 +133,19 @@ const MAKERS: Record<string, Maker> = {
     part('Right fin', box(0.06, 0.42, 0.32, RED, [0.36, 0.55, 0], [0, 0, -0.35])),
     part(
       'Window',
-      ring(0.13, 0.035, DGREY, [0, 1.15, 0.29], [0, 0, 0]),
+      ring(0.13, 0.035, DGRAY, [0, 1.15, 0.29], [0, 0, 0]),
       cyl(0.12, 0.12, 0.02, LBLUE, [0, 1.15, 0.28], [PI / 2, 0, 0])
     ),
     part('Astronaut', ball(0.07, 0xfdebd0, [0, 1.15, 0.3], [1, 1, 0.5])),
     part('Stripes', ...[0.68, 1.36].map((y) => ring(0.305, 0.025, RED, [0, y, 0]))),
-    part('Engine', cone(0.24, 0.26, DGREY, [0, 0.3, 0], [PI, 0, 0])),
+    part('Engine', cone(0.24, 0.26, DGRAY, [0, 0.3, 0], [PI, 0, 0])),
     part(
       'Flames',
       cone(0.16, 0.34, 0xff8a2a, [0, 0.12, 0], [PI, 0, 0]),
       cone(0.09, 0.22, GOLD, [0, 0.08, 0.02], [PI, 0, 0])
     ),
     part('Middle fin', box(0.06, 0.42, 0.32, RED, [0, 0.55, 0.32], [0.35, PI / 2, 0])),
-    part('Flag', cyl(0.012, 0.012, 0.32, DGREY, [0, 2.17, 0]), box(0.22, 0.13, 0.01, GREEN, [0.11, 2.26, 0]))
+    part('Flag', cyl(0.012, 0.012, 0.32, DGRAY, [0, 2.17, 0]), box(0.22, 0.13, 0.01, GREEN, [0.11, 2.26, 0]))
   ],
 
   monster: () => [

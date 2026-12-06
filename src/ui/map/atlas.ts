@@ -4,7 +4,7 @@
 // No drawing here, so it is tested; features/quest/Atlas.svelte draws it.
 //
 // Map units: the islands sit on a sea about 1500 × 1300 units. On an island, (u, v) runs from -0.5 to
-// 0.5 across its width and depth, so the centre is (0, 0) and the front edge is v = 0.5.
+// 0.5 across its width and depth, so the center is (0, 0) and the front edge is v = 0.5.
 import type { WorldId } from '../../content/curriculum/types';
 import { seeded } from './art/scatter';
 import { SYMBOL_SIZE, type SymbolName } from './atlasArt';
@@ -28,7 +28,7 @@ export interface Flat {
 export type Mark = [SymbolName, number, number, number, Anim?, number?];
 
 export interface Island {
-  /** The island's centre and size on the sea, in map units. */
+  /** The island's center and size on the sea, in map units. */
   x: number;
   y: number;
   w: number;
@@ -40,7 +40,7 @@ export interface Island {
   beach: string;
   edge: string;
   edge2: string;
-  /** The path's colour and the gate's banner colour. */
+  /** The path's color and the gate's banner color. */
   path: string;
   banner: string;
   /** The path's wave: how far forward its middle line sits, how far it swings, and where the swing starts. */
@@ -356,7 +356,7 @@ export interface Sprite {
   lift: number;
   /** Drawing order: things further forward are drawn on top. */
   z: number;
-  /** Seconds to offset its animation by, so neighbours don't move in step. */
+  /** Seconds to offset its animation by, so neighbors don't move in step. */
   delay: number;
 }
 

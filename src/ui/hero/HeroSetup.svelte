@@ -1,19 +1,19 @@
 <script lang="ts">
-  // Meeting the knight: the player names him and picks his colours (livery, cape, hair, skin). Shown on
+  // Meeting the knight: the player names him and picks his colors (livery, cape, hair, skin). Shown on
   // the Quest screen the first time, and again from the hero card's "change". Saved on the profile.
   import { untrack } from 'svelte';
-  import { CAPES, DEFAULT_COLOURS, HAIR, LIVERY, SKINS, knightName, type Look } from '../../rewards/knight';
+  import { CAPES, DEFAULT_COLORS, HAIR, LIVERY, SKINS, knightName, type Look } from '../../rewards/knight';
   import type { Profile } from '../../storage/saveData';
   import KnightView from './KnightView.svelte';
 
   let { profile, look, onclose }: { profile: Profile; look: Look; onclose?: () => void } = $props();
 
   // a draft, saved only on "done", so "cancel" leaves him as he was
-  const draft = $state(untrack(() => ({ ...DEFAULT_COLOURS, name: profile.name, ...profile.hero })));
+  const draft = $state(untrack(() => ({ ...DEFAULT_COLORS, name: profile.name, ...profile.hero })));
   const first = untrack(() => !profile.hero);
 
   const ROWS = [
-    { key: 'livery', label: 'His colours', swatches: LIVERY },
+    { key: 'livery', label: 'His colors', swatches: LIVERY },
     { key: 'cape', label: 'Cape', swatches: CAPES },
     { key: 'hair', label: 'Hair', swatches: HAIR },
     { key: 'skin', label: 'Skin', swatches: SKINS }
@@ -35,7 +35,7 @@
   {/if}
   <div class="body">
     <div class="preview">
-      <KnightView {look} colours={draft} view="standing" size={170} label={knightName(draft.name)} />
+      <KnightView {look} colors={draft} view="standing" size={170} label={knightName(draft.name)} />
       <b>{knightName(draft.name)}</b>
     </div>
     <div class="pick">

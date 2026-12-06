@@ -3,12 +3,12 @@
   // (rewards/knight.ts has the items). Shown whole with his mount on the Quest screen, standing or as a
   // portrait on the maps, and one item at a time (or its silhouette, for the next one to earn) on the
   // reward screen and the hero card. All drawn here in one 240 × 240 picture; `only` crops it to one item.
-  import { DEFAULT_COLOURS, type KnightColours, type Look, type Slot } from '../../rewards/knight';
+  import { DEFAULT_COLORS, type KnightColors, type Look, type Slot } from '../../rewards/knight';
 
   interface Props {
     /** What he wears (whole knight). */
     look?: Look;
-    colours?: KnightColours;
+    colors?: KnightColors;
     /** Draw one item alone, cropped to it. */
     only?: { slot: Slot; level: number };
     /** Draw it as a flat shape: an item still to earn. */
@@ -21,10 +21,10 @@
     fit?: boolean;
     label?: string;
   }
-  let { look, colours, only, silhouette = false, view = 'full', size = 200, fit = false, label }: Props = $props();
+  let { look, colors, only, silhouette = false, view = 'full', size = 200, fit = false, label }: Props = $props();
 
   const uid = $props.id();
-  const C = $derived(colours ?? DEFAULT_COLOURS);
+  const C = $derived(colors ?? DEFAULT_COLORS);
   const L = $derived<Look>(look ?? { head: 0, body: 0, hands: 0, ride: 0, guitar: 0 });
 
   /** Is this piece drawn? `full`: the slot levels that show it on the whole knight; `item`: the item it belongs to. */
@@ -66,7 +66,7 @@
   /** The guitar: upright when alone, else slung across his back. */
   const guitarAt = $derived(only ? '' : 'translate(54 180) rotate(34)');
 
-  // Colours that do not change.
+  // Colors that do not change.
   const STEEL = '#c9d1da';
   const STEEL_DARK = '#7d8794';
   const MAIL = '#a3acb7';
@@ -160,7 +160,7 @@
       <path d="M224 100 q6 2 12 -2" fill="none" stroke="#123d30" stroke-width="1.5" />
     {/if}
     {#if has('ride', [3, 4], 3)}
-      <!-- A warhorse in his colours -->
+      <!-- A warhorse in his colors -->
       <path d="M140 150 Q122 168 128 198" fill="none" stroke="#e9e5dc" stroke-width="10" stroke-linecap="round" />
       <rect x="146" y="170" width="11" height="52" rx="4" fill="#d9d4cc" />
       <rect x="160" y="172" width="11" height="50" rx="4" fill="#cfc9bf" />

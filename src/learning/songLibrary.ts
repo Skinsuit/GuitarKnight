@@ -6,7 +6,7 @@ import type { Song } from '../music/types';
 import type { Progress, SkillRecord } from '../storage/saveData';
 import { changeId, isTechnique, type SkillMap } from './skills';
 import { skillStatus } from './skillState';
-import { analyseSong } from './songWorkout';
+import { analyzeSong } from './songWorkout';
 
 /** Theme buttons, each gathering a few of the songs' tags. */
 export const THEMES: { id: string; emoji: string; label: string; tags: string[] }[] = [
@@ -32,7 +32,7 @@ export interface SongInfo {
 
 /**
  * Works out a song's info. `worldOf` gives the world position of a lesson; `worlds` is how many
- * worlds there are (for the star scale). Skills the quest never teaches don't count towards stars.
+ * worlds there are (for the star scale). Skills the quest never teaches don't count toward stars.
  */
 export function songInfo(
   song: Song,
@@ -43,7 +43,7 @@ export function songInfo(
   const arr = arrangement(song, 0);
   const skills = [
     ...new Set([
-      ...analyseSong(arr)
+      ...analyzeSong(arr)
         .changes.map((c) => changeId(c.chords[0], c.chords[1]))
         .filter((id): id is string => !!id),
       `strum:${arr.timeSig}/${arr.strumName}`
@@ -77,7 +77,7 @@ export function readiness(info: SongInfo, progress: Progress | undefined): { lev
   return { level: missing.length === 0 ? 'ready' : missing.length === 1 ? 'almost' : 'later', missing };
 }
 
-/** Technique skills the player is learning right now (practised in the last two weeks, not yet learned). */
+/** Technique skills the player is learning right now (practiced in the last two weeks, not yet learned). */
 export function learningNow(progress: Progress | undefined, now = Date.now()): string[] {
   const twoWeeks = now - 14 * 86_400_000;
   return Object.entries(progress?.skills ?? {})

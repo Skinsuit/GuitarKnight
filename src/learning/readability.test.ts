@@ -17,7 +17,7 @@ describe('readability', () => {
   it('easy text reads at a low grade; long, wordy text at a high one', () => {
     expect(reading('Sit up tall. Strum from your wrist. Keep the beat.').grade).toBeLessThan(2);
     const hard = reading(
-      'Consequently, the instrumentalist should systematically coordinate articulation and synchronisation throughout every performance opportunity available.'
+      'Consequently, the instrumentalist should systematically coordinate articulation and synchronization throughout every performance opportunity available.'
     );
     expect(hard.grade).toBeGreaterThan(12);
     expect(hard.longest).toBe(14);

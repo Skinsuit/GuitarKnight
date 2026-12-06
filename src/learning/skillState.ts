@@ -1,4 +1,4 @@
-// What each player can do: one record per skill, updated every time a skill is practised and rated.
+// What each player can do: one record per skill, updated every time a skill is practiced and rated.
 // The records drive three things:
 //
 //   * Mastery. A skill is learned when its target (see skills.ts) is met in a clean run on enough
@@ -42,7 +42,7 @@ export function startOfDay(t: number): number {
   return d.getTime();
 }
 
-/** A fresh record for a skill never practised. */
+/** A fresh record for a skill never practiced. */
 export const emptyRecord = (): SkillRecord => ({ runs: [], metOn: [], streak: 0, interval: 0, due: 0 });
 
 /** The player's records, created on first use. (Read back after assigning, so Svelte's reactive copy is returned.) */
@@ -77,7 +77,7 @@ export function recordRun(
   const { target } = skill;
   const measured = target.measure !== 'clean' && value != null && value > 0;
   const today = dayKey(now);
-  const practisedToday = rec.runs.some((run) => dayKey(run.t) === today);
+  const practicedToday = rec.runs.some((run) => dayKey(run.t) === today);
 
   rec.runs.push({ t: now, r: rating, ...(measured ? { v: value } : {}), ...(mic != null ? { mic } : {}) });
   if (rec.runs.length > KEEP_RUNS) rec.runs.splice(0, rec.runs.length - KEEP_RUNS);
@@ -107,9 +107,9 @@ export function recordRun(
     }
   } else if (rating < 3) rec.streak = 0;
 
-  // Spaced review. The gap grows once a day at most, so practising twice today doesn't skip ahead.
+  // Spaced review. The gap grows once a day at most, so practicing twice today doesn't skip ahead.
   if (rating === 1) rec.interval = 1;
-  else if (!practisedToday || rec.interval === 0) {
+  else if (!practicedToday || rec.interval === 0) {
     const grown = rec.interval === 0 ? 1 : Math.round(rec.interval * (rating === 3 ? 2 : 1.2));
     rec.interval = Math.min(rec.learned ? MAX_INTERVAL : LEARNING_INTERVAL, Math.max(1, grown));
   }
@@ -205,7 +205,7 @@ export function logMinutes(profile: Profile, minutes: number, now = Date.now()):
   p.days[today] = Math.round(((p.days[today] ?? 0) + minutes) * 10) / 10;
 }
 
-/** Days practised in a row, up to today (or up to yesterday, if today hasn't started yet). */
+/** Days practiced in a row, up to today (or up to yesterday, if today hasn't started yet). */
 export function dayStreak(progress: Progress, now = Date.now()): number {
   const active = new Set(Object.keys(progress.days ?? {}).filter((d) => progress.days![d] > 0));
   for (const rec of Object.values(progress.skills ?? {})) for (const run of rec.runs) active.add(dayKey(run.t));

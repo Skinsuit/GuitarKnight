@@ -40,7 +40,7 @@
   import Castle from '../../ui/map/art/Castle.svelte';
   import Festival from '../../ui/map/art/Festival.svelte';
   import KnightView from '../../ui/hero/KnightView.svelte';
-  import type { KnightColours, Look } from '../../rewards/knight';
+  import type { KnightColors, Look } from '../../rewards/knight';
 
   interface Props {
     regions: MapRegion[];
@@ -49,7 +49,7 @@
     avatar: string;
     color: string;
     /** The player's knight, drawn as the avatar (instead of the emoji), with a tag under him. */
-    knight?: { look: Look; colours: KnightColours } | null;
+    knight?: { look: Look; colors: KnightColors } | null;
     tag?: string;
     /** Remembers where the avatar last stood, so it can walk from there. */
     walkKey: string;
@@ -499,7 +499,7 @@
       aria-label="You are here"
     >
       {#if knight}
-        <KnightView look={knight.look} colours={knight.colours} view="portrait" size={52} label={tag} />
+        <KnightView look={knight.look} colors={knight.colors} view="portrait" size={52} label={tag} />
       {:else}
         <span>{avatar}</span>
       {/if}

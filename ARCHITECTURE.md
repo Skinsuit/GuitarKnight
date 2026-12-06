@@ -5,7 +5,7 @@ the whole app builds to one self-contained `index.html`, works offline, and keep
 progress in the browser's `localStorage`.
 
 It is written in **TypeScript** with **Svelte 5** components and built with **Vite**. Sound is made
-live with the Web Audio API (no audio files), and the microphone is analysed on the device with the
+live with the Web Audio API (no audio files), and the microphone is analyzed on the device with the
 `pitchy` pitch detector. The trophy hall and the reward toys are drawn in 3D with **three.js**. Nothing
 is ever sent anywhere.
 
@@ -28,7 +28,7 @@ music/      pure music logic: notes, chords, the song format, levels, tab — no
 ```
 
 `app/` sits on top: the app shell (`App.svelte`: player picker, tab bar, screen fitting). Its
-`session.svelte.ts` holds the player who is practising right now and is the one piece of shared state
+`session.svelte.ts` holds the player who is practicing right now and is the one piece of shared state
 any layer may read. Type definitions (`import type ...`) may also be shared across layers.
 
 `music/` is the foundation and has no dependencies on anything else in the app, which is why it can
@@ -56,7 +56,7 @@ be unit-tested thoroughly.
 | Change the world map                | `src/features/quest/WorldMap.svelte`; positions `src/ui/map/layout.ts`           |
 | Change the atlas of worlds          | `src/features/quest/Atlas.svelte`; islands `src/ui/map/atlas.ts`                 |
 | Change an island's pictures         | `src/ui/map/atlasArt.ts` (SVG symbols, one per kind of scenery)                  |
-| Change a world's scenery or colours | `src/ui/map/art/<World>.svelte`; path colours and bosses `src/ui/map/themes.ts`  |
+| Change a world's scenery or colors  | `src/ui/map/art/<World>.svelte`; path colors and bosses `src/ui/map/themes.ts`   |
 | Change song sorting and filters     | `src/learning/songLibrary.ts`, shown in `src/features/songs/Songs.svelte`        |
 | Change the placement check          | `src/learning/placement.ts` (deciding), `src/features/placement/`                |
 | Change the knight's gear or ranks   | `src/rewards/knight.ts` (which lesson earns what); his picture `src/ui/hero/`    |
@@ -79,7 +79,7 @@ be unit-tested thoroughly.
 
 Every song — built-in or written by a player — is plain text in the GuitarKnight format, parsed by
 `textToSong` into a `Song` (types in `src/music/types.ts`). A song can have harder **levels**
-(`level: Colour chords`), which build on each other: a level inherits the sections, and each section's
+(`level: Color chords`), which build on each other: a level inherits the sections, and each section's
 melody, from the level below unless it rewrites them. `arrangement(song, level)` gives the song as
 played at one level.
 
@@ -119,7 +119,7 @@ the island and off the stones. Their pictures are SVG symbols in `ui/map/atlasAr
 
 No 3D engine: the sea and the islands are flat pictures tilted by CSS perspective, and the scenery is
 flat cut-outs placed by a small projection (`proj`), worked out only while the camera moves. Tapping a
-world flies the camera over it (it grows, its neighbours shrink), then the Quest tab switches to that
+world flies the camera over it (it grows, its neighbors shrink), then the Quest tab switches to that
 world on the illustrated map below. The way back is a big 🏝️ All worlds button that floats at the
 bottom of the screen while the map is in view (and a small one on each world's banner): the atlas then
 starts over the world in view and flies out to show them all. On a narrow screen
@@ -137,7 +137,7 @@ Keeping it smooth on phones (measured with Chrome's tracing at a Galaxy Fold's s
   pixels, so the graphics chip runs them without the page. The pictures in `atlasArt.ts` hold still
   (a test checks there is no SVG `<animate>`, which redraws on every frame).
 - Scenery out of view is hidden and paused, and the whole atlas pauses while scrolled out of sight.
-- The open sea is one plain colour, which costs the graphics chip almost nothing at any size; the
+- The open sea is one plain color, which costs the graphics chip almost nothing at any size; the
   wave texture covers only the worlds and fades out at its edges.
 - During a fly-in the pictures are moved and scaled as they are (`will-change: transform`), not
   redrawn on every frame, and labels and hidden scenery are left alone.
@@ -149,7 +149,7 @@ Keeping it smooth on phones (measured with Chrome's tracing at a Galaxy Fold's s
 Inside a world, the Quest tab draws the quest as an illustrated map (`features/quest/WorldMap.svelte`), one tall
 region per world, top to bottom. Each region has:
 
-- **Scenery** drawn in code in the world's own style (`ui/map/art/`): a watercolour village, a firefly
+- **Scenery** drawn in code in the world's own style (`ui/map/art/`): a watercolor village, a firefly
   forest, crystal caverns, a misty marsh, a comic-book volcano, a cloud citadel, a papercut fjord, a
   heraldic castle, and the Christmas Recital's snowy town with its Nativity scene. Scenery is 1000 units wide; decorations are placed with a
   seeded random generator (`scatter.ts`) so a world looks the same every time, and they keep to the
@@ -173,7 +173,7 @@ list).
 
 ### The knight
 
-Each player has a knight (`rewards/knight.ts`, pure and tested), named and coloured the first time
+Each player has a knight (`rewards/knight.ts`, pure and tested), named and colored the first time
 the Quest tab opens (`ui/hero/HeroSetup.svelte`). He starts as a peasant with a patched tunic and a
 stick-and-string guitar, and earns everything by skills:
 
@@ -189,12 +189,12 @@ stick-and-string guitar, and earns everything by skills:
 each, with his mount behind him. It also draws a single item (cropped to it), or its silhouette for
 one still to earn, and a head-and-shoulders portrait for the map and atlas. The Quest screen's hero
 card shows him with his rank, gear count, the next rank and the next three items with the lessons that
-earn them; the armoury (`ui/hero/Armoury.svelte`) shows all 25. The reward screen after a lesson or
+earn them; the armory (`ui/hero/Armory.svelte`) shows all 25. The reward screen after a lesson or
 checkpoint shows what it brought, or the item still waiting when the on-your-own part had slips. The
 other heroes in the plan (rock star, pilots, legionary) will use the same slots, lessons and ranks.
 
 A **checkpoint** passes only when every part is rated clean at its own tempo; otherwise the player sees
-"not yet" and what to practise. When the course is rewritten, `placeFromSkills` carries players'
+"not yet" and what to practice. When the course is rewritten, `placeFromSkills` carries players'
 progress over through their skills (old lessons' skills come from the frozen `content/legacy.ts`).
 
 ### The 3D trophy hall and toys
@@ -232,14 +232,14 @@ The course knows which skills each player has, measures them where it can, sched
 they fade, and counts a skill as learned only when it meets a real target.
 
 - **Skills** (`learning/skills.ts`) are read off the course, not listed by hand: `stepSkills(step)`
-  says which skills a step practises, by id: `change:C|G`, `strum:4/Folk`, `notes:2` (the B string),
+  says which skills a step practices, by id: `change:C|G`, `strum:4/Folk`, `notes:2` (the B string),
   `ear:1`, `gym:5x2`, `song:<id>@<level>`, `tune:<id>`. `buildSkillMap` walks the course in order, so
   each lesson knows the skills it teaches first and the older ones it needs; `content/skillMap.ts`
   holds the course's map. Each skill has a **target**: a measure (changes a minute, BPM, or just
   clean) to reach cleanly on a number of different days.
 - **Ratings.** After a step the player taps Clean, A few slips or Had to stop. The lesson runner
   records the run (with the tempo actually played, reported by the practice tool) against every skill
-  the step practises.
+  the step practices.
 - **Skill records** (`learning/skillState.ts`, saved in `progress.skills`) keep recent runs and drive
   three things: mastery (target met on enough days), **spaced review** (the review gap doubles after a
   clean run, grows a little after slips, and returns to one day after a stop), and **adaptive tempo**

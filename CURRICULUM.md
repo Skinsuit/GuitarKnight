@@ -10,7 +10,7 @@ _8 worlds and the Christmas Recital: 9 units, 83 lessons (10–15 min each), eac
 
 **The barre ladder** — barre strength is built a minute at a time from world 4 (finger gym lessons): two strings high up the neck, then more strings, then lower frets. Every barre chord comes in three sizes (easy shape → small shape → full barre) chosen with the player's Barre switch, so the full barre in the castle is one more small step.
 
-**Skills.** Every lesson step practises named skills (a chord change, a strum, notes on a string, an ear-game level, a barre gym, a song or tune), listed under each lesson below as the skills it teaches for the first time. After each step the player rates it — clean, a few slips, or had to stop — and a skill counts as learned when its target (for example 30 clean changes a minute) is met on more than one day. Each skill has a review date that moves further out as it sticks, and the tempo adapts: up a step after 3 clean runs in a row, down a step after a stop.
+**Skills.** Every lesson step practices named skills (a chord change, a strum, notes on a string, an ear-game level, a barre gym, a song or tune), listed under each lesson below as the skills it teaches for the first time. After each step the player rates it — clean, a few slips, or had to stop — and a skill counts as learned when its target (for example 30 clean changes a minute) is met on more than one day. Each skill has a review date that moves further out as it sticks, and the tempo adapts: up a step after 3 clean runs in a row, down a step after a stop.
 
 The **daily plan** on the Quest screen fits a warm-up (skills that are due or shaky, mixed by kind, at each skill’s working tempo, plus a minute of barre gym), extra practice on new skills that are not yet at their target, the next lesson and a song into the player’s daily minutes. A **placement check** lets a player who already plays skip what they know (📍).
 
@@ -150,7 +150,7 @@ _New skills: C ↔ F change, Michael, Row the Boat Ashore ★_
 ### 2.6 Oh! Susanna
 _New skills: Oh! Susanna ★_
 
-- 👀 Song: Oh! Susanna (chords) @ 80 — 🎯 C, G and F with the Folk strum. The trickiest moment is C to F: you have just practised it!
+- 👀 Song: Oh! Susanna (chords) @ 80 — 🎯 C, G and F with the Folk strum. The trickiest moment is C to F: you have just practiced it!
 - 🤝 Chord changes: C ↔ G every 2 beats @ 70 — 🎯 This change comes up 12 times in the song.
 - 🤝 Chord changes: C ↔ F every 4 beats @ 70 — 🎯 This change comes up 2 times in the song.
 - 🤝 Song: Oh! Susanna (chords) @ 70 (loop section 2, bars 2–3) — 🎯 Round and round, slow and clean, until your fingers know the way.
@@ -294,7 +294,7 @@ _New skills: Am ↔ E change, Greensleeves ★_
 
 🛡️ Earns the knight's chainmail (body, level 3)
 
-- 👀 Chord changes: Am ↔ E every 4 beats @ 50 — 🎯 E is the Am shape moved over one string, towards the ceiling. Keep the shape and slide it across!
+- 👀 Chord changes: Am ↔ E every 4 beats @ 50 — 🎯 E is the Am shape moved over one string, toward the ceiling. Keep the shape and slide it across!
 - 🤝 Chord changes: Am ↔ E every 3 beats @ 60 — 🎯 Strum once on beat 1 with the app, then get ready for the next chord.
 - 🎸 Chord changes: Am ↔ E every 3 beats @ 60 — 🎯 Just the click now. Change on beat 1: lift your fingers together, land them together.
 - 🎵 Song: Greensleeves (chords) @ 70 — 🎯 Play along with the band. Keep going even if you miss a chord!
@@ -355,7 +355,7 @@ _New skills: Für Elise (melody)_
 ### 4.10 Wayfaring Stranger
 _New skills: Dm ↔ E7 change, Wayfaring Stranger ★_
 
-- 👀 Song: Wayfaring Stranger (chords) @ 70 — 🎯 A slow, sad song in A minor. Listen for E7: it leans back towards Am.
+- 👀 Song: Wayfaring Stranger (chords) @ 70 — 🎯 A slow, sad song in A minor. Listen for E7: it leans back toward Am.
 - 🤝 Chord changes: Dm ↔ E7 every 4 beats @ 60 — 🎯 This change comes up 2 times in the song.
 - 🤝 Chord changes: F ↔ C every 4 beats @ 60 — 🎯 This change comes up 2 times in the song.
 - 🤝 Song: Wayfaring Stranger (chords) @ 60 (loop section 2, bars 6–7) — 🎯 Round and round, slow and clean, until your fingers know the way.
@@ -468,7 +468,7 @@ _New skills: A5 ↔ G5 change, C5 ↔ D5 change, Knight Riff ★★_
 
 # ☁️ World 6: Cloud Citadel
 
-_Colour chords, walking bass and hymns — the home of Hark! and Angels._
+_Color chords, walking bass and hymns — the home of Hark! and Angels._
 
 ### 6.1 Sus chords
 _New skills: D ↔ Dsus4 change, Drawbridge ★_
@@ -496,7 +496,7 @@ _New skills: Cadd9 ↔ G change, Stained Glass ★_
 - 🎸 Chord changes: G ↔ Cadd9 every 4 beats @ 60 — 🎯 Just the click now. Change on beat 1: lift your fingers together, land them together.
 - 🎵 Song: Stained Glass (chords) @ 70 — 🎯 Play along with the band. Keep going even if you miss a chord!
 
-### 6.4 Amazing Grace, with colour
+### 6.4 Amazing Grace, with color
 _New skills: D7 ↔ Em change, Amazing Grace ★★_
 
 - 👀 Song: Amazing Grace ★★ (chords) @ 65 — 🎯 The hymn you know, with G7, Em and D7 added. Hear how they make it glow.
@@ -542,7 +542,7 @@ _New skills: Chuck strum, Will the Circle Be Unbroken ★★_
 - 🎸 Strum: Chuck on G @ 80 BPM — 🎯 Just the click: 8 bars without stopping. Try 🎤 Check my timing!
 - 🎵 Song: Will the Circle Be Unbroken ★★ (chords) @ 80 — 🎯 Play along with the band. Keep going even if you miss a chord!
 
-### 6.9 Angels: shepherds' colours
+### 6.9 Angels: shepherds' colors
 _New skills: Angels We Have Heard on High ★★★_
 
 🛡️ Earns the knight's acoustic painted with his crest (guitar, level 3)
@@ -605,7 +605,7 @@ _New skills: C ↔ E7 change, Am ↔ E7 change, Hark! The Herald Angels Sing (me
 - Tempo ladder: Angels We Have Heard on High ★★ (melody, section 2) @ 50 → 60 → 70 → 80 — 🎯 Climb only when the runs are even.
 - Echo: phrases from Angels We Have Heard on High ★★ — 2 perfect rounds
 
-### F.5 Colour chords
+### F.5 Color chords
 _New skills: A7 ↔ Em change, Hark! The Herald Angels Sing ★★_
 
 - Chord changes: Em ↔ A7 every 2 beats @ 65 — 🎯 Peace on earth, and mercy mild.
@@ -614,7 +614,7 @@ _New skills: A7 ↔ Em change, Hark! The Herald Angels Sing ★★_
 - Song: Angels We Have Heard on High ★★★ (chords) @ 70 — 🎯 Most Gloria bars have two chords. Look ahead!
 
 ### F.6 Jump in!
-- Tip — If you slip: Everyone slips sometimes, even on stage. The trick is to never stop: keep strumming the beat, find where the song is, and jump back in at the next chord. These games practise exactly that.
+- Tip — If you slip: Everyone slips sometimes, even on stage. The trick is to never stop: keep strumming the beat, find where the song is, and jump back in at the next chord. These games practice exactly that.
 - Song: Hark! The Herald Angels Sing (chords, jump in) @ 85 — 🎯 Start from wherever the dice say. Try three spots.
 - Song: Angels We Have Heard on High (chords, jump in) @ 85 — 🎯 Find your place, come in on beat 1.
 - Song: Hark! The Herald Angels Sing (chords, from memory) @ 80 — 🎯 No chord names. Peek only if you must.
@@ -640,7 +640,7 @@ _New skills: Hark! The Herald Angels Sing ★★★★★, Angels We Have Heard 
 
 🛡️ Earns the knight's shining lute-guitar (guitar, level 4)
 
-- Tip — On stage: Walk on, sit, check your tuning. Look at your partner, count "1, 2, 3, 4" together, and start. If you slip: keep the beat and jump back in. At the end: hold the last chord, then smile and bow. Practise the bow too!
+- Tip — On stage: Walk on, sit, check your tuning. Look at your partner, count "1, 2, 3, 4" together, and start. If you slip: keep the beat and jump back in. At the end: hold the last chord, then smile and bow. Practice the bow too!
 - Tune up
 - Song: Hark! The Herald Angels Sing ★★★★★ (chords, performance) @ 95 — 🎯 All three verses, no stopping.
 - Song: Angels We Have Heard on High ★★★★★ (chords, performance) @ 90 — 🎯 All four verses, no stopping.
@@ -821,7 +821,7 @@ _New skills: Barre gym: 6 strings at fret 3_
 ### 8.8 The big F
 _New skills: Barre gym: 6 strings at fret 1, When the Saints Go Marching In ★★_
 
-🛡️ Earns the knight's full plate armour (body, level 5)
+🛡️ Earns the knight's full plate armor (body, level 5)
 
 - 👀 Tip — How: 6 strings at fret 1: The full F: your 1st finger across all six strings at fret 1, with the E shape on top. Set the Barre switch to Full. Take your time: this is the top of the ladder.
 - 🤝 Finger gym: one finger across 6 strings at fret 1 — ring check, then squeeze & rest — 🎯 Make every string ring, one at a time. Then 3 squeezes.
@@ -862,24 +862,24 @@ _New skills: A/C# ↔ Bm change, F#m/A ↔ G change, Canon in D ★★_
 
 | Song | ★ | ★★ | ★★★ |
 |---|---|---|---|
-| Twinkle, Twinkle, Little Star | Basic — All downs; C F G | Colour chords — Folk; C F Dm7 G7 C/E |  |
+| Twinkle, Twinkle, Little Star | Basic — All downs; C F G | Color chords — Folk; C F Dm7 G7 C/E |  |
 | Silent Night | Basic — Waltz; C G F | Fingerpicked — Arpeggio 3/4; C G G7 C7 F Am |  |
 | We Wish You a Merry Christmas | Basic — Waltz; G C Am D Em | The real carol chords — Waltz DU; G C A7 D B7 Em |  |
 | Joy to the World | Basic — Folk; C G7 G F | Bells ringing — D-DU-UDU; C G7 G F Am Dm |  |
 | Hark! The Herald Angels Sing | Basic — All downs; G D C Em A7 E7 Am | As written — All downs; G D C Em A7 E7 Am | Walking bass — Boom-chick; G D G/B C G/F# Em A7 D/F# E7/G# Am |
-| Angels We Have Heard on High | Basic — All downs; G D E Am C D7 | Gloria runs — Folk; G D E Am C D7 | Shepherds' colours — D-DU-UDU; G D E Am C D7 |
-| O Christmas Tree | Basic — Waltz; G D7 | Colour chords — Waltz DU; G Em Am D7 |  |
+| Angels We Have Heard on High | Basic — All downs; G D E Am C D7 | Gloria runs — Folk; G D E Am C D7 | Shepherds' colors — D-DU-UDU; G D E Am C D7 |
+| O Christmas Tree | Basic — Waltz; G D7 | Color chords — Waltz DU; G Em Am D7 |  |
 | Oh! Susanna | Basic — Folk; C G F | Sevenths — D-DU-UDU; C G7 F Fmaj7 |  |
 | When the Saints Go Marching In | Basic — Folk; C G C7 F | Gospel sevenths — D-DU-UDU; C G G7 C7 F Fm |  |
 | Amazing Grace | Basic — Waltz; G C D | Sevenths and a minor — Waltz DU; G G7 C Em D7 | Fingerpicked — Arpeggio 3/4; G G7 C Em D7 |
-| Red River Valley | Basic — Folk; G D C | Sus colours — D-DU-UDU; G D7 Gsus4 Dsus4 G7 C Cadd9 |  |
+| Red River Valley | Basic — Folk; G D C | Sus colors — D-DU-UDU; G D7 Gsus4 Dsus4 G7 C Cadd9 |  |
 | Swing Low, Sweet Chariot | Basic — Folk; D G A | Gospel — D-DU-UDU; D G Bm Em A7 |  |
 | Auld Lang Syne | Basic — Folk; G D C Em | Walking bass — Folk; G D/F# G7 C Em D7 |  |
 | Will the Circle Be Unbroken | Basic — D-DU-UDU; G C D | Bluegrass sevenths — Chuck; G G7 C Em A7 D7 |  |
 | House of the Rising Sun | Basic — Arpeggio 3/4; Am C D F E | Sevenths — Arpeggio 3/4; Am C D F E E7 | The famous bass line — Arpeggio 3/4; Am C/G D/F# F E E7 |
 | Greensleeves | Basic — Waltz; Am C G Em E | F and E7 — Waltz DU; Am C G Em F E E7 | Fingerpicked — Arpeggio 3/4; Am C G Em Fmaj7 E E7 |
-| Scarborough Fair | Basic — Waltz; Am G C D | Sus colours — Arpeggio 3/4; Am Asus2 G Cmaj7 D C G6 |  |
-| Wayfaring Stranger | Basic — Folk; Am Dm E7 F C E | Sus colours — D-DU-UDU; Am Asus2 Dm Dm7 E7 Fmaj7 C Esus4 |  |
+| Scarborough Fair | Basic — Waltz; Am G C D | Sus colors — Arpeggio 3/4; Am Asus2 G Cmaj7 D C G6 |  |
+| Wayfaring Stranger | Basic — Folk; Am Dm E7 F C E | Sus colors — D-DU-UDU; Am Asus2 Dm Dm7 E7 Fmaj7 C Esus4 |  |
 | St. James Infirmary Blues | Basic — Shuffle; Am E7 Dm F | Bass walk — Shuffle; Am E7 Dm7 Am/G F7 |  |
 | Canon in D | Basic — Half time; D A Bm F#m G | Bass line — Folk; D A/C# Bm F#m/A G D/F# A |  |
 | Drawbridge | Basic — Folk; D Dsus4 Dsus2 A Asus4 A7 G | Double time — D-DU-UDU; D Dsus4 Dsus2 A Asus4 Asus2 A7 G A7sus4 |  |
@@ -887,5 +887,5 @@ _New skills: A/C# ↔ Bm change, F#m/A ↔ G change, Canon in D ★★_
 | Moonlit Moat | Basic — Half time; Cmaj7 Fmaj7 Am7 Dm7 G7 Em7 G7sus4 | Offbeat sway — Offbeat; Cmaj7 Fmaj7 Am7 Dm7 G7sus4 G7 Em7 E7 |  |
 | Knight Riff | Basic — Palm-mute chug; E5 G5 A5 | Chromatic climb — Rock accent; E5 G5 A5 Bb5 C5 D5 B5 |  |
 | Twelve-Bar Shuffle | Basic — Shuffle; A7 D7 E7 | Quick change — Shuffle; A7 D7 E7 | Blues in E — Shuffle; E7 A7 B7 |
-| Castle Climb | Basic — D-DU-UDU; Am F C G Em Dm Bm | Colour climb — D-DU-UDU; Am7 Fmaj7 C G Gsus4 Em7 Am Csus4 Dm7 Bm7 | Barre tower — D-DU-UDU; Am F (full barre) C G (full barre) Em Dm Bm (full barre) |
+| Castle Climb | Basic — D-DU-UDU; Am F C G Em Dm Bm | Color climb — D-DU-UDU; Am7 Fmaj7 C G Gsus4 Em7 Am Csus4 Dm7 Bm7 | Barre tower — D-DU-UDU; Am F (full barre) C G (full barre) Em Dm Bm (full barre) |
 | Demons | Basic — D-DU-UDU; C G Am F | Smooth bass — Chuck; C G/B Am F Cadd9 G Am7 Fmaj7 |  |

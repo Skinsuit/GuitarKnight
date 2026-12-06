@@ -108,7 +108,7 @@
     <h2>👪 For grown-ups</h2>
   </div>
   <p class="intro">
-    What each player has practised, which skills are solid or shaky, and how you can help. Everything stays on this
+    What each player has practiced, which skills are solid or shaky, and how you can help. Everything stays on this
     device.
   </p>
 
@@ -170,7 +170,7 @@
   </div>
 
   <section class="card">
-    <h3>Minutes practised, last 14 days</h3>
+    <h3>Minutes practiced, last 14 days</h3>
     <MinutesChart days={report.days} />
   </section>
 
@@ -186,7 +186,7 @@
           </div>
         {/each}
       {:else}
-        <p class="quiet">Nothing tricky right now. Ask for a mini concert of their favourite song!</p>
+        <p class="quiet">Nothing tricky right now. Ask for a mini concert of their favorite song!</p>
       {/if}
     </section>
     <section class="card">
@@ -203,7 +203,7 @@
           </div>
         {/each}
       {:else}
-        <p class="quiet">Tempos show up here after a skill has been practised a couple of times.</p>
+        <p class="quiet">Tempos show up here after a skill has been practiced a couple of times.</p>
       {/if}
     </section>
   </div>
@@ -226,7 +226,7 @@
         </div>
       {/each}
     {:else}
-      <p class="quiet">No skills practised yet. They appear here as {player.name} rates lessons.</p>
+      <p class="quiet">No skills practiced yet. They appear here as {player.name} rates lessons.</p>
     {/if}
   </section>
 
@@ -313,7 +313,7 @@
     {[
       `${lessonsDone} of ${ALL_LESSONS.length} quest lessons done`,
       startedAt && `placement check: started at “${startedAt}”`,
-      report.chords.length && `chords practised: ${report.chords.join(', ')}`
+      report.chords.length && `chords practiced: ${report.chords.join(', ')}`
     ]
       .filter(Boolean)
       .join(' · ')}

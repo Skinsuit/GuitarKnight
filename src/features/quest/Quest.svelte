@@ -2,7 +2,7 @@
   // The Quest tab: the player's knight (ui/hero, rewards/knight.ts), today's plan, the countdown to the
   // Christmas Recital, the quest itself — drawn as the atlas of worlds (Atlas.svelte), one world's
   // illustrated map (WorldMap.svelte), or a plain list — and the screens it opens: lessons, checkpoints,
-  // the warm-up, a world's review, side quests (a song's practice room), placement, the knight's armoury,
+  // the warm-up, a world's review, side quests (a song's practice room), placement, the knight's armory,
   // and the reward screen after each, with the gear and rank they brought. Which worlds are open, and
   // what is up next: learning/questProgress.ts.
   import { tick, untrack } from 'svelte';
@@ -45,7 +45,7 @@
   import KnightView from '../../ui/hero/KnightView.svelte';
   import HeroCard from '../../ui/hero/HeroCard.svelte';
   import HeroSetup from '../../ui/hero/HeroSetup.svelte';
-  import Armoury from '../../ui/hero/Armoury.svelte';
+  import Armory from '../../ui/hero/Armory.svelte';
   import Lesson from '../lesson/Lesson.svelte';
   import Placement from '../placement/Placement.svelte';
   import SongRoom from '../songs/SongRoom.svelte';
@@ -58,14 +58,14 @@
 
   type View =
     | { name: 'map' }
-    | { name: 'armoury' }
+    | { name: 'armory' }
     | { name: 'placement' }
     | { name: 'lesson'; lesson: LessonData & { unit: Unit } }
     | { name: 'test'; unit: Unit }
     | { name: 'notyet'; unit: Unit; missed: string[] }
     | { name: 'review'; steps: Step[]; title?: string }
     | { name: 'room'; song: Song }
-    | { name: 'extra'; kind: 'practise' | 'song'; title: string; steps: Step[] }
+    | { name: 'extra'; kind: 'practice' | 'song'; title: string; steps: Step[] }
     | {
         name: 'reward';
         title: string;
@@ -87,10 +87,10 @@
   });
   const P = $derived(profile.progress!);
 
-  // The knight: his look (the highest item in each slot), his colours, and setting him up.
+  // The knight: his look (the highest item in each slot), his colors, and setting him up.
   let editHero = $state(false);
   const look = $derived(lookOf(P));
-  const knight = $derived(profile.hero ? { look, colours: profile.hero } : null);
+  const knight = $derived(profile.hero ? { look, colors: profile.hero } : null);
   /** Before and after a lesson or checkpoint: what it brought. */
   const snapshot = () => ({ items: earnedItems(P), rank: rankIndex(UNITS, P) });
   const countdown = recitalCountdown();
@@ -178,7 +178,7 @@
     }))
   );
   const lessonById = (id: string) => ALL_LESSONS.find((l) => l.id === id);
-  /** For the hero card and the armoury: a lesson's title, where it is, and whether its world is open. */
+  /** For the hero card and the armory: a lesson's title, where it is, and whether its world is open. */
   const lessonInfo = (id: string) => {
     const l = lessonById(id)!;
     return { title: l.title, where: `${where(l.unit)} · ${l.unit.title}`, open: isOpen(l.unit) };
@@ -199,7 +199,7 @@
       if (only)
         view = {
           name: 'extra',
-          kind: 'practise',
+          kind: 'practice',
           title: `✨ ${unit.title}: review stone`,
           steps: practiceSteps(P, SKILL_MAP, [only], Date.now(), profile.pace)
         };
@@ -227,14 +227,14 @@
   const plan = $derived(
     dailyPlan(P, profile.dailyGoal ?? DEFAULT_GOAL, {
       warmup: review ? { items: review.steps.length, due: review.due } : null,
-      practise: keepGoing.length ? { ids: keepGoing, names: keepGoing.map((id) => skillOf(id).name) } : null,
+      practice: keepGoing.length ? { ids: keepGoing, names: keepGoing.map((id) => skillOf(id).name) } : null,
       next: next ? { title: next.title, where: `${where(next.unit)} · ${next.unit.title}` } : null,
       song: readySong ? { title: readySong.title } : null
     })
   );
   function openItem(kind: PlanKind) {
     if (kind === 'warmup' && review) view = { name: 'review', steps: review.steps };
-    else if (kind === 'practise' && keepGoing.length)
+    else if (kind === 'practice' && keepGoing.length)
       view = {
         name: 'extra',
         kind,
@@ -262,7 +262,7 @@
         )
       };
   }
-  function finishExtra(kind: 'practise' | 'song', title: string) {
+  function finishExtra(kind: 'practice' | 'song', title: string) {
     markDone(P, kind);
     view = {
       name: 'reward',
@@ -274,7 +274,7 @@
   }
   const totalDone = $derived(ALL_LESSONS.filter((l) => status(l.id) === 'done').length);
   const totalPlaced = $derived(ALL_LESSONS.filter((l) => status(l.id) === 'placed').length);
-  /** Done, or passed over because the player already knows it: both count towards the quest. */
+  /** Done, or passed over because the player already knows it: both count toward the quest. */
   const totalCovered = $derived(totalDone + totalPlaced);
   const lessonDoneToday = $derived(plan.items.some((i) => i.kind === 'lesson' && i.done));
 
@@ -358,7 +358,7 @@
   {@const v = view}
   <Lesson
     title={v.title}
-    subtitle={v.kind === 'practise'
+    subtitle={v.kind === 'practice'
       ? 'New skills, on your own, until they reach their target'
       : 'A song you are ready for'}
     steps={v.steps}
@@ -384,7 +384,7 @@
   <div class="reward">
     <h2>🛡️ Not yet — nearly there!</h2>
     <p>
-      To pass the {u.title} checkpoint, every part has to be clean at its tempo. Practise
+      To pass the {u.title} checkpoint, every part has to be clean at its tempo. Practice
       {view.missed.length === 1 ? 'this one' : 'these'}, then try again:
     </p>
     <ul class="missed">
@@ -412,7 +412,7 @@
       <div class="gear">
         {#each v.items as item (item.lesson)}
           <div class="got">
-            <KnightView only={item} colours={profile.hero} fit size={92} label={item.name} />
+            <KnightView only={item} colors={profile.hero} fit size={92} label={item.name} />
             <b>{item.name}</b>
           </div>
         {/each}
@@ -431,17 +431,17 @@
     {#if v.items.length || v.rank}
       <KnightView
         {look}
-        colours={profile.hero}
+        colors={profile.hero}
         size={200}
         label="{heroName}, {KNIGHT_RANKS[rankIndex(UNITS, P)].title}"
       />
     {/if}
     <button class="go" onclick={() => (view = { name: 'map' })}>Back to the quest →</button>
   </div>
-{:else if view.name === 'armoury'}
-  <Armoury
+{:else if view.name === 'armory'}
+  <Armory
     name={profile.hero?.name ?? profile.name}
-    colours={profile.hero}
+    colors={profile.hero}
     progress={P}
     {lessonInfo}
     onlesson={openLesson}
@@ -465,13 +465,13 @@
   <div class="hero">
     <HeroCard
       name={profile.hero.name}
-      colours={profile.hero}
+      colors={profile.hero}
       progress={P}
       units={UNITS}
       {lessonInfo}
       order={lessonOrder}
       onlesson={openLesson}
-      onarmoury={() => (view = { name: 'armoury' })}
+      onarmory={() => (view = { name: 'armory' })}
       onedit={() => (editHero = true)}
     />
   </div>

@@ -59,7 +59,7 @@ export const KNIGHT_GEAR: GearItem[] = [
     ['ww3', 'Leather jerkin'],
     ['mm3', 'Chainmail'],
     ['ff1', 'Brigandine with fur-lined cape'],
-    ['kc8', 'Full plate armour']
+    ['kc8', 'Full plate armor']
   ]),
   ...ladder('hands', [
     ['ww2', 'Wooden shield'],
@@ -189,8 +189,8 @@ export function gains(
   };
 }
 
-/** His colours, picked by the player: livery (tunic, shield, banner), cape, hair and skin. */
-export interface KnightColours {
+/** His colors, picked by the player: livery (tunic, shield, banner), cape, hair and skin. */
+export interface KnightColors {
   livery: string;
   cape: string;
   hair: string;
@@ -202,8 +202,8 @@ export const CAPES = ['#8e1b1b', '#173f73', '#1e5a36', '#4d2370', '#9a5b0c', '#2
 export const HAIR = ['#2b1a10', '#5a3a22', '#a0642d', '#e0b860', '#c4471c', '#1c1c1c', '#cfcfcf'];
 export const SKINS = ['#f6d2b5', '#e8b48f', '#c98e64', '#a26a42', '#6e4428'];
 
-/** His colours before the player picks any (or for a player who has not met him yet). */
-export const DEFAULT_COLOURS: KnightColours = { livery: LIVERY[1], cape: CAPES[0], hair: HAIR[2], skin: SKINS[1] };
+/** His colors before the player picks any (or for a player who has not met him yet). */
+export const DEFAULT_COLORS: KnightColors = { livery: LIVERY[1], cape: CAPES[0], hair: HAIR[2], skin: SKINS[1] };
 
 /** "Sir Leo": the knight's name as he is called. */
 export const knightName = (name: string): string => `Sir ${name.trim() || 'Knight'}`;

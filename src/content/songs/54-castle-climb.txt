@@ -12,7 +12,7 @@ Chorus: F G Em Am | F G C C
 Bridge: Dm Bm Em Am | F F G G
 Chorus: F G Em Am | F G C C
 
-level: Colour climb
+level: Color climb
 notes: Sevenths and sus chords on the same climb.
 Verse x2: Am7 Fmaj7 C G | Am7 Fmaj7 Gsus4 G
 Chorus: Fmaj7 G Em7 Am | Fmaj7 G Csus4 C

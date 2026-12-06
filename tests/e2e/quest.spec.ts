@@ -27,7 +27,7 @@ test('the recital unit has its lessons, and a clean run climbs the tempo ladder'
   expect(errors).toEqual([]);
 });
 
-test('a new player meets their knight: names him and picks his colours', async ({ page }) => {
+test('a new player meets their knight: names him and picks his colors', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/');
   await page.getByText('Player 1').first().click();
@@ -35,21 +35,21 @@ test('a new player meets their knight: names him and picks his colours', async (
   await expect(page.locator('.nextbox')).toHaveCount(0); // the quest waits until he is ready
   await page.locator('.setup input').fill('Leo');
   await expect(page.locator('.setup .preview')).toContainText('Sir Leo');
-  await page.getByRole('button', { name: 'His colours #c0392b' }).click();
+  await page.getByRole('button', { name: 'His colors #c0392b' }).click();
   await tap(page, /Start the quest/);
   await expect(page.locator('.herocard h2')).toContainText('Sir Leo');
   await expect(page.locator('.herocard .rank')).toContainText('Peasant');
   await expect(page.locator('.herocard .count')).toContainText('0 of 25 gear');
   await expect(page.locator('.herocard .coming li')).toHaveCount(3);
   await expect(page.locator('.herocard .coming li').first()).toContainText('Wool cloak');
-  // he can be changed later, and the armoury shows all 25 items
+  // he can be changed later, and the armory shows all 25 items
   await page.locator('.herocard .link', { hasText: 'change' }).click();
   await page.locator('.setup input').fill('Leonard');
   await tap(page, 'Done');
   await expect(page.locator('.herocard h2')).toContainText('Sir Leonard');
   await tap(page, /All his gear/);
-  await expect(page.locator('.armoury .item')).toHaveCount(25);
-  await expect(page.locator('.armoury .item.mine')).toHaveCount(0);
+  await expect(page.locator('.armory .item')).toHaveCount(25);
+  await expect(page.locator('.armory .item.mine')).toHaveCount(0);
   const hero = await page.evaluate(() => JSON.parse(localStorage.getItem('guitarknight.save')!).profiles[0].hero);
   expect(hero).toMatchObject({ name: 'Leonard', livery: '#c0392b' });
   expect(errors).toEqual([]);

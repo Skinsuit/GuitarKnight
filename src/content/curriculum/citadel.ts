@@ -1,4 +1,4 @@
-// World 6 · Cloud Citadel ☁️: colour chords (sus, add9, maj7, slash chords), walking bass, boom-chick
+// World 6 · Cloud Citadel ☁️: color chords (sus, add9, maj7, slash chords), walking bass, boom-chick
 // and the chuck, hymns — and the home of Hark! and Angels (the Christmas Recital comes right after).
 import { changeLesson, check, gymLesson, songLesson, strumLesson } from './build';
 import type { Unit } from './types';
@@ -8,7 +8,7 @@ export const CITADEL: Unit = {
   world: 'citadel',
   title: 'Cloud Citadel',
   emoji: '☁️',
-  about: 'Colour chords, walking bass and hymns — the home of Hark! and Angels.',
+  about: 'Color chords, walking bass and hymns — the home of Hark! and Angels.',
   lessons: [
     changeLesson('cc1', 'Sus chords', {
       chords: ['D', 'Dsus4'],
@@ -24,7 +24,7 @@ export const CITADEL: Unit = {
       tip: 'One finger is in both chords: keep it planted, like an anchor. The other fingers move across together.',
       song: 'Stained Glass'
     }),
-    songLesson('cc4', 'Amazing Grace, with colour', {
+    songLesson('cc4', 'Amazing Grace, with color', {
       song: 'Amazing Grace',
       level: 1,
       tip: 'The hymn you know, with G7, Em and D7 added. Hear how they make it glow.'
@@ -52,7 +52,7 @@ export const CITADEL: Unit = {
       song: { title: 'Will the Circle Be Unbroken', level: 1 },
       bpm: 80
     }),
-    songLesson('cc9', "Angels: shepherds' colours", {
+    songLesson('cc9', "Angels: shepherds' colors", {
       song: 'Angels We Have Heard on High',
       level: 2,
       tip: 'The Gloria with E and Am, and the pop strum. Ready for the recital festival next!'

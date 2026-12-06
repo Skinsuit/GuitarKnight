@@ -30,7 +30,7 @@ describe('known skills', () => {
     expect(known.has('change:C|G')).toBe(true);
     expect(known.has('change:C|F')).toBe(true); // F, the small shape
     expect(known.has('change:Bm|G')).toBe(false);
-    expect(known.has('change:Cadd9|G')).toBe(false); // no colour chords
+    expect(known.has('change:Cadd9|G')).toBe(false); // no color chords
   });
 
   it('strums count in both time signatures, and easier relatives come along', () => {

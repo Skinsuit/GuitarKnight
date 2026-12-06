@@ -46,7 +46,7 @@ describe('skill ids from lesson steps', () => {
     expect(changeId('Am', 'F:mini')).toBe('change:Am|F');
   });
 
-  it('a melody practises its tune and the strings it is played on', () => {
+  it('a melody practices its tune and the strings it is played on', () => {
     expect(stepSkills({ type: 'song', title: '', song: 'Tune', mode: 'melody', bpm: 70 }, songs)).toEqual([
       'tune:tune',
       'notes:3',
@@ -89,7 +89,7 @@ describe('skill names and targets', () => {
 });
 
 describe('the course skill map', () => {
-  it('every lesson step that practises something maps to named skills', () => {
+  it('every lesson step that practices something maps to named skills', () => {
     expect(SKILL_MAP.skills.size).toBeGreaterThan(80);
     for (const skill of SKILL_MAP.skills.values()) {
       expect(skill.name).not.toMatch(/undefined|\?/);
@@ -168,7 +168,7 @@ describe('skill records', () => {
     expect(skillStatus(rec, day(25))).toBe('shaky');
   });
 
-  it('practising twice in one day does not push the review out twice', () => {
+  it('practicing twice in one day does not push the review out twice', () => {
     const rec = run(undefined, [
       [3, 30, day(0)],
       [3, 30, day(1)],
