@@ -6,12 +6,13 @@ star, a civilian pilot, a naval aviator or a Roman legionary), earning his gear 
 way from peasant to champion, from first chords to full barre chords,
 one new thing per lesson (watch, play with help, play on your own, then use it in a real song), a
 song library with a backing band, sheet music and tab, a tuner, a
-rhythm trainer, an ear-training game, practice rooms that build a character for each song mastered,
+rhythm trainer, an ear-training game, practice rooms that build a character for each song mastered
+(it joins the hero's party, walks with him on the map, and sits down when its song is due for review),
 a 3D trophy hall of cups, statues and toys earned by mastery, and a notation editor for writing songs. Everything stays on the device; it works
 offline and installs to a tablet's home screen.
 
 The version is named, not numbered: each big update is a knight's weapon, counted in Roman numerals
-(`src/app/version.ts`). The current one is **Lance I**, the hero update.
+(`src/app/version.ts`). The current one is **Lance II**, the hero update with companions.
 
 Underneath is a learning engine: every skill the course teaches is tracked against a clear target,
 practice is rated (with microphone checks for timing and melody notes), reviews come back before

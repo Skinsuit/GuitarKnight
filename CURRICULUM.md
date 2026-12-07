@@ -6,6 +6,8 @@ _8 worlds and the Christmas Recital: 9 units, 83 lessons (10–15 min each), eac
 
 **Five heroes.** Instead of the knight a player can be a rock star (Busker → Rock Legend), a civilian pilot (Hangar helper → Captain), a naval aviator (Cadet → Admiral), a roman legionary (Recruit → General): the same lessons earn their own gear in the same slots. Each hero keeps his own quest, gear and rank, so a player can switch and come back; skills belong to the player, so a lesson whose skills are already learned runs as a quick replay (only its 🎸 on-your-own part), which also counts as a review. The gear named below is the knight's.
 
+**Companions.** Mastering a song in its practice room completes its character, who joins the hero’s party. Up to three walk with him on the map; the rest wait at his home, where the player swaps them. When a song is due for review, its companion sits down and asks to play it, and playing it brings it back in step. Another hero recruits a mastered song’s companion with one clean play-through.
+
 **One new thing per lesson, always in the same pattern:** 👀 watch and listen → 🤝 play with help (the app plays along) → 🎸 play on your own → 🎵 use it straight away in a real song. Some lessons add 🔀 mix it up (the new chord with an older one) or 👂 by ear (the Echo game). Song lessons loop the song’s two hardest bars before the whole song and a performance.
 
 **Checkpoints** test the skills for real: every part must be rated clean at the tempo shown.

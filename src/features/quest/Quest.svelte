@@ -14,11 +14,11 @@
     type Step,
     type Unit
   } from '../../content/curriculum';
-  import { buildReview, finishReview, practiceSteps } from '../../learning/review';
+  import { buildReview, finishReview, practiceSteps, songReview } from '../../learning/review';
   import { pacedSteps } from '../../learning/pace';
   import { DEFAULT_GOAL, dailyPlan, markDone, stillLearning, type PlanKind } from '../../learning/dailyPlan';
   import { readiness } from '../../learning/songLibrary';
-  import { infoFor, skillOf } from '../../content/skillMap';
+  import { allSongs, infoFor, skillOf } from '../../content/skillMap';
   import { library } from '../../content/songs';
   import { arrangement } from '../../music/songFormat';
   import { seedFromLessons } from '../../learning/skillState';
@@ -45,13 +45,17 @@
   import { recitalCountdown } from '../../learning/countdown';
   import { emptyProgress, type Profile } from '../../storage/saveData';
   import Hero from '../../ui/hero/Hero.svelte';
+  import { figureURL } from '../../ui/figureImage';
   import HeroCard from '../../ui/hero/HeroCard.svelte';
   import HeroSetup from '../../ui/hero/HeroSetup.svelte';
   import Armory from '../../ui/hero/Armory.svelte';
   import Lesson from '../lesson/Lesson.svelte';
   import Placement from '../placement/Placement.svelte';
   import SongRoom from '../songs/SongRoom.svelte';
-  import WorldMap, { type MapRegion } from './WorldMap.svelte';
+  import WorldMap, { type CompanionSpot, type MapRegion, type PartyMember } from './WorldMap.svelte';
+  import { companionState, partyOf, wantsToPlay } from '../../rewards/companions';
+  import { CHARACTERS, CHARACTER_PARTS } from '../../rewards/characters';
+  import { defaultCharacter, partsFor, songChallenges } from '../../learning/mastery';
   import Atlas from './Atlas.svelte';
   import { atlasTilts } from '../../ui/three/stage';
   import { upNext, worldStates } from '../../learning/questProgress';
@@ -67,6 +71,7 @@
     | { name: 'notyet'; unit: Unit; missed: string[] }
     | { name: 'review'; steps: Step[]; title?: string }
     | { name: 'room'; song: Song }
+    | { name: 'companion'; song: Song; who: string; steps: Step[] }
     | { name: 'extra'; kind: 'practice' | 'song'; title: string; steps: Step[] }
     | {
         name: 'reward';
@@ -193,6 +198,46 @@
       ...(u.world === 'bonus' && countdown ? { note: `🎄 ${countdown}` } : {})
     }))
   );
+  // Companions (rewards/companions.ts): each side quest's character at its spot on the map, as far as the
+  // practice room has built it, and the ones following the hero (sitting down when their song is due).
+  const characterOf = (song: Song) => P.mastery?.[song.id]?.character ?? defaultCharacter(song);
+  function partsBuilt(song: Song): number {
+    const m = P.mastery?.[song.id];
+    if (!m) return 0;
+    if (m.mastered) return CHARACTER_PARTS;
+    const done = Object.keys(m.done).length;
+    return done ? partsFor(done, m.total ?? songChallenges(song).length) : 0;
+  }
+  const spots = $derived.by(() => {
+    const out: Record<string, CompanionSpot> = {};
+    for (const r of regions)
+      for (const song of r.songs)
+        out[song.id] = { character: characterOf(song), parts: partsBuilt(song), state: companionState(P, song.id) };
+    return out;
+  });
+  const party = $derived.by(() => {
+    const songs = allSongs();
+    return partyOf(P).flatMap((id): PartyMember[] => {
+      const song = songs.find((s) => s.id === id);
+      return song ? [{ song, character: characterOf(song), sitting: wantsToPlay(P, id) }] : [];
+    });
+  });
+  /** Plays a song with its companion: the parts of it that are due, on your own. */
+  function playWith(song: Song) {
+    const who = (CHARACTERS[characterOf(song)] ?? CHARACTERS.minstrel).name;
+    view = { name: 'companion', song, who, steps: songReview(P, SKILL_MAP, song, who, Date.now(), profile.pace) };
+  }
+  function finishCompanion(song: Song, who: string) {
+    markDone(P, 'song');
+    view = {
+      name: 'reward',
+      title: `${song.title} with your ${who}`,
+      items: [],
+      rank: null,
+      note: `Your ${who} is back on its feet and in step!`
+    };
+  }
+
   const lessonById = (id: string) => ALL_LESSONS.find((l) => l.id === id);
   /** For the hero card and the armory: a lesson's title, where it is, and whether its world is open. */
   const lessonInfo = (id: string) => {
@@ -384,8 +429,26 @@
       onexit={() => (view = { name: 'map' })}
     />
   {/key}
+{:else if view.name === 'companion'}
+  {@const v = view}
+  <Lesson
+    title="🎵 {v.song.title}"
+    subtitle="With your {v.who}"
+    steps={v.steps}
+    logAs="companion:{v.song.id}"
+    onfinish={() => finishCompanion(v.song, v.who)}
+    onexit={() => (view = { name: 'map' })}
+  />
 {:else if view.name === 'test'}
   {@const u = view.unit}
+  {#if party.length}
+    <div class="cheer" aria-label="Your party cheers you on">
+      {#each party as m (m.song.id)}
+        <img class="fan" src={figureURL(m.character)} alt="" width="52" height="52" />
+      {/each}
+      <b>Your party cheers you on!</b>
+    </div>
+  {/if}
   <Lesson
     title="🏆 {u.title} — test"
     subtitle="Pass it to complete the whole unit"
@@ -567,6 +630,12 @@
           </button>
         {/each}
         {#if plan.finished}<p class="yay">🎉 Today's practice is done! Anything more is a bonus.</p>{/if}
+        {#each party.filter((m) => m.sitting) as m (m.song.id)}
+          <!-- a companion asking to play its song (it sits on the map until it's played) -->
+          <button class="link more ask" onclick={() => playWith(m.song)}>
+            ♪ Your {(CHARACTERS[m.character] ?? CHARACTERS.minstrel).name} sat down: play “{m.song.title}” together
+          </button>
+        {/each}
         {#if lessonDoneToday && next}
           <button class="link more" onclick={() => (view = { name: 'lesson', lesson: next, replay: replayable(next) })}>
             ➕ Bonus: {next.title}
@@ -639,6 +708,10 @@
       ontest={(id) => (view = { name: 'test', unit: UNITS.find((u) => u.id === id)! })}
       onsong={(song) => (view = { name: 'room', song })}
       onreview={openWorldReview}
+      {spots}
+      {party}
+      home={H.home.name.toLowerCase()}
+      oncompanion={playWith}
     />
   {:else}
     <div class="units">
@@ -691,6 +764,39 @@
 {/if}
 
 <style>
+  /* the party at the checkpoint gate, cheering */
+  .cheer {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    margin: 0 0 6px;
+    padding: 6px 12px;
+    border-radius: 14px;
+    background: #ffffff12;
+  }
+  .cheer b {
+    margin-left: 8px;
+    align-self: center;
+  }
+  .fan {
+    animation: cheer 0.7s ease-in-out infinite alternate;
+  }
+  .fan:nth-child(2) {
+    animation-delay: 0.23s;
+  }
+  .fan:nth-child(3) {
+    animation-delay: 0.46s;
+  }
+  @keyframes cheer {
+    to {
+      transform: translateY(-8px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fan {
+      animation: none;
+    }
+  }
   .views {
     display: flex;
     gap: 8px;
@@ -815,6 +921,9 @@
   }
   .hero + .hero {
     margin-top: 12px;
+  }
+  .ask {
+    color: #c39bff;
   }
   .countdown {
     font-weight: 800;

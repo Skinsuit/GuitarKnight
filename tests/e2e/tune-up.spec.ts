@@ -2,6 +2,7 @@
 // worth trying), switching pace changes the lesson's targets, and the report copies as text.
 import { expect, test } from '@playwright/test';
 import { listView, tap, watchErrors, meetKnight } from './helpers';
+import { VERSION } from '../../src/app/version';
 
 const NOW = Date.now();
 /** Sam has struggled through five Meadowvale lessons this week. */
@@ -56,7 +57,7 @@ test('the tune-up card suggests a gentler pace, which lowers the targets; the re
   await card.getByRole('button', { name: /Copy tune-up report/ }).click();
   await expect(card).toContainText('Copied!');
   const text = await page.evaluate(() => navigator.clipboard.readText());
-  expect(text).toContain('GuitarKnight Lance I tune-up report');
+  expect(text).toContain(`GuitarKnight ${VERSION} tune-up report`);
   expect(text).toContain('== Sam · pace Gentle · daily goal 15 min ==');
   expect(text).toContain('mv3 Meadowvale:');
   expect(text).toMatch(/3D speed not measured yet|3D \d+ fps/);

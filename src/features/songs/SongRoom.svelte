@@ -1,6 +1,8 @@
 <script lang="ts">
   // A song's practice room: the song's character, built part by part as the player completes
   // the song's challenges (learn the chords, the tune, quiz, tempo ladder, memory, duet, levels, performance).
+  // Mastering the song sends the finished character to the hero as a companion (rewards/companions.ts);
+  // another hero recruits it here with one clean play-through.
   import { untrack } from 'svelte';
   import Lesson from '../lesson/Lesson.svelte';
   import BuildView from '../../ui/BuildView.svelte';
@@ -16,13 +18,24 @@
     GROUPS
   } from '../../learning/mastery';
   import { pacedSteps } from '../../learning/pace';
+  import { arrangement } from '../../music/songFormat';
+  import { companionState, joinHero } from '../../rewards/companions';
+  import { heroKindOf } from '../../rewards/knight';
+  import { HERO_KINDS, heroTitle } from '../../rewards/heroes';
+  import type { Step } from '../../content/curriculum/types';
 
   import type { Song } from '../../music/types';
   import type { Profile } from '../../storage/saveData';
   import type { Challenge } from '../../learning/mastery';
 
-  type Reward = ReturnType<typeof completeChallenge> & { c: Challenge };
-  type View = { name: 'room' } | { name: 'pick' } | { name: 'lesson'; c: Challenge } | ({ name: 'reward' } & Reward);
+  type Reward = ReturnType<typeof completeChallenge> & { c: Challenge; joined: 'party' | 'home' | null };
+  type View =
+    | { name: 'room' }
+    | { name: 'pick' }
+    | { name: 'lesson'; c: Challenge }
+    | ({ name: 'reward' } & Reward)
+    | { name: 'recruit' }
+    | { name: 'recruited'; joined: 'party' | 'home' | null; passed: boolean };
 
   let { song, profile, onback }: { song: Song; profile: Profile; onback: () => void } = $props();
   // the room is rebuilt for each song (the parent keys it by song)
@@ -38,8 +51,41 @@
     view = { name: 'lesson', c };
   }
   function finished(c: Challenge) {
-    view = { name: 'reward', c, ...completeChallenge(profile.progress!, song, c.id) };
+    const r = completeChallenge(profile.progress!, song, c.id);
+    const joined = r.justMastered ? joinHero(profile.progress!, song.id) : null;
+    view = { name: 'reward', c, ...r, joined };
   }
+
+  // The hero this room's companion joins, and where it goes.
+  const kind = $derived(heroKindOf(profile));
+  const hero = $derived(heroTitle(kind, profile.hero?.name ?? '', 0));
+  const home = $derived(HERO_KINDS[kind].home.name.toLowerCase());
+  const companion = $derived(companionState(profile.progress!, song.id));
+  /** Recruiting: the song once through, clean, at its practice tempo, on your own. */
+  const recruitSteps = $derived<Step[]>(
+    pacedSteps(
+      [
+        {
+          type: 'song',
+          title: `Play: ${song.title}`,
+          song: song.title,
+          songObj: song,
+          mode: 'chords',
+          bpm: arrangement(song, 0).practiceTempo,
+          help: false,
+          goal: `All the way through, clean: that recruits your ${CHARACTERS[m.character].name}.`
+        }
+      ],
+      profile.pace
+    )
+  );
+  function recruited(passed: boolean) {
+    view = { name: 'recruited', passed, joined: passed ? joinHero(profile.progress!, song.id) : null };
+  }
+  const joinedText = (joined: 'party' | 'home' | null, name: string) =>
+    joined === 'home'
+      ? `Your ${name} joins ${hero}, and waits at your ${home}: swap it into your party there.`
+      : `Your ${name} joins ${hero}'s party and walks with ${hero} on the map!`;
   const when = (t: number) => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 </script>
 
@@ -55,13 +101,40 @@
     onfinish={() => finished(c)}
     onexit={() => (view = { name: 'room' })}
   />
+{:else if view.name === 'recruit'}
+  <Lesson
+    title="🤝 Recruit your {CHARACTERS[m.character].name}"
+    subtitle="{song.title} · practice room"
+    steps={recruitSteps}
+    logAs="room:{song.id}/recruit"
+    backLabel="Practice room"
+    onfinish={(result) => recruited(result.passed)}
+    onexit={() => (view = { name: 'room' })}
+  />
+{:else if view.name === 'recruited'}
+  {@const r = view}
+  <div class="reward">
+    {#if r.passed}
+      <h2>🤝 {CHARACTERS[m.character].name} recruited!</h2>
+      <p class="big">{joinedText(r.joined, CHARACTERS[m.character].name)}</p>
+    {:else}
+      <h2>So close!</h2>
+      <p class="big">
+        Play it once more, all the way through and clean, to recruit your {CHARACTERS[m.character].name}.
+      </p>
+    {/if}
+    <ToyView kind={m.character} parts={CHARACTER_PARTS} size={220} />
+    {#if !r.passed}<button class="go" onclick={() => (view = { name: 'recruit' })}>🔁 Try again</button>{/if}
+    <button class="ghost" onclick={() => (view = { name: 'room' })}>Back to the practice room</button>
+  </div>
 {:else if view.name === 'reward'}
   {@const r = view}
   <div class="reward">
     <h2>{r.justMastered ? '🏆' : '🎉'} {r.c.title} — done!</h2>
     {#if r.justMastered}
       <p class="big">You mastered {song.title}!</p>
-      <p>Your {characterName(r.character)} is complete and has moved into your trophy room.</p>
+      <p>Your {characterName(r.character)} is complete: its statue is in your trophy room.</p>
+      {#if r.joined}<p class="big">🤝 {joinedText(r.joined, characterName(r.character))}</p>{/if}
     {:else if r.first && r.parts > r.before}
       <p class="big">
         +{r.parts - r.before}
@@ -98,8 +171,20 @@
       <p class="lead">
         {m.mastered
           ? `🏆 Mastered! Every challenge done.`
-          : `Every challenge you finish builds your ${CHARACTERS[m.character].name}. Finish them all to master the song.`}
+          : `Every challenge you finish builds your ${CHARACTERS[m.character].name}. Finish them all to master the song, and it joins your party.`}
       </p>
+      {#if companion === 'ready'}
+        <div class="recruit">
+          <p>
+            🤝 Your {CHARACTERS[m.character].name} is ready to join {hero}! Play the song once, clean, to recruit it.
+          </p>
+          <button class="go" onclick={() => (view = { name: 'recruit' })}>🤝 Recruit</button>
+        </div>
+      {:else if companion === 'party'}
+        <p class="with">🤝 In {hero}'s party: it walks with {hero} on the map.</p>
+      {:else if companion === 'home'}
+        <p class="with">🤝 With {hero}: it waits at your {home}.</p>
+      {/if}
       <div class="bar"><div style="width:{(done / challenges.length) * 100}%"></div></div>
       <p>{done} of {challenges.length} challenges done</p>
       {#if next}<button class="go" onclick={() => start(next)}>▶ Next: {next.emoji} {next.title}</button>{/if}
@@ -146,6 +231,17 @@
 {/if}
 
 <style>
+  .recruit {
+    margin: 8px 0;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: #f2c14e22;
+    border: 1px solid #f2c14e66;
+  }
+  .recruit p,
+  .with {
+    margin: 0 0 8px;
+  }
   .top {
     display: flex;
     align-items: center;

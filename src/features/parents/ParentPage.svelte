@@ -90,6 +90,7 @@
       const songId = id.slice('room:'.length).split('/')[0];
       return `${library.find((s) => s.id === songId)?.title ?? songId} · ${title}`;
     }
+    if (id.startsWith('companion:')) return `${title} (with a companion, a review)`;
     const lesson = ALL_LESSONS.find((l) => l.id === id);
     return lesson ? `${lesson.unit.title}: ${lesson.title}` : title;
   }
