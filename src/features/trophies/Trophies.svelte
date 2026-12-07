@@ -1,10 +1,11 @@
 <script lang="ts">
   // The Trophies tab: the player's trophy hall, his hero's home (a castle hall, green room, hangar, ready
-  // room or barracks, rewards/heroes.ts), with the active hero's cups. Cups for the worlds, statues of song characters and
+  // room or barracks, rewards/heroes.ts), with the active hero's party of companions (Party.svelte) and cups. Cups for the worlds, statues of song characters and
   // the builds from the workshop, in gold, silver or bronze (learning/trophyCase.ts decides). Shown as
   // the 3D hall (TrophyHall.svelte), or as flat shelves on devices without 3D, set to 2D, or too slow.
   import BuildView from '../../ui/BuildView.svelte';
   import TrophyHall from './TrophyHall.svelte';
+  import Party from './Party.svelte';
   import { toyName } from './names';
   import { CHARACTERS } from '../../rewards/characters';
   import { songChallenges, countDone } from '../../learning/mastery';
@@ -15,12 +16,13 @@
   import { loadMySongs } from '../../storage/mySongs';
   import { setGraphicsMode, use3D } from '../../ui/three/stage';
   import { emptyProgress, type Profile } from '../../storage/saveData';
-  import { HERO_KINDS } from '../../rewards/heroes';
+  import { HERO_KINDS, heroTitle } from '../../rewards/heroes';
   import { heroKindOf } from '../../rewards/knight';
 
   let { profile }: { profile: Profile } = $props();
   const P = $derived(profile.progress ?? emptyProgress());
   const home = $derived(HERO_KINDS[heroKindOf(profile)].home);
+  const heroName = $derived(heroTitle(heroKindOf(profile), profile.hero?.name ?? '', 0));
   const songs = [...loadMySongs(), ...library];
   const worlds = UNITS.filter((u) => u.world !== 'bonus');
 
@@ -72,6 +74,10 @@
       <button class:sel={!threeD} onclick={() => choose('2d')}>🖼️ Flat</button>
     </span>
   </div>
+
+  {#if profile.progress && profile.hero}
+    <Party progress={profile.progress} hero={heroName} home={home.name.toLowerCase()} />
+  {/if}
 
   {#if !anything}
     <p class="empty">

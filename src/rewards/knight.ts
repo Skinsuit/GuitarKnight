@@ -10,10 +10,10 @@
 // when the placement check passed the lesson over because the player already knows it. Lessons
 // finished before the knight arrived count too: `seedGear` turns them into gear once.
 //
-// Each hero has his own quest: lessons, checkpoints, gear and what he wears (HERO_FIELDS). The active
+// Each hero has his own quest: lessons, checkpoints, gear, what he wears and his companions (HERO_FIELDS). The active
 // hero's quest lives in the progress record itself, where everything else reads it; the others wait in
-// `progress.heroes` until the player switches back (switchHero). Skills, reviews and the lesson log
-// belong to the player, not the hero, so they carry over.
+// `progress.heroes` until the player switches back (switchHero). Skills, reviews, song mastery and the
+// lesson log belong to the player, not the hero, so they carry over.
 import type { Step, Unit } from '../content/curriculum/types';
 import type { Profile, Progress } from '../storage/saveData';
 import { covered } from '../learning/questProgress';
@@ -265,7 +265,7 @@ export const dressedDown = (progress: Progress): boolean => {
 // Switching heroes.
 
 /** What each hero keeps for himself; everything else in the progress record belongs to the player. */
-export const HERO_FIELDS = ['lessons', 'tests', 'gear', 'wear'] as const;
+export const HERO_FIELDS = ['lessons', 'tests', 'gear', 'wear', 'companions', 'party'] as const;
 export type HeroQuest = Pick<Progress, (typeof HERO_FIELDS)[number]>;
 
 /** Which hero the player is now (a knight, for anyone who met the hero before there were others). */
@@ -277,6 +277,8 @@ function park(progress: Progress): HeroQuest {
   const quest: HeroQuest = { lessons: progress.lessons, tests: progress.tests };
   if (progress.gear) quest.gear = progress.gear;
   if (progress.wear) quest.wear = progress.wear;
+  if (progress.companions) quest.companions = progress.companions;
+  if (progress.party) quest.party = progress.party;
   return quest;
 }
 
@@ -297,6 +299,10 @@ export function switchHero(profile: Profile, to: Profession): void {
   p.gear = back?.gear ?? {};
   if (back?.wear) p.wear = back.wear;
   else delete p.wear;
+  if (back?.companions) p.companions = back.companions;
+  else delete p.companions;
+  if (back?.party) p.party = back.party;
+  else delete p.party;
   p.heroes = waiting;
   profile.hero.kind = to;
 }
@@ -306,7 +312,15 @@ export function heroProgress(profile: Profile, kind: Profession): Progress {
   const p = profile.progress ?? { lessons: {}, tests: {}, build: null, bank: 0, gallery: [] };
   if (kind === heroKindOf(profile)) return p;
   const q = p.heroes?.[kind];
-  return { ...p, lessons: q?.lessons ?? {}, tests: q?.tests ?? {}, gear: q?.gear ?? {}, wear: q?.wear };
+  return {
+    ...p,
+    lessons: q?.lessons ?? {},
+    tests: q?.tests ?? {},
+    gear: q?.gear ?? {},
+    wear: q?.wear,
+    companions: q?.companions,
+    party: q?.party
+  };
 }
 
 /** Every hero's quest, the active one first: for what counts for the player, not the hero. */

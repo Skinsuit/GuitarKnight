@@ -2,6 +2,7 @@
   import type { Unit } from '../../content/curriculum/types';
   import type { Song } from '../../music/types';
   import type { WorldState } from '../../learning/questProgress';
+  import type { CompanionState } from '../../rewards/companions';
 
   /** One world (or the Christmas Recital) as the map shows it. */
   export interface MapRegion {
@@ -16,6 +17,22 @@
     due: number;
     /** A line to show under the world's banner (the countdown to the Christmas Recital). */
     note?: string;
+  }
+
+  /** A song's character at its spot on the map: as far as the practice room has built it. */
+  export interface CompanionSpot {
+    /** A key of CHARACTERS. */
+    character: string;
+    parts: number;
+    state: CompanionState;
+  }
+
+  /** A companion following the hero (rewards/companions.ts). */
+  export interface PartyMember {
+    song: Song;
+    character: string;
+    /** Its song is due for review: it sits down and asks to play. */
+    sitting: boolean;
   }
 </script>
 
@@ -40,7 +57,9 @@
   import Castle from '../../ui/map/art/Castle.svelte';
   import Festival from '../../ui/map/art/Festival.svelte';
   import Hero from '../../ui/hero/Hero.svelte';
+  import { FIGURE_BOX, figureURL } from '../../ui/figureImage';
   import type { HeroLook } from '../../rewards/knight';
+  import { CHARACTERS, CHARACTER_PARTS } from '../../rewards/characters';
 
   interface Props {
     regions: MapRegion[];
@@ -62,6 +81,14 @@
     focus?: string | null;
     /** Back up to the atlas of all the worlds, from the world in view. */
     onatlas?: (unitId: string) => void;
+    /** Song id → its character at the song's spot. Songs left out show the plain signpost. */
+    spots?: Record<string, CompanionSpot>;
+    /** The companions following the hero. */
+    party?: PartyMember[];
+    /** Where the companions who aren't in the party wait ("the castle hall"). */
+    home?: string;
+    /** Play a song with its companion (it stands back up). */
+    oncompanion?: (song: Song) => void;
   }
   let {
     regions,
@@ -77,8 +104,20 @@
     onsong,
     onreview,
     focus = null,
-    onatlas
+    onatlas,
+    spots = {},
+    party = [],
+    home = 'home',
+    oncompanion
   }: Props = $props();
+  // The characters waiting at the side quests: one picture each (ui/figureImage.ts), faint until the
+  // song's practice room builds them; the parts built so far are drawn over it.
+  const figure = (character: string) => CHARACTERS[character] ?? CHARACTERS.minstrel;
+  const built = (spot: CompanionSpot) =>
+    figure(spot.character)
+      .parts.slice(0, spot.parts)
+      .map(([, svg]) => svg)
+      .join('');
 
   const ART = {
     meadowvale: Meadowvale,
@@ -163,6 +202,7 @@
     });
   });
   const avatarAt = $derived(stops[Math.max(0, Math.min(shown, stops.length - 1))]);
+  const pingAt = $derived(stops.find((s) => s.id === current));
 
   // The first time the map is drawn, scroll to the world flown into from the atlas, or to the avatar
   // when it stands in that world (or when no world was picked).
@@ -223,10 +263,12 @@
     | { kind: 'lesson'; region: MapRegion; lesson: MapRegion['lessons'][number] }
     | { kind: 'gate'; region: MapRegion }
     | { kind: 'song'; region: MapRegion; song: Song }
+    | { kind: 'companion'; member: PartyMember }
     | { kind: 'review'; region: MapRegion }
     | { kind: 'locked'; region: MapRegion };
   let picked = $state<Pick | null>(null);
-  const pick = (p: Pick) => (picked = p.region.state.open ? p : { kind: 'locked', region: p.region });
+  const pick = (p: Pick) =>
+    (picked = p.kind === 'companion' || p.region.state.open ? p : { kind: 'locked', region: p.region });
   /** Does what the sheet's button says, then closes it (in that order: the sheet's item is needed first). */
   const go = (fn: () => void) => {
     fn();
@@ -313,6 +355,7 @@
           {/each}
           {#each layout.signs as sign, j}
             {@const song = region.songs[j]}
+            {@const spot = spots[song.id]}
             <g
               class="tap"
               role="button"
@@ -332,7 +375,35 @@
                 stroke="#3a2412"
                 stroke-width="3"
               />
-              <text x={sign.x} y={sign.y + 2} text-anchor="middle" font-size="22">🎵</text>
+              <text x={sign.x} y={sign.y + 2} text-anchor="middle" font-size="22">
+                {spot && (spot.state === 'party' || spot.state === 'home') ? '🤝' : '🎵'}
+              </text>
+              {#if spot && spot.state !== 'party' && spot.state !== 'home'}
+                <!-- its character waits beside the sign, on the path's side: an outline until the practice
+                     room builds it, whole (and waving) once the song is mastered. The sign and the
+                     character are one place to tap. -->
+                {@const cx = sign.side === 'left' ? sign.x + 56 : sign.x - 56}
+                <rect x={Math.min(sign.x - 26, cx - 30)} y={sign.y - 30} width="112" height="64" fill="transparent" />
+                <g
+                  class="waiting"
+                  class:ready={spot.state === 'ready'}
+                  data-character={spot.character}
+                  transform="translate({cx - 30} {sign.y - 26}) scale(0.3)"
+                >
+                  <image
+                    href={figureURL(spot.character)}
+                    x={FIGURE_BOX.x}
+                    y={FIGURE_BOX.y}
+                    width={FIGURE_BOX.size}
+                    height={FIGURE_BOX.size}
+                    opacity={spot.state === 'ready' ? 1 : 0.3}
+                  />
+                  {#if spot.state === 'waiting' && spot.parts}{@html built(spot)}{/if}
+                </g>
+                {#if spot.state === 'ready'}
+                  <text x={cx + 24} y={sign.y - 16} font-size="18" text-anchor="middle">👋</text>
+                {/if}
+              {/if}
               {#each sign.lines as line, li}
                 <text
                   class="label small"
@@ -395,17 +466,6 @@
           {#each layout.stones as stone, k}
             {@const lesson = region.lessons[k]}
             {@const isNext = lesson.id === current}
-            <!-- the ring pulsing round the stone up next (outside the button, so the button keeps still) -->
-            {#if isNext}<circle
-                class="ping"
-                cx={stone.x}
-                cy={stone.y}
-                r="38"
-                fill="none"
-                stroke="#f2c14e"
-                stroke-width="5"
-                pointer-events="none"
-              />{/if}
             <g
               class="tap stone"
               role="button"
@@ -491,6 +551,11 @@
     {/if}
   {/each}
 
+  {#if pingAt}
+    <!-- the ring pulsing round the stone up next: its own layer over the map (an animation inside the map's
+         drawing would repaint all of it, every frame) -->
+    <div class="ping" style="transform: translate({pingAt.x - 40}px, {pingAt.y - 40}px)"><span></span></div>
+  {/if}
   {#if avatarAt}
     <div
       class="avatar"
@@ -514,6 +579,22 @@
       {/if}
       {#if tag && knight}<small class="tag">{tag}</small>{/if}
     </div>
+    {#if party.length}
+      <!-- the party walks with the hero (the same move), but doesn't hop -->
+      <div class="party" style="transform: translate({avatarAt.x - 30}px, {avatarAt.y - 92}px)">
+        {#each party as member, k (member.song.id)}
+          <button
+            class="buddy b{k}"
+            class:sitting={member.sitting}
+            aria-label="{figure(member.character).name} ({member.song.title}){member.sitting ? ', wants to play' : ''}"
+            onclick={() => pick({ kind: 'companion', member })}
+          >
+            <img src={figureURL(member.character)} alt="" width="68" height="56" />
+            {#if member.sitting}<span class="bubble">♪</span>{/if}
+          </button>
+        {/each}
+      </div>
+    {/if}
   {/if}
 </div>
 
@@ -566,10 +647,45 @@
         </button>
       </div>
     {:else if p.kind === 'song'}
+      {@const spot = spots[p.song.id]}
+      {@const c = spot ? figure(spot.character) : null}
       <small>Side quest · {p.region.label}</small>
       <h3>🎵 {p.song.title}</h3>
-      <p>Open its practice room: every challenge builds the song's character for your trophy room.</p>
-      <div class="row"><button class="go" onclick={() => go(() => onsong(p.song))}>🏅 Practice room</button></div>
+      <p>
+        {#if !spot || !c}
+          Open its practice room: every challenge builds the song's character for your trophy room.
+        {:else if spot.state === 'waiting'}
+          {c.emoji} A {c.name} is waiting here{spot.parts ? ` (${spot.parts} of ${CHARACTER_PARTS} parts built)` : ''}.
+          Every challenge in the practice room builds a part. Master the song and your {c.name} joins your party!
+        {:else if spot.state === 'ready'}
+          👋 You mastered this song! Your {c.name} is ready to join you: play the song once, clean, in its practice room.
+        {:else if spot.state === 'party'}
+          🤝 Your {c.name} from this song walks with you on your quest.
+        {:else}
+          🤝 Your {c.name} from this song waits at your {home}. Swap it into your party there.
+        {/if}
+      </p>
+      <div class="row">
+        <button class="go" onclick={() => go(() => onsong(p.song))}>
+          {spot?.state === 'ready' ? '🤝 Recruit' : '🏅 Practice room'}
+        </button>
+      </div>
+    {:else if p.kind === 'companion'}
+      {@const m = p.member}
+      {@const c = figure(m.character)}
+      <small>Your party</small>
+      <h3>{c.emoji} Your {c.name} <small>· {m.song.title}</small></h3>
+      <p>
+        {m.sitting
+          ? `Your ${c.name} sat down: “${m.song.title}” is due for a review. Play it together to get back in step!`
+          : `Your ${c.name} walks with you. Swap companions at your ${home}.`}
+      </p>
+      <div class="row">
+        {#if oncompanion}
+          <button class="go" onclick={() => go(() => oncompanion?.(m.song))}>▶ Play it together</button>
+        {/if}
+        <button class="ghost" onclick={() => go(() => onsong(m.song))}>🏅 Practice room</button>
+      </div>
     {:else if p.kind === 'review'}
       <small>{p.region.label}</small>
       <h3>✨ Review stone</h3>
@@ -691,9 +807,21 @@
     stroke: #fff;
   }
   .ping {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 3;
+    width: 80px;
+    height: 80px;
+    pointer-events: none;
+  }
+  .ping span {
+    display: block;
+    height: 100%;
+    box-sizing: border-box;
+    border: 5px solid #f2c14e;
+    border-radius: 50%;
     animation: ping 1.6s ease-out infinite;
-    transform-box: fill-box;
-    transform-origin: center;
   }
   @keyframes ping {
     from {
@@ -758,8 +886,69 @@
   .avatar span {
     display: block;
   }
-  .avatar :global(svg) {
+  .avatar > :global(svg) {
     border-radius: 50%;
+  }
+  .party {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 4;
+    width: 60px;
+    height: 60px;
+    pointer-events: none;
+    transition: transform 0.36s ease-in-out;
+  }
+  /* the party: two beside the hero's stone, one behind him on the path */
+  .buddy {
+    position: absolute;
+    width: 68px;
+    height: 56px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .buddy.b0 {
+    left: -74px;
+    top: 14px;
+  }
+  .buddy.b1 {
+    left: 66px;
+    top: 14px;
+  }
+  .buddy.b2 {
+    left: -4px;
+    top: -60px;
+  }
+  .buddy img {
+    display: block;
+    object-fit: contain;
+  }
+  .buddy.sitting img {
+    transform: translateY(7px) scaleY(0.8);
+    transform-origin: bottom;
+  }
+  .bubble {
+    position: absolute;
+    top: -10px;
+    right: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #fff;
+    color: #8338ec;
+    font-size: 16px;
+    font-weight: 900;
+    line-height: 24px;
+    box-shadow: 0 2px 4px #0006;
+    animation: bob 1.2s ease-in-out infinite alternate;
+  }
+  @keyframes bob {
+    to {
+      translate: 0 -4px;
+    }
   }
   .tag {
     position: absolute;
@@ -803,14 +992,21 @@
     transform: none;
     pointer-events: auto;
   }
+  /* the hop moves the avatar with `translate` (drawn by the GPU), not its margin: animating the margin
+     laid out the whole map again every frame, which kept a slow tablet busy even while nothing happened */
   @keyframes hop {
     to {
-      margin-top: -4px;
+      translate: 0 -4px;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .avatar {
+    .avatar,
+    .party {
       transition: none;
+      animation: none;
+    }
+    .bubble,
+    .ping span {
       animation: none;
     }
     .region :global(*) {

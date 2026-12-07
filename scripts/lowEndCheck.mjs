@@ -2,11 +2,14 @@
 // (CDP throttling) and graphics are set to Flat, the path slow devices take. For each hero, with some
 // gear and with all of it, it times (median of 5): start-up, opening the Quest screen, opening the
 // armory and coming back, how busy the page stays while idle (sparkle animations), and the armory's
-// DOM size.
+// DOM size. Then, for a player with a dozen songs mastered and more under way (Lance II's companions on
+// the map and at home): opening the Quest screen on the world map, how busy the map stays while idle,
+// its DOM size, and opening the Trophies tab.
 //
 //   npm run build && npx vite preview --port 4173 &
 //   node scripts/lowEndCheck.mjs                 # this build
 //   node scripts/lowEndCheck.mjs 4173 4174       # and another build served on 4174, for comparison
+import { readdirSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 
 const RATE = Number(process.env.RATE ?? 6);
@@ -96,12 +99,94 @@ async function measure(browser, port, kind, full) {
   };
 }
 
+/** The built-in songs' ids, in library order (as music/songFormat.ts makes them). */
+function songIds() {
+  const dir = new URL('../src/content/songs/', import.meta.url);
+  const slug = (t) =>
+    t
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+  return readdirSync(dir)
+    .filter((f) => f.endsWith('.txt'))
+    .sort()
+    .map((f) => {
+      const text = readFileSync(new URL(f, dir), 'utf8');
+      const field = (k) => text.match(new RegExp(`^${k}:\\s*(.*)$`, 'm'))?.[1];
+      return field('id') ?? slug(`${field('title')}-${field('artist') ?? ''}`);
+    });
+}
+
+/** A version-2 save with all the gear, 12 songs mastered (their companions join), 12 more under way, 1 due. */
+function companionSave() {
+  const s = save('knight', true);
+  const ids = songIds();
+  const now = Date.now();
+  const p = s.profiles[0].progress;
+  p.mastery = Object.fromEntries(
+    ids.slice(0, 24).map((id, k) => [
+      id,
+      {
+        title: id,
+        character: ['herald', 'angel', 'minstrel', 'snowman'][k % 4],
+        done: { chords0: 1, tune: 1 },
+        total: 10,
+        ...(k < 12 ? { mastered: now - k * 1000 } : {})
+      }
+    ])
+  );
+  p.skills = {
+    [`song:${ids[0]}@0`]: { runs: [{ t: now - 2 * 864e5, r: 3 }], metOn: [], streak: 0, interval: 1, due: now - 864e5 }
+  };
+  return s;
+}
+
+async function measureMap(browser, port) {
+  const t = { map: [], busy: [], trophies: [] };
+  let nodes = 0;
+  for (let k = 0; k < 5; k++) {
+    const context = await browser.newContext({ viewport: { width: 1024, height: 768 } });
+    const page = await context.newPage();
+    await page.addInitScript((s) => {
+      localStorage.setItem('guitarknight.save', JSON.stringify(s));
+      localStorage.setItem('guitarknight.graphics', '2d');
+      sessionStorage.setItem('guitarknight.questMode', 'map');
+    }, companionSave());
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: RATE });
+    await cdp.send('Performance.enable');
+    const busy = async () =>
+      (await cdp.send('Performance.getMetrics')).metrics.find((m) => m.name === 'TaskDuration').value;
+    await page.goto(`http://localhost:${port}/`);
+    await page.waitForSelector('.card .name');
+    t.map.push(await timed(page, ['.card .name', 'Leo'], '.map .avatar'));
+    nodes = await page.evaluate(() => document.querySelectorAll('.map *').length);
+    const b0 = await busy();
+    await page.waitForTimeout(3000);
+    t.busy.push(((await busy()) - b0) / 3);
+    t.trophies.push(await timed(page, ['button', 'Trophies'], '.medals'));
+    await context.close();
+  }
+  const ms = (a) => Math.round(median(a));
+  return {
+    port,
+    'quest on the map ms': ms(t.map),
+    'map idle busy %': Math.round(median(t.busy) * 1000) / 10,
+    'map nodes': nodes,
+    'trophies ms': ms(t.trophies)
+  };
+}
+
 const browser = await chromium.launch();
 const rows = [];
 for (const full of [false, true])
   for (const port of ports)
     for (const kind of port === ports[0] ? ['knight', 'rock', 'civil', 'naval', 'roman'] : ['knight'])
       rows.push(await measure(browser, port, kind, full));
+const maps = [];
+for (const port of ports) maps.push(await measureMap(browser, port));
 await browser.close();
 console.log(`CPU slowed ${RATE}×, graphics Flat, median of 5`);
 console.table(rows);
+console.log('A dozen songs mastered, a dozen under way (companions on the map and at home):');
+console.table(maps);

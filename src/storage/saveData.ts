@@ -62,7 +62,8 @@ export interface SkillRecord {
 export interface LessonLogEntry {
   /**
    * A lesson id, "replay:<lesson>" (a quick replay of a lesson whose skills are learned), "checkpoint:<unit>",
-   * "review", "practice" ("practise" in older saves), "song" or "room:<song>/<challenge>".
+   * "review", "practice" ("practise" in older saves), "song", "companion:<song>" (a song played with its
+   * companion when it was due) or "room:<song>/<challenge>" (the challenge "recruit" recruits its companion).
    */
   id: string;
   title: string;
@@ -128,12 +129,16 @@ export interface Progress {
   gear?: Record<string, number>;
   /** Slots where the active hero wears a lesser item than his best: slot → level (rewards/knight.ts → wornLook). */
   wear?: Partial<Record<Slot, number>>;
+  /** Song characters who have joined the active hero: song id → when (rewards/companions.ts). */
+  companions?: Record<string, number>;
+  /** The ones following him on the map (song ids, at most three, in order); the rest wait at his home. */
+  party?: string[];
   /**
    * The player's other heroes, waiting while another one is on the quest: their own lessons, checkpoints,
-   * gear and wear (rewards/knight.ts → switchHero). `lessons`, `tests`, `gear` and `wear` above are the
-   * active hero's.
+   * gear, wear, companions and party (rewards/knight.ts → switchHero). Those fields above are the active
+   * hero's.
    */
-  heroes?: Partial<Record<Profession, Pick<Progress, 'lessons' | 'tests' | 'gear' | 'wear'>>>;
+  heroes?: Partial<Record<Profession, Pick<Progress, 'lessons' | 'tests' | 'gear' | 'wear' | 'companions' | 'party'>>>;
 }
 
 export interface Profile {
@@ -175,7 +180,7 @@ export interface SaveFile {
 }
 
 export const SAVE_KEY = 'guitarknight.save';
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 const VERSION_1_KEY = 'strumlab.profiles';
 
 export function emptyProgress(): Progress {
@@ -207,8 +212,33 @@ const MIGRATIONS: Record<number, (save: SaveFile) => SaveFile> = {
   2: (save) => ({
     version: 3,
     profiles: save.profiles.map((p) => (p.hero ? { ...p, hero: { ...p.hero, kind: p.hero.kind ?? 'knight' } } : p))
+  }),
+  // 3 → 4 (Lance II, companions): songs mastered before there were companions send their characters to
+  // every hero the player already has, the latest three walking with him.
+  3: (save) => ({
+    version: 4,
+    profiles: save.profiles.map((p) => (p.progress ? { ...p, progress: withEarlyCompanions(p.progress) } : p))
   })
 };
+
+/** Every mastered song's companion joins the active hero and every waiting one (the 3 → 4 upgrade). */
+function withEarlyCompanions(progress: Progress): Progress {
+  const mastered = Object.entries(progress.mastery ?? {})
+    .filter(([, m]) => m.mastered)
+    .sort(([, a], [, b]) => b.mastered! - a.mastered!);
+  if (!mastered.length) return progress;
+  const companions = Object.fromEntries(mastered.map(([id, m]) => [id, m.mastered!]));
+  const party = mastered.slice(0, 3).map(([id]) => id);
+  const heroes = progress.heroes
+    ? Object.fromEntries(
+        Object.entries(progress.heroes).map(([k, q]) => [
+          k,
+          q ? { ...q, companions: { ...companions }, party: [...party] } : q
+        ])
+      )
+    : undefined;
+  return { ...progress, companions, party, ...(heroes ? { heroes } : {}) };
+}
 
 /** Brings any older save up to SAVE_VERSION. */
 export function migrate(save: SaveFile): SaveFile {

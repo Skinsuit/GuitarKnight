@@ -32,8 +32,9 @@ export interface TuneUp {
 }
 
 // Older saves logged extra practice as "practise"; both spellings are extra practice, not quest lessons.
-// A quick replay ("replay:<lesson>", Lance I) is a review of skills already learned, not a new lesson.
-const isQuest = (e: LessonLogEntry) => !/^(room:|replay:|review$|practi[cs]e$|song$)/.test(e.id);
+// A quick replay ("replay:<lesson>", Lance I) is a review of skills already learned, not a new lesson, and
+// so is a song played with its companion ("companion:<song>", Lance II).
+const isQuest = (e: LessonLogEntry) => !/^(room:|replay:|companion:|review$|practi[cs]e$|song$)/.test(e.id);
 const stops = (e: LessonLogEntry) => e.r.filter((r) => r === 1).length;
 const allClean = (e: LessonLogEntry) => e.r.length > 0 && e.r.every((r) => r === 3) && !e.again;
 /** A run that shows a struggle: felt too hard, two stops, three tries again, or a checkpoint not yet. */

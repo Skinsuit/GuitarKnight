@@ -1,8 +1,9 @@
-// End-to-end: Lance I, the five heroes. Switching heroes (each keeps his own quest), dressing up in the
+// End-to-end: the five heroes (Lance I). Switching heroes (each keeps his own quest), dressing up in the
 // armory, the naval aviator's call sign, quick replays of lessons whose skills are learned, the hero's
 // home, and the version on the start screen.
 import { expect, test, type Page } from '@playwright/test';
 import { howWasIt, listView, playThrough, tap, watchErrors } from './helpers';
+import { VERSION } from '../../src/app/version';
 
 const DAY = 86_400_000;
 const learned = (now: number) => ({
@@ -44,9 +45,9 @@ async function seed(page: Page, hero: Record<string, unknown>, progress: Record<
   await page.goto('/');
 }
 
-test('the start screen shows the version, Lance I', async ({ page }) => {
+test('the start screen shows the version', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.version')).toHaveText('GuitarKnight · Lance I');
+  await expect(page.locator('.version')).toHaveText(`GuitarKnight · ${VERSION}`);
 });
 
 test('a player switches to the rock star and back: each hero keeps his own quest', async ({ page }) => {

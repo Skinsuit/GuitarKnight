@@ -12,6 +12,9 @@
 // warm-up always matches the course.
 import type { ChangeStep, Step } from '../content/curriculum/types';
 import type { Progress, SkillRecord } from '../storage/saveData';
+import type { Song } from '../music/types';
+import { arrangement } from '../music/songFormat';
+import { dueSongSkills, isSongSkill } from '../rewards/companions';
 import { describeSkill, targetText, type SkillKind, type SkillMap } from './skills';
 import { cpmToBpm, dayKey, emptyRecord, reviewStart, skillStatus } from './skillState';
 import { pacedSteps, pacedTarget, type Pace } from './pace';
@@ -184,6 +187,55 @@ export function practiceSteps(progress: Progress, map: SkillMap, ids: string[], 
       const c: Candidate = { id, kind: skill.kind, rec, status: skillStatus(rec, now), order: 0 };
       return reviewStep(c, map, now, pace, `Aim: ${targetText(pacedTarget(skill.target, pace))}.${best}`);
     });
+}
+
+/**
+ * A song played with its companion (rewards/companions.ts): one on-your-own play of each of the song's
+ * skills that is due (its chords at each level, its tune; two at most), or of the one played least
+ * recently when none is. `who` names the companion, for the goal.
+ */
+export function songReview(
+  progress: Progress,
+  map: SkillMap,
+  song: Song,
+  who: string,
+  now = Date.now(),
+  pace?: Pace
+): Step[] {
+  const records = progress.skills ?? {};
+  let ids = dueSongSkills(progress, song.id, now).slice(0, 2);
+  if (!ids.length)
+    ids = Object.keys(records)
+      .filter((id) => isSongSkill(song.id, id) && records[id].runs.length)
+      .sort((a, b) => lastRun(records[a]) - lastRun(records[b]))
+      .slice(0, 1);
+  if (!ids.length) ids = [`song:${song.id}@0`];
+  const why = `Your ${who} wants to play it with you!`;
+  return ids.map((id) => {
+    const rec = records[id] ?? emptyRecord();
+    const kind: SkillKind = id.startsWith('tune:') ? 'tune' : 'song';
+    if (map.steps.has(id))
+      return reviewStep({ id, kind, rec, status: skillStatus(rec, now), order: 0 }, map, now, pace, why);
+    // a level or tune the course never plays: straight from the song, at its practice tempo
+    const level = kind === 'tune' ? 0 : Number(id.split('@')[1]) || 0;
+    const [step] = pacedSteps(
+      [
+        {
+          type: 'song',
+          title: `Play: ${song.title}${level ? ` ${'★'.repeat(level + 1)}` : ''}${kind === 'tune' ? ' (tune)' : ''}`,
+          song: song.title,
+          songObj: song,
+          ...(level ? { level } : {}),
+          mode: kind === 'tune' ? 'melody' : 'chords',
+          bpm: arrangement(song, level).practiceTempo,
+          help: false,
+          goal: why
+        }
+      ],
+      pace
+    );
+    return step;
+  });
 }
 
 /** Records a finished warm-up. True the first time on a given day. */

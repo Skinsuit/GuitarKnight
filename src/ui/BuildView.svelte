@@ -17,6 +17,13 @@
   let { kind, parts, size = 180, newest = false, ghost = true, fresh = 1 }: Props = $props();
   const b = $derived(BUILDS[kind] ?? CHARACTERS[kind]);
   const shownParts = $derived(parts ?? b.parts.length);
+  /** Parts drawn without the pop-in: one string, so the browser reads it in once rather than part by part. */
+  const settled = $derived(newest ? Math.max(0, shownParts - fresh) : shownParts);
+  const markup = (from: number, to: number) =>
+    b.parts
+      .slice(from, to)
+      .map(([, svg]) => svg)
+      .join('');
 </script>
 
 <svg
@@ -28,12 +35,11 @@
   aria-label="{b.name}, {shownParts} of {b.parts.length} parts"
 >
   {#if ghost}
-    <g opacity="0.08">
-      {#each b.parts as [, svg]}{@html svg}{/each}
-    </g>
+    <g opacity="0.08">{@html markup(0, b.parts.length)}</g>
   {/if}
-  {#each b.parts.slice(0, shownParts) as [, svg], i}
-    <g class:newest={newest && i >= shownParts - fresh}>{@html svg}</g>
+  <g>{@html markup(0, settled)}</g>
+  {#each b.parts.slice(settled, shownParts) as [, svg]}
+    <g class="newest">{@html svg}</g>
   {/each}
 </svg>
 

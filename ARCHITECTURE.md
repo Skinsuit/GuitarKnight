@@ -21,7 +21,7 @@ ui/         shared drawing pieces: staff notation, chord boxes, reward figures, 
 content/    the course, the built-in songs and the course's skill map, as data
 learning/   the learning engine: skills, ratings, reviews, adaptive tempo, placement, mic-check scoring,
             the grown-ups' report; plus song workouts and practice-room challenges
-rewards/    the heroes' gear and ranks; the song characters (Herald, Angel, ...) and older builds
+rewards/    the heroes' gear and ranks; the song characters (Herald, Angel, ...), companions, older builds
 audio/      the synthesiser, the song player (backing band), microphone listening
 storage/    the save file and its upgrades; the player's own songs
 music/      pure music logic: notes, chords, the song format, levels, tab — no screens, no sound
@@ -60,6 +60,7 @@ be unit-tested thoroughly.
 | Change song sorting and filters     | `src/learning/songLibrary.ts`, shown in `src/features/songs/Songs.svelte`        |
 | Change the placement check          | `src/learning/placement.ts` (deciding), `src/features/placement/`                |
 | Change a hero's gear or ranks       | `src/rewards/knight.ts` (lessons), `heroes.ts` (names); pictures `src/ui/hero/`  |
+| Change how companions join or ask   | `src/rewards/companions.ts`; on the map `WorldMap.svelte`; home `Party.svelte`   |
 | Change the recital date             | `src/learning/countdown.ts` (`RECITAL_DATE`)                                     |
 | Change the microphone checks        | `src/learning/micChecks.ts` (scoring), `src/audio/onsets.ts`, `micListener.ts`   |
 | Change the grown-ups' page          | `src/learning/report.ts` (the numbers), `src/features/parents/`                  |
@@ -205,13 +206,31 @@ started with, and is where he **dresses up**: any item he has earned can be worn
 reward screen after a lesson or checkpoint shows what it brought, or the item still waiting when the
 on-your-own part had slips; the naval aviator is asked for his call sign when he gets his wings.
 
-**Switching heroes.** Each hero keeps his own quest: lessons, checkpoints, gear and what he wears
-(`HERO_FIELDS`). The active hero's live in the progress record itself, so nothing else needs to know
+**Switching heroes.** Each hero keeps his own quest: lessons, checkpoints, gear, what he wears and his
+companions (`HERO_FIELDS`). The active hero's live in the progress record itself, so nothing else needs to know
 about heroes; the others wait in `progress.heroes` (`switchHero`, `heroProgress`). Skills, reviews, the
 lesson log and the grown-ups' page belong to the player and carry over, so a new hero's lessons whose
 skills are already learned run as **quick replays**: only the on-your-own part, logged as
 `replay:<lesson>`, still earning the item, and counting as a review. The trophy hall becomes the active
 hero's home (castle hall, green room, hangar, ready room or barracks), in his colors.
+
+**Companions** (`rewards/companions.ts`, pure and tested). Mastering a song in its practice room
+completes its character, which joins the active hero's party (`joinHero`; into the party when there is
+room, like new gear, or else to his home). Up to three follow him on the map, beside his stone; the rest
+wait at his home, where the Trophies tab's party panel (`features/trophies/Party.svelte`) swaps them.
+Each song's spot on the map shows its character waiting, as far as the practice room has built it, and
+waving once the song is mastered. When one of a party member's song skills (`song:<id>@<level>`,
+`tune:<id>`) falls due, it sits down with a ♪ bubble, and the Quest screen asks too; playing it
+(`songReview` in `learning/review.ts`, logged as `companion:<song>`) moves the review date on, so it
+stands back up. Mastery belongs to the player, companions to the hero (`companions` and `party` are
+hero fields): another hero recruits a mastered song's companion in its practice room with one clean
+play-through at the practice tempo (logged as `room:<song>/recruit`). At a checkpoint the party
+cheers. A companion is whichever character its song's practice room builds, kept by song id. Where
+many figures stand still (the map, the party, the home), each character is one picture
+(`ui/figureImage.ts`: its parts as an SVG data URL, decoded once), not a few dozen shapes; only the
+parts built so far are drawn as shapes, over the faint picture. On the map, the hero's hop and the
+ring round the stone up next animate in their own layers (`translate`, an HTML ring), since animating
+anything inside the map's drawing, or its layout, repaints the whole map every frame.
 
 A **checkpoint** passes only when every part is rated clean at its own tempo; otherwise the player sees
 "not yet" and what to practice. When the course is rewritten, `placeFromSkills` carries players'
@@ -340,7 +359,8 @@ steady even when the screen is busy. All sound goes through one shared `AudioCon
 data changes, bump `SAVE_VERSION` and add a step to `MIGRATIONS`; `loadProfiles` upgrades older saves
 automatically. The very first format is still read and upgraded, and left in place as a backup. A new
 optional field needs no version bump: `skills`, `days` (minutes per day), `placement`, `log`, `pace`,
-`wear` and `heroes` were added that way (version 3, Lance I, only made the existing hero a knight), and a player who finished lessons before skills existed gets their skills
+`wear` and `heroes` were added that way (version 3, Lance I, only made the existing hero a knight;
+version 4, Lance II, sent songs already mastered to every hero as companions), and a player who finished lessons before skills existed gets their skills
 seeded from those lessons (`seedFromLessons`).
 
 Svelte's reactive state wraps the profiles, and `App.svelte` saves after every change.

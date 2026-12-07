@@ -42,6 +42,6 @@ test('an old save from before the restructure still loads, with all progress', a
   await page.reload();
   await page.getByText('Ada').first().click();
   await expect(page.locator('.nextbox .count')).toContainText('📍 already known');
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('guitarknight.save')!).version)).toBe(3);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('guitarknight.save')!).version)).toBe(4);
   expect(errors).toEqual([]);
 });

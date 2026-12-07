@@ -169,11 +169,11 @@ describe('the Lance I save', () => {
         { id: 2, name: 'Mia', color: '#2e86ab', minutes: 0 }
       ]
     };
-    const v3 = migrate(v2);
-    expect(v3.version).toBe(3);
-    expect(v3.profiles[0].hero!.kind).toBe('knight');
-    expect(v3.profiles[0].hero!.name).toBe('Leo');
-    expect(v3.profiles[1].hero).toBeUndefined();
+    const up = migrate(v2);
+    expect(up.version).toBe(4); // on through the companions upgrade
+    expect(up.profiles[0].hero!.kind).toBe('knight');
+    expect(up.profiles[0].hero!.name).toBe('Leo');
+    expect(up.profiles[1].hero).toBeUndefined();
     const loaded = loadProfiles({ getItem: () => JSON.stringify(v2) });
     expect(heroKindOf(loaded[0])).toBe('knight');
   });
