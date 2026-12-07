@@ -4,14 +4,14 @@
   // pictures): its ground, its scenery, its path of lesson stones and its boss at the gate. Labels show
   // each world's progress, and the player's avatar stands on the stone up next.
   //
-  // Tap a world and the camera flies over it while it grows and its neighbours shrink back; then the
+  // Tap a world and the camera flies over it while it grows and its neighbors shrink back; then the
   // quest switches to that world on the illustrated map (WorldMap.svelte), where its lessons open.
   //
   // Light enough for an iPad: no 3D engine. The sea and the islands are flat pictures tilted by the
-  // browser (CSS perspective), and the scenery is flat cut-outs placed by a few lines of maths, worked
+  // browser (CSS perspective), and the scenery is flat cut-outs placed by a few lines of math, worked
   // out only while the camera moves. To stay smooth on phones: every moving part is a CSS animation the
   // graphics chip runs on its own (the pictures themselves hold still), scenery out of view is hidden
-  // and stops moving, everything stops while the atlas is scrolled away, the open sea is one plain colour
+  // and stops moving, everything stops while the atlas is scrolled away, the open sea is one plain color
   // (which costs the graphics chip almost nothing) with waves only round the worlds, locked scenery is
   // dimmed once when drawn rather than on every frame,
   // and during a fly-in the pictures are not redrawn, only moved and scaled. On a device the trophy hall found slow (or set to Flat on the
@@ -28,8 +28,8 @@
   import { judgeAtlasFlight } from '../../ui/three/stage';
   import { WORLDS } from '../../content/curriculum';
   import type { MapRegion } from './WorldMap.svelte';
-  import KnightView from '../../ui/hero/KnightView.svelte';
-  import type { KnightColours, Look } from '../../rewards/knight';
+  import Hero from '../../ui/hero/Hero.svelte';
+  import type { HeroLook } from '../../rewards/knight';
 
   interface Props {
     regions: MapRegion[];
@@ -37,8 +37,8 @@
     current: string | null;
     avatar: string;
     color: string;
-    /** The player's knight, drawn as the avatar instead of the emoji. */
-    knight?: { look: Look; colours: KnightColours } | null;
+    /** The player's hero, drawn as the avatar instead of the emoji. */
+    knight?: HeroLook | null;
     /** A world just left on its map: the atlas starts over it and flies out to show every world. */
     from?: string | null;
     /** Flat, with no animation (slow devices). */
@@ -97,7 +97,7 @@
     delay: number;
     color?: string;
     cls?: string;
-    /** Its picture's size, to centre it. */
+    /** Its picture's size, to center it. */
     w: number;
     h: number;
   }
@@ -352,7 +352,7 @@
     raf = requestAnimationFrame(step);
   }
 
-  /** The other way: from over a world (just left on its map) out to the overview, centred on it. */
+  /** The other way: from over a world (just left on its map) out to the overview, centered on it. */
   let outward = $state(false);
   function flyOut(i: number) {
     const target = islands[i];
@@ -568,7 +568,17 @@
       >
         {#if S.emoji && S.cls === 'me' && knight}
           <span class="emo">
-            <span class="kn"><KnightView look={knight.look} colours={knight.colours} view="portrait" size={34} /></span>
+            <span class="kn">
+              <Hero
+                kind={knight.kind}
+                look={knight.look}
+                colors={knight.colors}
+                rank={knight.rank}
+                callSign={knight.callSign}
+                view="portrait"
+                size={34}
+              />
+            </span>
           </span>
         {:else if S.emoji}
           <span class="emo"><span>{S.emoji}</span></span>

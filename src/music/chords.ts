@@ -307,7 +307,7 @@ export function chord(name: string, stage = 1): Chord {
         short = p.short;
       let m = movable(p.pc, quality, forced ? 1 : 0);
       if (!m) {
-        // no movable shape for this colour: fall back to the plain major/minor chord
+        // no movable shape for this color: fall back to the plain major/minor chord
         quality = quality === 'm7' || quality === 'min' || quality === 'dim' ? 'min' : 'maj';
         short = p.root + SUFFIX[quality];
         if (!forced) frets = SHAPES[short];

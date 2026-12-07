@@ -3,6 +3,7 @@
 // what was too easy (felt too easy and clean first time), what was unclear (they weren't sure what to
 // do, skipped it, or left part-way), and whether a gentler or stretchier pace would suit them. The grown-ups' page shows
 // it and can copy it all as plain text, to send back for the course to be tuned. Pure, so it is tested.
+import { VERSION } from '../app/version';
 import type { LessonLogEntry, Profile } from '../storage/saveData';
 import { PACES, type Pace } from './pace';
 
@@ -30,7 +31,9 @@ export interface TuneUp {
   suggest: { pace: Pace; why: string } | null;
 }
 
-const isQuest = (e: LessonLogEntry) => !/^(room:|review$|practise$|song$)/.test(e.id);
+// Older saves logged extra practice as "practise"; both spellings are extra practice, not quest lessons.
+// A quick replay ("replay:<lesson>", Lance I) is a review of skills already learned, not a new lesson.
+const isQuest = (e: LessonLogEntry) => !/^(room:|replay:|review$|practi[cs]e$|song$)/.test(e.id);
 const stops = (e: LessonLogEntry) => e.r.filter((r) => r === 1).length;
 const allClean = (e: LessonLogEntry) => e.r.length > 0 && e.r.every((r) => r === 3) && !e.again;
 /** A run that shows a struggle: felt too hard, two stops, three tries again, or a checkpoint not yet. */
@@ -172,7 +175,7 @@ export function tuneUpText(
   now = Date.now(),
   label: (id: string, title: string) => string = (_id, title) => title
 ): string {
-  const out = [`GuitarKnight tune-up report · ${stamp(now)}`, `Device: ${device}`];
+  const out = [`GuitarKnight ${VERSION} tune-up report · ${stamp(now)}`, `Device: ${device}`];
   const spots = (title: string, list: Spot[]) =>
     list.length ? [title, ...list.slice(0, 8).map((s) => `- ${s.label}: ${s.why}`)] : [];
   for (const { profile, report: r, shaky } of players) {

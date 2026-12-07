@@ -7,7 +7,7 @@
 //   3 Echo Caverns 💎      reading tunes, ear games         caverns.ts
 //   4 Moonlit Marsh 🌙     minor chords, picking            marsh.ts
 //   5 Ember Peaks 🌋       pop strum, power chords, blues   peaks.ts
-//   6 Cloud Citadel ☁️     colour chords, hymns             citadel.ts
+//   6 Cloud Citadel ☁️     color chords, hymns             citadel.ts
 //     🎄 Christmas Recital Hark! and Angels                 recital.ts
 //   7 Frostfjord ❄️        winter carols                    frostfjord.ts
 //   8 The Knight's Castle 🏰 the barre ladder                castle.ts
@@ -33,7 +33,7 @@ export const WORLDS: Record<WorldId, World> = {
     name: 'Meadowvale',
     emoji: '🏡',
     about: 'First chords, a steady beat, and your first songs.',
-    art: 'Sunny storybook watercolour, thatched cottages, hedgerows'
+    art: 'Sunny storybook watercolor, thatched cottages, hedgerows'
   },
   woods: {
     name: 'Whispering Woods',
@@ -62,7 +62,7 @@ export const WORLDS: Record<WorldId, World> = {
   citadel: {
     name: 'Cloud Citadel',
     emoji: '☁️',
-    about: 'Colour chords, hymns and carols — home of Hark! and Angels.',
+    about: 'Color chords, hymns and carols — home of Hark! and Angels.',
     art: "Gold and white cloud towers, banners, heralds' trumpets"
   },
   frostfjord: {

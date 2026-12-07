@@ -3,28 +3,40 @@
   // (rewards/knight.ts has the items). Shown whole with his mount on the Quest screen, standing or as a
   // portrait on the maps, and one item at a time (or its silhouette, for the next one to earn) on the
   // reward screen and the hero card. All drawn here in one 240 × 240 picture; `only` crops it to one item.
-  import { DEFAULT_COLOURS, type KnightColours, type Look, type Slot } from '../../rewards/knight';
+  import { DEFAULT_COLORS, type KnightColors, type Look, type Slot } from '../../rewards/knight';
 
   interface Props {
     /** What he wears (whole knight). */
     look?: Look;
-    colours?: KnightColours;
+    colors?: KnightColors;
     /** Draw one item alone, cropped to it. */
     only?: { slot: Slot; level: number };
     /** Draw it as a flat shape: an item still to earn. */
     silhouette?: boolean;
     /** full: with his mount; standing: without it; portrait: head and shoulders. */
     view?: 'full' | 'standing' | 'portrait';
+    /** His rank (0–8): the badge he always wears, whatever his gear. */
+    rank?: number;
     /** Width in px (with `fit`: the longer side). */
     size?: number;
     /** Fit inside a size × size square. */
     fit?: boolean;
     label?: string;
   }
-  let { look, colours, only, silhouette = false, view = 'full', size = 200, fit = false, label }: Props = $props();
+  let {
+    look,
+    colors,
+    rank = 0,
+    only,
+    silhouette = false,
+    view = 'full',
+    size = 200,
+    fit = false,
+    label
+  }: Props = $props();
 
   const uid = $props.id();
-  const C = $derived(colours ?? DEFAULT_COLOURS);
+  const C = $derived(colors ?? DEFAULT_COLORS);
   const L = $derived<Look>(look ?? { head: 0, body: 0, hands: 0, ride: 0, guitar: 0 });
 
   /** Is this piece drawn? `full`: the slot levels that show it on the whole knight; `item`: the item it belongs to. */
@@ -66,7 +78,7 @@
   /** The guitar: upright when alone, else slung across his back. */
   const guitarAt = $derived(only ? '' : 'translate(54 180) rotate(34)');
 
-  // Colours that do not change.
+  // Colors that do not change.
   const STEEL = '#c9d1da';
   const STEEL_DARK = '#7d8794';
   const MAIL = '#a3acb7';
@@ -79,6 +91,48 @@
   const FUR = '#efe6d8';
   const DRAGON = '#2f8f6f';
   const DRAGON_DARK = '#1d5f4b';
+
+  /** The items alone that use each pattern or gradient (the whole knight may use any of them). */
+  const USES: Record<string, [Slot, number][]> = {
+    mail: [
+      ['body', 3],
+      ['body', 4],
+      ['head', 2]
+    ],
+    scale: [
+      ['ride', 5],
+      ['hands', 3]
+    ],
+    glow: [
+      ['guitar', 4],
+      ['guitar', 5],
+      ['hands', 2]
+    ],
+    steel: [
+      ['body', 5],
+      ['hands', 5],
+      ['head', 3],
+      ['head', 4],
+      ['head', 5]
+    ]
+  };
+  function need(def: string): boolean {
+    if (def === 'glow' && silhouette) return false;
+    return !only || USES[def].some(([slot, level]) => only.slot === slot && only.level === level);
+  }
+
+  /** His rank badge, a pin on his chest: iron, copper, bronze, steel, silver, then gold from Knight on. */
+  const BADGE = [
+    null,
+    { fill: '#6f747c', edge: '#3d4148' },
+    { fill: '#c06b3e', edge: '#7a3e1d' },
+    { fill: '#b08d57', edge: '#6e5530' },
+    { fill: '#c9d1da', edge: '#6d7680' },
+    { fill: '#e8edf2', edge: '#8d97a3' },
+    { fill: GOLD, edge: GOLD_DARK },
+    { fill: GOLD, edge: GOLD_DARK },
+    { fill: GOLD, edge: GOLD_DARK }
+  ];
 </script>
 
 <svg
@@ -90,26 +144,37 @@
   role="img"
   aria-label={label ?? 'Your knight'}
 >
+  <!-- Only what this picture uses: the armory draws 31 of them at once. -->
   <defs>
-    <pattern id="{uid}-mail" width="5" height="4" patternUnits="userSpaceOnUse">
-      <path d="M0 2.4 a2.5 2 0 0 1 5 0" fill="none" stroke="#6d7680" stroke-width="0.9" />
-    </pattern>
-    <pattern id="{uid}-scale" width="8" height="6" patternUnits="userSpaceOnUse">
-      <path d="M0 0 Q4 7 8 0" fill="none" stroke={DRAGON_DARK} stroke-width="1.2" />
-    </pattern>
-    <radialGradient id="{uid}-glow">
-      <stop offset="0" stop-color="#fff6c8" stop-opacity="0.9" />
-      <stop offset="1" stop-color="#fff6c8" stop-opacity="0" />
-    </radialGradient>
-    <linearGradient id="{uid}-steel" x1="0" x2="1">
-      <stop offset="0" stop-color="#9aa4b0" />
-      <stop offset="0.45" stop-color="#eef2f6" />
-      <stop offset="1" stop-color="#8d97a3" />
-    </linearGradient>
-    <filter id="{uid}-sil">
-      <feFlood flood-color="#8a93a6" />
-      <feComposite in2="SourceAlpha" operator="in" />
-    </filter>
+    {#if need('mail')}
+      <pattern id="{uid}-mail" width="5" height="4" patternUnits="userSpaceOnUse">
+        <path d="M0 2.4 a2.5 2 0 0 1 5 0" fill="none" stroke="#6d7680" stroke-width="0.9" />
+      </pattern>
+    {/if}
+    {#if need('scale')}
+      <pattern id="{uid}-scale" width="8" height="6" patternUnits="userSpaceOnUse">
+        <path d="M0 0 Q4 7 8 0" fill="none" stroke={DRAGON_DARK} stroke-width="1.2" />
+      </pattern>
+    {/if}
+    {#if need('glow')}
+      <radialGradient id="{uid}-glow">
+        <stop offset="0" stop-color="#fff6c8" stop-opacity="0.9" />
+        <stop offset="1" stop-color="#fff6c8" stop-opacity="0" />
+      </radialGradient>
+    {/if}
+    {#if need('steel')}
+      <linearGradient id="{uid}-steel" x1="0" x2="1">
+        <stop offset="0" stop-color="#9aa4b0" />
+        <stop offset="0.45" stop-color="#eef2f6" />
+        <stop offset="1" stop-color="#8d97a3" />
+      </linearGradient>
+    {/if}
+    {#if silhouette}
+      <filter id="{uid}-sil">
+        <feFlood flood-color="#8a93a6" />
+        <feComposite in2="SourceAlpha" operator="in" />
+      </filter>
+    {/if}
   </defs>
 
   <g filter={silhouette ? `url(#${uid}-sil)` : undefined}>
@@ -160,7 +225,7 @@
       <path d="M224 100 q6 2 12 -2" fill="none" stroke="#123d30" stroke-width="1.5" />
     {/if}
     {#if has('ride', [3, 4], 3)}
-      <!-- A warhorse in his colours -->
+      <!-- A warhorse in his colors -->
       <path d="M140 150 Q122 168 128 198" fill="none" stroke="#e9e5dc" stroke-width="10" stroke-linecap="round" />
       <rect x="146" y="170" width="11" height="52" rx="4" fill="#d9d4cc" />
       <rect x="160" y="172" width="11" height="50" rx="4" fill="#cfc9bf" />
@@ -403,6 +468,37 @@
       <path d="M81 134 l2 -9" stroke="#3d2614" stroke-width="3.5" />
     {/if}
 
+    <!-- His rank badge: a pin on his chest, with ribbons in his colors from Knight on -->
+    {#if whole && BADGE[rank]}
+      {@const b = BADGE[rank]!}
+      <g transform="translate(111 106)">
+        {#if rank >= 6}
+          <path
+            d="M-4 2 L-6 12 L-3 10 L-1 13 L0 3 Z M4 2 L6 12 L3 10 L1 13 L0 3 Z"
+            fill={C.livery}
+            stroke="#00000044"
+            stroke-width="0.6"
+          />
+        {/if}
+        <circle r="5.5" fill={b.fill} stroke={b.edge} stroke-width="1.2" />
+        {#if rank === 1 || rank === 7}
+          <path d="M-2.6 2.8 V0 A2.6 2.6 0 0 1 2.6 0 V2.8" fill="none" stroke={b.edge} stroke-width="1.4" />
+        {:else if rank === 2}
+          <circle r="2" fill={b.edge} />
+        {:else if rank === 3}
+          <path d="M0 -3.4 V2.4 M-2 1.2 H2" stroke={b.edge} stroke-width="1.3" stroke-linecap="round" />
+        {:else if rank === 4}
+          <path d="M-2.6 -2.6 H2.6 V0 Q2.6 2.4 0 3.4 Q-2.6 2.4 -2.6 0 Z" fill={b.edge} />
+        {:else if rank === 5}
+          <path d="M0 -3.4 L1 -1 L3.4 -1 L1.5 0.6 L2.2 3 L0 1.6 L-2.2 3 L-1.5 0.6 L-3.4 -1 L-1 -1 Z" fill={b.edge} />
+        {:else if rank === 6}
+          <path d="M0 -3.4 V3.4 M-3.4 0 H3.4" stroke="#c0392b" stroke-width="1.8" />
+        {:else}
+          <path d="M-3 2 V-2 L-1.5 0 L0 -3 L1.5 0 L3 -2 V2 Z" fill={b.edge} />
+        {/if}
+      </g>
+    {/if}
+
     <!-- Arms -->
     {#if whole || body === 3 || body === 5}
       {@const sleeve = body >= 5 ? STEEL : body >= 3 ? MAIL : C.livery}
@@ -568,6 +664,13 @@
     {/if}
     {#if whole && L.body >= 1 && L.body <= 3}
       <circle cx="82" cy="94" r="3.5" fill={GOLD} /><circle cx="118" cy="94" r="3.5" fill={GOLD} />
+    {/if}
+    <!-- The Champion's circlet, crowned by the Knight King: over his hair, hood or helm -->
+    {#if whole && rank >= 8}
+      <path d="M76 52 Q100 38 124 52" fill="none" stroke={GOLD_DARK} stroke-width="4.2" stroke-linecap="round" />
+      <path d="M76 52 Q100 38 124 52" fill="none" stroke={GOLD} stroke-width="2.6" stroke-linecap="round" />
+      <path d="M95 44 L100 36 L105 44 Z" fill={GOLD} stroke={GOLD_DARK} stroke-width="0.8" />
+      <circle cx="100" cy="44" r="2.2" fill="#c0392b" stroke={GOLD_DARK} stroke-width="0.6" />
     {/if}
   </g>
 </svg>

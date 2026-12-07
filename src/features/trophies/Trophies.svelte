@@ -1,5 +1,6 @@
 <script lang="ts">
-  // The Trophies tab: the player's trophy hall. Cups for the worlds, statues of song characters and
+  // The Trophies tab: the player's trophy hall, his hero's home (a castle hall, green room, hangar, ready
+  // room or barracks, rewards/heroes.ts), with the active hero's cups. Cups for the worlds, statues of song characters and
   // the builds from the workshop, in gold, silver or bronze (learning/trophyCase.ts decides). Shown as
   // the 3D hall (TrophyHall.svelte), or as flat shelves on devices without 3D, set to 2D, or too slow.
   import BuildView from '../../ui/BuildView.svelte';
@@ -14,9 +15,12 @@
   import { loadMySongs } from '../../storage/mySongs';
   import { setGraphicsMode, use3D } from '../../ui/three/stage';
   import { emptyProgress, type Profile } from '../../storage/saveData';
+  import { HERO_KINDS } from '../../rewards/heroes';
+  import { heroKindOf } from '../../rewards/knight';
 
   let { profile }: { profile: Profile } = $props();
   const P = $derived(profile.progress ?? emptyProgress());
+  const home = $derived(HERO_KINDS[heroKindOf(profile)].home);
   const songs = [...loadMySongs(), ...library];
   const worlds = UNITS.filter((u) => u.world !== 'bonus');
 
@@ -59,7 +63,7 @@
 
 <section>
   <div class="head">
-    <h2>🏆 {profile.name}'s trophy hall</h2>
+    <h2>{home.emoji} {profile.name}'s {home.name.toLowerCase()}</h2>
     <span class="medals" aria-label="Medals">
       🥇 {medals.gold} · 🥈 {medals.silver} · 🥉 {medals.bronze}
     </span>
@@ -77,8 +81,8 @@
   {/if}
 
   {#if threeD}
-    {#key key}
-      <TrophyHall {shelves} onfallback={() => (threeD = false)} />
+    {#key key + home.name}
+      <TrophyHall {shelves} theme={home.hall} onfallback={() => (threeD = false)} />
     {/key}
   {:else}
     {#each shelves.filter((s) => s.trophies.length) as s (s.id)}

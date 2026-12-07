@@ -175,7 +175,7 @@ export const RECITAL: Unit[] = [
       },
       {
         id: 'rl5',
-        title: 'Colour chords',
+        title: 'Color chords',
         steps: [
           {
             type: 'change',
@@ -220,7 +220,7 @@ export const RECITAL: Unit[] = [
           {
             type: 'tip',
             title: 'If you slip',
-            text: 'Everyone slips sometimes, even on stage. The trick is to never stop: keep strumming the beat, find where the song is, and jump back in at the next chord. These games practise exactly that.'
+            text: 'Everyone slips sometimes, even on stage. The trick is to never stop: keep strumming the beat, find where the song is, and jump back in at the next chord. These games practice exactly that.'
           },
           {
             type: 'song',
@@ -354,7 +354,7 @@ export const RECITAL: Unit[] = [
           {
             type: 'tip',
             title: 'On stage',
-            text: 'Walk on, sit, check your tuning. Look at your partner, count "1, 2, 3, 4" together, and start. If you slip: keep the beat and jump back in. At the end: hold the last chord, then smile and bow. Practise the bow too!'
+            text: 'Walk on, sit, check your tuning. Look at your partner, count "1, 2, 3, 4" together, and start. If you slip: keep the beat and jump back in. At the end: hold the last chord, then smile and bow. Practice the bow too!'
           },
           tune,
           {

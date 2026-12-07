@@ -1,5 +1,5 @@
 // Listens to the microphone and reports each new note played, as a MIDI number (sounding pitch).
-// Nothing is recorded or sent anywhere; the sound is analysed on the device and thrown away.
+// Nothing is recorded or sent anywhere; the sound is analyzed on the device and thrown away.
 //
 // A note counts once its pitch has been steady for a few frames. Playing the same note again counts
 // after a short silence or a fresh pluck (a jump in volume).

@@ -39,8 +39,8 @@
   import Frostfjord from '../../ui/map/art/Frostfjord.svelte';
   import Castle from '../../ui/map/art/Castle.svelte';
   import Festival from '../../ui/map/art/Festival.svelte';
-  import KnightView from '../../ui/hero/KnightView.svelte';
-  import type { KnightColours, Look } from '../../rewards/knight';
+  import Hero from '../../ui/hero/Hero.svelte';
+  import type { HeroLook } from '../../rewards/knight';
 
   interface Props {
     regions: MapRegion[];
@@ -48,8 +48,8 @@
     current: string | null;
     avatar: string;
     color: string;
-    /** The player's knight, drawn as the avatar (instead of the emoji), with a tag under him. */
-    knight?: { look: Look; colours: KnightColours } | null;
+    /** The player's hero, drawn as the avatar (instead of the emoji), with a tag under him. */
+    knight?: HeroLook | null;
     tag?: string;
     /** Remembers where the avatar last stood, so it can walk from there. */
     walkKey: string;
@@ -499,7 +499,16 @@
       aria-label="You are here"
     >
       {#if knight}
-        <KnightView look={knight.look} colours={knight.colours} view="portrait" size={52} label={tag} />
+        <Hero
+          kind={knight.kind}
+          look={knight.look}
+          colors={knight.colors}
+          rank={knight.rank}
+          callSign={knight.callSign}
+          view="portrait"
+          size={52}
+          label={tag}
+        />
       {:else}
         <span>{avatar}</span>
       {/if}

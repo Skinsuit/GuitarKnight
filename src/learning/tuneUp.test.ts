@@ -74,7 +74,7 @@ describe('tune-up report', () => {
     const easy = Array.from({ length: 5 }, (_, k) => entry({ id: `l${k}`, feel: 'easy' }));
     expect(tuneUp(player(easy), NOW).suggest?.pace).toBe('stretch');
     expect(tuneUp(player(easy.slice(0, 3)), NOW).suggest).toBeNull(); // too little to go on
-    // reviews and practice rooms don't count towards the pace
+    // reviews and practice rooms don't count toward the pace
     const rooms = easy.map((e) => ({ ...e, id: `room:x/${e.id}` }));
     expect(tuneUp(player(rooms), NOW).suggest).toBeNull();
   });
@@ -84,7 +84,7 @@ describe('tune-up report', () => {
     expect(logLine(e)).toMatch(/^2026-12-09 18:00 · mv5 C ↔ D · 6 min · ✓~✗ · again 1 · done · 😵 🤔 · \(gentle\)$/);
     const profile = player([e]);
     const text = tuneUpText([{ profile, report: tuneUp(profile, NOW), shaky: ['C ↔ D change'] }], '3D 60 fps', NOW);
-    expect(text).toContain('GuitarKnight tune-up report · 2026-12-10 18:00');
+    expect(text).toContain('GuitarKnight Lance I tune-up report · 2026-12-10 18:00');
     expect(text).toContain('== Sam · pace Standard · daily goal 15 min ==');
     expect(text).toContain('Hard spots:\n- C ↔ D: felt too hard · had to stop · tried again');
     expect(text).toContain('Shaky skills: C ↔ D change');

@@ -1,6 +1,7 @@
 <script lang="ts">
   // The start screen: pick who is playing, and add, edit or remove players.
   import type { Profile } from '../../storage/saveData';
+  import { VERSION } from '../../app/version';
 
   let {
     profiles = $bindable(),
@@ -47,7 +48,7 @@
               class="sw"
               class:sel={p.color === c}
               style="background:{c}"
-              aria-label="Colour"
+              aria-label="Color"
               onclick={() => (p.color = c)}
             ></button>{/each}
         </div>
@@ -93,8 +94,16 @@
 {#if onparents}
   <p class="grownups"><button onclick={onparents}>👪 For grown-ups: progress and how to help</button></p>
 {/if}
+<p class="version">GuitarKnight · {VERSION}</p>
 
 <style>
+  .version {
+    text-align: center;
+    margin: 18px 0 0;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    opacity: 0.5;
+  }
   .grownups {
     text-align: center;
     margin-top: 28px;

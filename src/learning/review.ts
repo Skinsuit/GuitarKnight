@@ -6,9 +6,9 @@
 //   * Each item starts at the player's working tempo, so it keeps stretching them a little.
 //   * A minute of barre gym is added whenever the player has reached the finger gym, because finger
 //     strength grows a little every day.
-//   * If nothing is due, the warm-up keeps the least recently practised skills fresh instead.
+//   * If nothing is due, the warm-up keeps the least recently practiced skills fresh instead.
 //
-// Items are rebuilt from the course step that last practised each skill (SkillMap.steps), so the
+// Items are rebuilt from the course step that last practiced each skill (SkillMap.steps), so the
 // warm-up always matches the course.
 import type { ChangeStep, Step } from '../content/curriculum/types';
 import type { Progress, SkillRecord } from '../storage/saveData';
@@ -16,7 +16,7 @@ import { describeSkill, targetText, type SkillKind, type SkillMap } from './skil
 import { cpmToBpm, dayKey, emptyRecord, reviewStart, skillStatus } from './skillState';
 import { pacedSteps, pacedTarget, type Pace } from './pace';
 
-/** The most of each kind in one warm-up. (Note reading is practised through tunes.) */
+/** The most of each kind in one warm-up. (Note reading is practiced through tunes.) */
 const PER_KIND: Record<SkillKind, number> = { change: 2, strum: 1, song: 1, tune: 1, ear: 1, gym: 1, notes: 0 };
 const MAX_ITEMS = 5;
 
@@ -40,7 +40,7 @@ interface Candidate {
 const lastRun = (rec: SkillRecord) => rec.runs.at(-1)?.t ?? 0;
 
 /**
- * Today's warm-up, or null when the player has fewer than two skills to practise. `only` narrows it to
+ * Today's warm-up, or null when the player has fewer than two skills to practice. `only` narrows it to
  * some skills (a world's review stone reviews just that world's skills).
  */
 export function buildReview(
@@ -79,7 +79,7 @@ export function buildReview(
     add(gyms[0]);
   }
 
-  // nothing much due: keep the least recently practised skills fresh
+  // nothing much due: keep the least recently practiced skills fresh
   if (picks.length < 3) {
     candidates
       .filter((c) => !picks.includes(c) && dayKey(lastRun(c.rec)) !== today)
@@ -172,7 +172,7 @@ function reviewStep(c: Candidate, map: SkillMap, now: number, pace?: Pace, why?:
 
 /**
  * Extra practice for skills that haven't reached their target yet (the daily plan's "keep
- * practising"): one on-your-own step each, at the player's working tempo.
+ * practicing"): one on-your-own step each, at the player's working tempo.
  */
 export function practiceSteps(progress: Progress, map: SkillMap, ids: string[], now = Date.now(), pace?: Pace): Step[] {
   return ids

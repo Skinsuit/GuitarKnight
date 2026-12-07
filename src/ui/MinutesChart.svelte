@@ -1,5 +1,5 @@
 <script lang="ts">
-  // A bar chart of minutes practised per day. Tap or hover a day to see its minutes; a table of the
+  // A bar chart of minutes practiced per day. Tap or hover a day to see its minutes; a table of the
   // same numbers is under "Show as a table".
   import type { DayMinutes } from '../learning/report';
 
@@ -46,7 +46,7 @@
     height={H}
     viewBox="0 0 {W} {H}"
     role="img"
-    aria-label="Minutes practised each day for the last {days.length} days"
+    aria-label="Minutes practiced each day for the last {days.length} days"
   >
     {#each ticks as t}
       <line class="grid" x1={left} x2={W - right} y1={y(t)} y2={y(t)} />

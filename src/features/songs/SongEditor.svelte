@@ -98,13 +98,13 @@
             {Object.keys(STRUMS[4]).join(', ')} (4/4) or {Object.keys(STRUMS[3]).join(', ')} (3/4).
           </li>
           <li>
-            Any chord works (Bb, F#m, C#m7…) — the app draws barre shapes when needed. Colour chords too: <code>
+            Any chord works (Bb, F#m, C#m7…) — the app draws barre shapes when needed. Color chords too: <code>
               Dsus4
             </code>, <code>Cadd9</code>, <code>Fmaj7</code>, <code>Am7</code>, and slash chords like <code>D/F#</code>.
           </li>
           <li>
-            <code>level: Colour chords</code> starts a harder ★★ version of the song. Write its sections again
-            underneath (same names and bar counts keep the melody); it can have its own <code>strum:</code> and
+            <code>level: Color chords</code> starts a harder ★★ version of the song. Write its sections again underneath
+            (same names and bar counts keep the melody); it can have its own <code>strum:</code> and
             <code>notes:</code>.
           </li>
           <li>

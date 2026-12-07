@@ -1,17 +1,7 @@
 // End-to-end: The quest: meeting the knight, lessons that earn his gear, the recital countdown, and the
 // recital unit and its tempo ladders.
-import { expect, test, type Page } from '@playwright/test';
-import { howWasIt, listView, startAs, tap, watchErrors } from './helpers';
-
-/** Plays the open lesson to its end: watches, then rates each part clean (or `alone` for "On your own"). */
-async function playThrough(page: Page, alone: 2 | 3 = 3) {
-  while (!(await page.locator('.feel').count())) {
-    if (await page.locator('.rate').count()) {
-      const part = (await page.locator('.pattern .part.on').textContent()) ?? '';
-      await page.locator(`.rate .r${part.includes('On your own') ? alone : 3}`).click();
-    } else await page.locator('.foot .nail').click();
-  }
-}
+import { expect, test } from '@playwright/test';
+import { howWasIt, listView, playThrough, startAs, tap, watchErrors } from './helpers';
 
 test('the recital unit has its lessons, and a clean run climbs the tempo ladder', async ({ page }) => {
   const errors = watchErrors(page);
@@ -27,31 +17,35 @@ test('the recital unit has its lessons, and a clean run climbs the tempo ladder'
   expect(errors).toEqual([]);
 });
 
-test('a new player meets their knight: names him and picks his colours', async ({ page }) => {
+test('a new player meets their hero: picks the knight, names him and picks his colors', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/');
   await page.getByText('Player 1').first().click();
-  await expect(page.locator('.setup h2')).toContainText('Meet your knight');
+  await expect(page.locator('.setup h2')).toContainText('Meet your hero');
+  await expect(page.locator('.setup .kind')).toHaveCount(5);
+  await expect(page.locator('.setup .kind.sel')).toContainText('Knight');
   await expect(page.locator('.nextbox')).toHaveCount(0); // the quest waits until he is ready
   await page.locator('.setup input').fill('Leo');
   await expect(page.locator('.setup .preview')).toContainText('Sir Leo');
-  await page.getByRole('button', { name: 'His colours #c0392b' }).click();
+  await page.getByRole('button', { name: 'His colors #c0392b' }).click();
   await tap(page, /Start the quest/);
   await expect(page.locator('.herocard h2')).toContainText('Sir Leo');
   await expect(page.locator('.herocard .rank')).toContainText('Peasant');
   await expect(page.locator('.herocard .count')).toContainText('0 of 25 gear');
   await expect(page.locator('.herocard .coming li')).toHaveCount(3);
   await expect(page.locator('.herocard .coming li').first()).toContainText('Wool cloak');
-  // he can be changed later, and the armoury shows all 25 items
+  // he can be changed later, and the armory shows all 25 items
   await page.locator('.herocard .link', { hasText: 'change' }).click();
   await page.locator('.setup input').fill('Leonard');
   await tap(page, 'Done');
   await expect(page.locator('.herocard h2')).toContainText('Sir Leonard');
   await tap(page, /All his gear/);
-  await expect(page.locator('.armoury .item')).toHaveCount(25);
-  await expect(page.locator('.armoury .item.mine')).toHaveCount(0);
+  // all 25 items after what he starts with: only the starting gear is his, and he wears it
+  await expect(page.locator('.armory .item')).toHaveCount(30);
+  await expect(page.locator('.armory .item.mine')).toHaveCount(5);
+  await expect(page.locator('.armory .item.on')).toHaveCount(5);
   const hero = await page.evaluate(() => JSON.parse(localStorage.getItem('guitarknight.save')!).profiles[0].hero);
-  expect(hero).toMatchObject({ name: 'Leonard', livery: '#c0392b' });
+  expect(hero).toMatchObject({ name: 'Leonard', livery: '#c0392b', kind: 'knight' });
   expect(errors).toEqual([]);
 });
 

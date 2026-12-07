@@ -1,5 +1,5 @@
 // Unit tests for today's plan: which items it holds, what fits the daily minutes, ticking items off,
-// and the skills that "keep going" practises.
+// and the skills that "keep going" practices.
 import { describe, expect, it } from 'vitest';
 import { ALL_LESSONS } from '../content/curriculum';
 import { SKILL_MAP } from '../content/skillMap';
@@ -11,7 +11,7 @@ const T0 = new Date(2026, 11, 2, 16).getTime();
 const DAY = 86_400_000;
 const full: PlanInput = {
   warmup: { items: 4, due: 6 },
-  practise: { ids: ['change:C|G'], names: ['C ↔ G change'] },
+  practice: { ids: ['change:C|G'], names: ['C ↔ G change'] },
   next: { title: 'G to D', where: 'World 1 · Meadowvale' },
   song: { title: 'Mary Had a Little Lamb' }
 };
@@ -19,21 +19,21 @@ const full: PlanInput = {
 describe('daily plan', () => {
   it('lists warm-up, keep going, the next lesson, and a song if it fits', () => {
     const plan = dailyPlan(emptyProgress(), 20, full, T0);
-    expect(plan.items.map((i) => i.kind)).toEqual(['warmup', 'practise', 'lesson', 'song']);
+    expect(plan.items.map((i) => i.kind)).toEqual(['warmup', 'practice', 'lesson', 'song']);
     expect(plan.items[0]).toMatchObject({ minutes: 6, detail: '6 skills are due' });
     expect(plan.finished).toBe(false);
   });
 
   it('leaves the song out when the day is already full', () => {
     const plan = dailyPlan(emptyProgress(), 15, full, T0); // 6 + 2 + 8 = 16 minutes already
-    expect(plan.items.map((i) => i.kind)).toEqual(['warmup', 'practise', 'lesson']);
+    expect(plan.items.map((i) => i.kind)).toEqual(['warmup', 'practice', 'lesson']);
   });
 
   it('ticks items off as they are done today, and is finished when all are', () => {
     const p = emptyProgress();
     markDone(p, 'warmup', T0);
     markDone(p, 'lesson', T0);
-    recordRun(p, SKILL_MAP.skills.get('change:C|G')!, 3, 15, T0); // keep going: practised today
+    recordRun(p, SKILL_MAP.skills.get('change:C|G')!, 3, 15, T0); // keep going: practiced today
     const plan = dailyPlan(p, 15, full, T0);
     expect(plan.items.every((i) => i.done)).toBe(true);
     expect(plan.items.find((i) => i.kind === 'lesson')!.title).toBe('▶ G to D');
@@ -67,7 +67,7 @@ describe('daily plan', () => {
 describe('keep going', () => {
   const order = ALL_LESSONS.map((l) => l.id);
 
-  it('practises new techniques from the latest finished lessons that are not learned yet', () => {
+  it('practices new techniques from the latest finished lessons that are not learned yet', () => {
     const p = emptyProgress();
     p.lessons = { mv1: 'done', mv2: 'done', mv4: 'done' };
     expect(stillLearning(p, SKILL_MAP, order, T0)).toEqual(['change:C|G', 'change:D|G']);

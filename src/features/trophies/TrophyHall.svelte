@@ -33,7 +33,13 @@
   import type { Shelf, Trophy } from '../../learning/trophyCase';
   import { toyName } from './names';
 
-  let { shelves, onfallback }: { shelves: Shelf[]; onfallback: () => void } = $props();
+  /** The hero's home: background, floor and back wall colors (rewards/heroes.ts → home.hall). */
+  type Theme = { bg: number; floor: number; wall: number };
+  let {
+    shelves,
+    theme = { bg: 0x1a1226, floor: 0x2a1c34, wall: 0x3a2444 },
+    onfallback
+  }: { shelves: Shelf[]; theme?: Theme; onfallback: () => void } = $props();
 
   let canvas = $state<HTMLCanvasElement | null>(null);
   /** The shelf in view, and the trophy stepped up to (if any). */
@@ -98,20 +104,20 @@
       return;
     }
     const scene = stage.scene;
-    scene.background = new Color(0x1a1226);
-    scene.fog = new Fog(0x1a1226, 9, 26);
+    scene.background = new Color(theme.bg);
+    scene.fog = new Fog(theme.bg, 9, 26);
 
     // the hall: floor and back wall
     const total = centers.at(-1)! + widthOf(shelves.at(-1)!) / 2 + 6;
     const floor = new Mesh(
       new PlaneGeometry(total + 20, 30),
-      new MeshStandardMaterial({ color: 0x2a1c34, roughness: 0.9 })
+      new MeshStandardMaterial({ color: theme.floor, roughness: 0.9 })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.position.set(total / 2 - 5, -0.6, 0);
     const wall = new Mesh(
       new PlaneGeometry(total + 20, 12),
-      new MeshStandardMaterial({ color: 0x3a2444, roughness: 1 })
+      new MeshStandardMaterial({ color: theme.wall, roughness: 1 })
     );
     wall.position.set(total / 2 - 5, 4, -1.2);
     scene.add(floor, wall);
@@ -329,7 +335,7 @@
   }}
 />
 
-<div class="hall">
+<div class="hall" style="background:#{theme.bg.toString(16).padStart(6, '0')}">
   <canvas bind:this={canvas} aria-label="Trophy hall: {current.title} shelf"></canvas>
   <div class="caption">
     <button class="arrow" disabled={at === 0} onclick={() => go(at - 1)} aria-label="Previous shelf">◀</button>

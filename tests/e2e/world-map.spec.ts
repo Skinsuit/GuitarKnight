@@ -6,7 +6,7 @@ import { mapView, tap, watchErrors } from './helpers';
 
 const SUMMER = new Date(2026, 6, 1, 10).getTime(); // outside winter, when Frostfjord is open to all
 
-/** A player who has finished two Meadowvale lessons; C ↔ G was practised long ago, so it is due. */
+/** A player who has finished two Meadowvale lessons; C ↔ G was practiced long ago, so it is due. */
 function seed({ now }: { now: number }) {
   if (localStorage.getItem('guitarknight.save')) return;
   const run = { t: now - 10 * 86_400_000, r: 3, v: 20 };

@@ -12,5 +12,5 @@ Verse x2: C G7 [C G] C | F G C [C F] | [G7 C] C G G | G7 F [F C] [G7 C]
 
 level: Bells ringing
 strum: D-DU-UDU
-notes: Same chords as the hymn book, with Am and Dm for colour and the pop strum to make it ring.
+notes: Same chords as the hymn book, with Am and Dm for color and the pop strum to make it ring.
 Verse x2: C G7 [C G] C | F G C [Am F] | [G7 C] C G G | G7 [F Dm] [F C] [G7 C]

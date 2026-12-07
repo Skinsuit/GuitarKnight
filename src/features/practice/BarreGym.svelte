@@ -1,6 +1,6 @@
 <script lang="ts">
   // Finger gym: build barre strength a little at a time.
-  //  1. Ring check — lay one finger across some strings, pick them one by one; the mic (or a tap) ticks off each string that rings.
+  //  1. Ring check — lay one finger across some strings, pick them one by one; the mic (or a tap) checks off each string that rings.
   //  2. Squeeze & rest — short timed squeezes with rests in between.
   import { onDestroy, untrack } from 'svelte';
   import { startNoteListener } from '../../audio/micListener';

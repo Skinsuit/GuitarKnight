@@ -10,7 +10,7 @@ notes: The F# in the tune (high E string, 2nd fret) gives this song its old, mis
 Verse x2: Am Am G Am | C Am D Am | Am C C G | Am G G Am
 ~ A4:2 A4 | E5 E5 E5 | B4:1.5 C5:0.5 B4 | A4:3 | r E5 G5 | A5:2 G5 | E5 F#5 D5 | E5:3 | A5:2 A5 | G5:2 E5 | E5 D5 C5 | B4:2 G4 | A4:2 E5 | D5:2 C5 | B4 A4 G4 | A4:3
 
-level: Sus colours
+level: Sus colors
 strum: Arpeggio 3/4
-notes: Picked, with sus and maj7 colours: lift or add one finger and let it ring.
+notes: Picked, with sus and maj7 colors: lift or add one finger and let it ring.
 Verse x2: Am Asus2 G Am | Cmaj7 Am D Am | Am C Cmaj7 G | Am G G6 Am

@@ -5,7 +5,7 @@ the whole app builds to one self-contained `index.html`, works offline, and keep
 progress in the browser's `localStorage`.
 
 It is written in **TypeScript** with **Svelte 5** components and built with **Vite**. Sound is made
-live with the Web Audio API (no audio files), and the microphone is analysed on the device with the
+live with the Web Audio API (no audio files), and the microphone is analyzed on the device with the
 `pitchy` pitch detector. The trophy hall and the reward toys are drawn in 3D with **three.js**. Nothing
 is ever sent anywhere.
 
@@ -16,19 +16,19 @@ Code is arranged in layers. A layer may use the layers below it, never the ones 
 ```
 features/   screens: quest map, lessons, practice tools, songs, editor, trophies, players, placement, grown-ups
 ui/         shared drawing pieces: staff notation, chord boxes, reward figures, the barre switch, small charts,
-            the knight and his screens (ui/hero), the world map's layout and scenery (ui/map), the 3D
+            the heroes and their screens (ui/hero), the world map's layout and scenery (ui/map), the 3D
             stage, toys and trophies (ui/three)
 content/    the course, the built-in songs and the course's skill map, as data
 learning/   the learning engine: skills, ratings, reviews, adaptive tempo, placement, mic-check scoring,
             the grown-ups' report; plus song workouts and practice-room challenges
-rewards/    the knight's gear and ranks; the song characters (Herald, Angel, ...) and older builds
+rewards/    the heroes' gear and ranks; the song characters (Herald, Angel, ...) and older builds
 audio/      the synthesiser, the song player (backing band), microphone listening
 storage/    the save file and its upgrades; the player's own songs
 music/      pure music logic: notes, chords, the song format, levels, tab — no screens, no sound
 ```
 
 `app/` sits on top: the app shell (`App.svelte`: player picker, tab bar, screen fitting). Its
-`session.svelte.ts` holds the player who is practising right now and is the one piece of shared state
+`session.svelte.ts` holds the player who is practicing right now and is the one piece of shared state
 any layer may read. Type definitions (`import type ...`) may also be shared across layers.
 
 `music/` is the foundation and has no dependencies on anything else in the app, which is why it can
@@ -56,10 +56,10 @@ be unit-tested thoroughly.
 | Change the world map                | `src/features/quest/WorldMap.svelte`; positions `src/ui/map/layout.ts`           |
 | Change the atlas of worlds          | `src/features/quest/Atlas.svelte`; islands `src/ui/map/atlas.ts`                 |
 | Change an island's pictures         | `src/ui/map/atlasArt.ts` (SVG symbols, one per kind of scenery)                  |
-| Change a world's scenery or colours | `src/ui/map/art/<World>.svelte`; path colours and bosses `src/ui/map/themes.ts`  |
+| Change a world's scenery or colors  | `src/ui/map/art/<World>.svelte`; path colors and bosses `src/ui/map/themes.ts`   |
 | Change song sorting and filters     | `src/learning/songLibrary.ts`, shown in `src/features/songs/Songs.svelte`        |
 | Change the placement check          | `src/learning/placement.ts` (deciding), `src/features/placement/`                |
-| Change the knight's gear or ranks   | `src/rewards/knight.ts` (which lesson earns what); his picture `src/ui/hero/`    |
+| Change a hero's gear or ranks       | `src/rewards/knight.ts` (lessons), `heroes.ts` (names); pictures `src/ui/hero/`  |
 | Change the recital date             | `src/learning/countdown.ts` (`RECITAL_DATE`)                                     |
 | Change the microphone checks        | `src/learning/micChecks.ts` (scoring), `src/audio/onsets.ts`, `micListener.ts`   |
 | Change the grown-ups' page          | `src/learning/report.ts` (the numbers), `src/features/parents/`                  |
@@ -79,7 +79,7 @@ be unit-tested thoroughly.
 
 Every song — built-in or written by a player — is plain text in the GuitarKnight format, parsed by
 `textToSong` into a `Song` (types in `src/music/types.ts`). A song can have harder **levels**
-(`level: Colour chords`), which build on each other: a level inherits the sections, and each section's
+(`level: Color chords`), which build on each other: a level inherits the sections, and each section's
 melody, from the level below unless it rewrites them. `arrangement(song, level)` gives the song as
 played at one level.
 
@@ -119,7 +119,7 @@ the island and off the stones. Their pictures are SVG symbols in `ui/map/atlasAr
 
 No 3D engine: the sea and the islands are flat pictures tilted by CSS perspective, and the scenery is
 flat cut-outs placed by a small projection (`proj`), worked out only while the camera moves. Tapping a
-world flies the camera over it (it grows, its neighbours shrink), then the Quest tab switches to that
+world flies the camera over it (it grows, its neighbors shrink), then the Quest tab switches to that
 world on the illustrated map below. The way back is a big 🏝️ All worlds button that floats at the
 bottom of the screen while the map is in view (and a small one on each world's banner): the atlas then
 starts over the world in view and flies out to show them all. On a narrow screen
@@ -137,7 +137,7 @@ Keeping it smooth on phones (measured with Chrome's tracing at a Galaxy Fold's s
   pixels, so the graphics chip runs them without the page. The pictures in `atlasArt.ts` hold still
   (a test checks there is no SVG `<animate>`, which redraws on every frame).
 - Scenery out of view is hidden and paused, and the whole atlas pauses while scrolled out of sight.
-- The open sea is one plain colour, which costs the graphics chip almost nothing at any size; the
+- The open sea is one plain color, which costs the graphics chip almost nothing at any size; the
   wave texture covers only the worlds and fades out at its edges.
 - During a fly-in the pictures are moved and scaled as they are (`will-change: transform`), not
   redrawn on every frame, and labels and hidden scenery are left alone.
@@ -149,7 +149,7 @@ Keeping it smooth on phones (measured with Chrome's tracing at a Galaxy Fold's s
 Inside a world, the Quest tab draws the quest as an illustrated map (`features/quest/WorldMap.svelte`), one tall
 region per world, top to bottom. Each region has:
 
-- **Scenery** drawn in code in the world's own style (`ui/map/art/`): a watercolour village, a firefly
+- **Scenery** drawn in code in the world's own style (`ui/map/art/`): a watercolor village, a firefly
   forest, crystal caverns, a misty marsh, a comic-book volcano, a cloud citadel, a papercut fjord, a
   heraldic castle, and the Christmas Recital's snowy town with its Nativity scene. Scenery is 1000 units wide; decorations are placed with a
   seeded random generator (`scatter.ts`) so a world looks the same every time, and they keep to the
@@ -171,11 +171,14 @@ stood in `sessionStorage`). The Christmas Recital's banner shows the days left u
 to do. The Quest tab's views are 🏝️ Worlds (the atlas), 🗺️ Map and 📜 List (the same quest as a plain
 list).
 
-### The knight
+### The heroes
 
-Each player has a knight (`rewards/knight.ts`, pure and tested), named and coloured the first time
-the Quest tab opens (`ui/hero/HeroSetup.svelte`). He starts as a peasant with a patched tunic and a
-stick-and-string guitar, and earns everything by skills:
+Each player has a hero, picked, named and colored the first time the Quest tab opens
+(`ui/hero/HeroSetup.svelte`): the knight, the rock star, the civilian pilot, the naval aviator or the
+Roman legionary (`rewards/heroes.ts`: their item and rank names, homes and how each is called, such as
+"Sir Leo", "Captain Leo" or Leo "Strum"). They share everything else (`rewards/knight.ts`, pure and
+tested). The knight starts as a peasant with a patched tunic and a stick-and-string guitar, and every
+hero earns everything by skills:
 
 - **Gear**: 25 items in five slots (head, body, hands, ride, guitar), five a slot, each earned by one
   lesson the first time its 🎸 on-your-own part is played clean at its tempo (`soloPassed`, from the
@@ -185,16 +188,33 @@ stick-and-string guitar, and earns everything by skills:
 - **Ranks**: nine, from Peasant to Champion, one for each world cleared (checkpoint passed, or every
   lesson done or known). The Christmas Recital gives gear but no rank.
 
-`ui/hero/KnightView.svelte` draws him as an SVG paper doll: one layer per slot, the highest item in
-each, with his mount behind him. It also draws a single item (cropped to it), or its silhouette for
-one still to earn, and a head-and-shoulders portrait for the map and atlas. The Quest screen's hero
-card shows him with his rank, gear count, the next rank and the next three items with the lessons that
-earn them; the armoury (`ui/hero/Armoury.svelte`) shows all 25. The reward screen after a lesson or
-checkpoint shows what it brought, or the item still waiting when the on-your-own part had slips. The
-other heroes in the plan (rock star, pilots, legionary) will use the same slots, lessons and ranks.
+`ui/hero/Hero.svelte` draws any hero as an SVG paper doll in the same 240 × 240 frame: one layer per
+slot, with his ride beside him, and his rank badge, which he wears whatever else he has on. The knight
+is a Svelte component (`KnightView.svelte`); the other four are SVG markup strings (`heroArt.ts`,
+ported from the Lance hero gallery and kept out of Prettier, one layer per line), shown with one
+`{@html}`. Each also draws a single item (cropped to it: `heroBoxes.ts`, measured by
+`node scripts/heroBoxes.mjs` after a drawing changes), or its silhouette for one still to earn, a
+picture without his ride (standing), and a head-and-shoulders portrait for the map and atlas. Only the
+patterns and gradients a picture uses are drawn (the armory shows 31 at once). The call sign is the
+only text from a player that reaches the markup, and it is escaped.
+
+The Quest screen's hero card shows him with his rank, gear count, the next rank and the next three
+items with the lessons that earn them. The armory (`ui/hero/Armory.svelte`) shows all 25 and what he
+started with, and is where he **dresses up**: any item he has earned can be worn instead of his best
+(`progress.wear`, `wornLook`); new gear goes on by itself and "Wear my best" puts everything back. The
+reward screen after a lesson or checkpoint shows what it brought, or the item still waiting when the
+on-your-own part had slips; the naval aviator is asked for his call sign when he gets his wings.
+
+**Switching heroes.** Each hero keeps his own quest: lessons, checkpoints, gear and what he wears
+(`HERO_FIELDS`). The active hero's live in the progress record itself, so nothing else needs to know
+about heroes; the others wait in `progress.heroes` (`switchHero`, `heroProgress`). Skills, reviews, the
+lesson log and the grown-ups' page belong to the player and carry over, so a new hero's lessons whose
+skills are already learned run as **quick replays**: only the on-your-own part, logged as
+`replay:<lesson>`, still earning the item, and counting as a review. The trophy hall becomes the active
+hero's home (castle hall, green room, hangar, ready room or barracks), in his colors.
 
 A **checkpoint** passes only when every part is rated clean at its own tempo; otherwise the player sees
-"not yet" and what to practise. When the course is rewritten, `placeFromSkills` carries players'
+"not yet" and what to practice. When the course is rewritten, `placeFromSkills` carries players'
 progress over through their skills (old lessons' skills come from the frozen `content/legacy.ts`).
 
 ### The 3D trophy hall and toys
@@ -232,14 +252,14 @@ The course knows which skills each player has, measures them where it can, sched
 they fade, and counts a skill as learned only when it meets a real target.
 
 - **Skills** (`learning/skills.ts`) are read off the course, not listed by hand: `stepSkills(step)`
-  says which skills a step practises, by id: `change:C|G`, `strum:4/Folk`, `notes:2` (the B string),
+  says which skills a step practices, by id: `change:C|G`, `strum:4/Folk`, `notes:2` (the B string),
   `ear:1`, `gym:5x2`, `song:<id>@<level>`, `tune:<id>`. `buildSkillMap` walks the course in order, so
   each lesson knows the skills it teaches first and the older ones it needs; `content/skillMap.ts`
   holds the course's map. Each skill has a **target**: a measure (changes a minute, BPM, or just
   clean) to reach cleanly on a number of different days.
 - **Ratings.** After a step the player taps Clean, A few slips or Had to stop. The lesson runner
   records the run (with the tempo actually played, reported by the practice tool) against every skill
-  the step practises.
+  the step practices.
 - **Skill records** (`learning/skillState.ts`, saved in `progress.skills`) keep recent runs and drive
   three things: mastery (target met on enough days), **spaced review** (the review gap doubles after a
   clean run, grows a little after slips, and returns to one day after a stop), and **adaptive tempo**
@@ -319,8 +339,8 @@ steady even when the screen is busy. All sound goes through one shared `AudioCon
 `SkillRecord`, `LessonLogEntry`) and stores it as `{ version, profiles }`. When the shape of existing
 data changes, bump `SAVE_VERSION` and add a step to `MIGRATIONS`; `loadProfiles` upgrades older saves
 automatically. The very first format is still read and upgraded, and left in place as a backup. A new
-optional field needs no version bump: `skills`, `days` (minutes per day), `placement`, `log` and
-`pace` were added that way, and a player who finished lessons before skills existed gets their skills
+optional field needs no version bump: `skills`, `days` (minutes per day), `placement`, `log`, `pace`,
+`wear` and `heroes` were added that way (version 3, Lance I, only made the existing hero a knight), and a player who finished lessons before skills existed gets their skills
 seeded from those lessons (`seedFromLessons`).
 
 Svelte's reactive state wraps the profiles, and `App.svelte` saves after every change.

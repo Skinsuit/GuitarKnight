@@ -22,7 +22,7 @@ export const MARSH: Unit = {
     }),
     changeLesson('mm3', 'Am to E', {
       chords: ['Am', 'E'],
-      tip: 'E is the Am shape moved over one string, towards the ceiling. Keep the shape and slide it across!',
+      tip: 'E is the Am shape moved over one string, toward the ceiling. Keep the shape and slide it across!',
       song: 'Greensleeves',
       beats: 3
     }),
@@ -63,7 +63,7 @@ export const MARSH: Unit = {
     }),
     songLesson('mm10', 'Wayfaring Stranger', {
       song: 'Wayfaring Stranger',
-      tip: 'A slow, sad song in A minor. Listen for E7: it leans back towards Am.'
+      tip: 'A slow, sad song in A minor. Listen for E7: it leans back toward Am.'
     })
   ],
   test: [

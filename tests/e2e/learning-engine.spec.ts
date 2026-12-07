@@ -137,7 +137,7 @@ test('the grown-ups page shows practice and skills for each player', async ({ pa
   await expect(page.locator('.pace button.sel')).toContainText('Gentle');
   await expect(page.locator('.pace small')).toContainText('15% lower');
   await tap(page, /Player 2/);
-  await expect(page.getByText('No skills practised yet')).toBeVisible();
+  await expect(page.getByText('No skills practiced yet')).toBeVisible();
   await tap(page, /Players/);
   await expect(page.getByRole('heading', { name: "Who's playing?" })).toBeVisible();
   expect(errors).toEqual([]);

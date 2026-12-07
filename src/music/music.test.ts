@@ -78,7 +78,7 @@ Verse x2: G [C D] G D   # a comment
 ~ G4:4 | C5:2 D5:2 | G4:4 | D5:4
 Chorus: C G
 
-level: Colour
+level: Color
 strum: D-DU-UDU
 Verse x2: G [Cadd9 D] G Dsus4
 Chorus: Cadd9 G
@@ -100,9 +100,9 @@ describe('song format', () => {
   it('lets levels build on each other', () => {
     const song = textToSong(SAMPLE);
     expect(levelCount(song)).toBe(3);
-    const colour = arrangement(song, 1);
-    expect(colour.sections[0].melody).toBe(song.sections[0].melody); // same name + bar count keeps the tune
-    expect(colour.sections[0].melodySrc).toEqual({ block: 0, index: 0 });
+    const color = arrangement(song, 1);
+    expect(color.sections[0].melody).toBe(song.sections[0].melody); // same name + bar count keeps the tune
+    expect(color.sections[0].melodySrc).toEqual({ block: 0, index: 0 });
     const picked = arrangement(song, 2);
     expect(picked.sections).toBe(song.levels[0].sections); // no sections of its own: plays the level below
     expect(picked.strumName).toBe('Arpeggio');

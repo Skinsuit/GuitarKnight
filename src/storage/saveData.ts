@@ -6,6 +6,8 @@
 // "strumlab.profiles") is read once and upgraded; that old entry is left in place as a backup.
 // A new optional field (like `skills`) needs no new version: older saves just don't have it yet, and
 // the code that uses it fills it in (learning/skillState.ts seeds skills from finished lessons).
+import type { Profession } from '../rewards/heroes';
+import type { Slot } from '../rewards/knight';
 
 /** Progress on one song in its practice room. */
 export interface SongMastery {
@@ -44,21 +46,24 @@ export interface SkillRecord {
   learned?: number;
   /** Best measure in a clean run (BPM, or changes a minute). */
   best?: number;
-  /** Adaptive tempo: the tempo (or changes a minute) to practise at next … */
+  /** Adaptive tempo: the tempo (or changes a minute) to practice at next … */
   tempo?: number;
   /** … and how many clean runs in a row have been played since it last changed. */
   streak: number;
   /** Spaced review: days until the next review, and when that review falls due (ms since 1970). */
   interval: number;
   due: number;
-  /** Marked as known by the placement check (or by lessons finished before skills were tracked), not yet practised. */
+  /** Marked as known by the placement check (or by lessons finished before skills were tracked), not yet practiced. */
   placed?: boolean;
 }
 
 /** One player's progress through the quest and their rewards. */
 /** One lesson, checkpoint, warm-up or practice-room challenge, as the lesson log keeps it. */
 export interface LessonLogEntry {
-  /** A lesson id, "checkpoint:<unit>", "review", "practise", "song" or "room:<song>/<challenge>". */
+  /**
+   * A lesson id, "replay:<lesson>" (a quick replay of a lesson whose skills are learned), "checkpoint:<unit>",
+   * "review", "practice" ("practise" in older saves), "song" or "room:<song>/<challenge>".
+   */
   id: string;
   title: string;
   /** When it was opened. */
@@ -102,12 +107,12 @@ export interface Progress {
   mastery?: Record<string, SongMastery>;
   /** Skill id → what the player can do (see learning/skills.ts for the ids). */
   skills?: Record<string, SkillRecord>;
-  /** Minutes practised on each day (YYYY-MM-DD). */
+  /** Minutes practiced on each day (YYYY-MM-DD). */
   days?: Record<string, number>;
   /** Today's plan: which kinds of item were done on `day` (see learning/dailyPlan.ts). */
   plan?: {
     day: string;
-    done: ('warmup' | 'practise' | 'lesson' | 'song')[];
+    done: ('warmup' | 'practice' | 'lesson' | 'song')[];
     /** What was done, where it matters: the title of the lesson finished today. */
     labels?: { lesson?: string };
   };
@@ -119,8 +124,16 @@ export interface Progress {
   placement?: { when: number; experienced: boolean; lesson: string | null };
   /** The lesson log, oldest first (learning/lessonLog.ts). */
   log?: LessonLogEntry[];
-  /** The knight's gear: lesson id → when its item was earned (rewards/knight.ts). */
+  /** The active hero's gear: lesson id → when its item was earned (rewards/knight.ts). */
   gear?: Record<string, number>;
+  /** Slots where the active hero wears a lesser item than his best: slot → level (rewards/knight.ts → wornLook). */
+  wear?: Partial<Record<Slot, number>>;
+  /**
+   * The player's other heroes, waiting while another one is on the quest: their own lessons, checkpoints,
+   * gear and wear (rewards/knight.ts → switchHero). `lessons`, `tests`, `gear` and `wear` above are the
+   * active hero's.
+   */
+  heroes?: Partial<Record<Profession, Pick<Progress, 'lessons' | 'tests' | 'gear' | 'wear'>>>;
 }
 
 export interface Profile {
@@ -128,7 +141,7 @@ export interface Profile {
   name: string;
   color: string;
   avatar?: string;
-  /** Minutes practised with the metronome. */
+  /** Minutes practiced with the metronome. */
   minutes: number;
   /** Barre chord size: 0 easy shapes, 1 small shapes (default), 2 full barres. */
   barre?: number;
@@ -140,8 +153,19 @@ export interface Profile {
   pace?: 'gentle' | 'standard' | 'stretch';
   /** false: don't ask "How was that?" after lessons (a grown-up turned it off). */
   askFeel?: boolean;
-  /** The player's knight: his name and colours (rewards/knight.ts). Not set until the player meets him. */
-  hero?: { name: string; livery: string; cape: string; hair: string; skin: string };
+  /**
+   * The player's hero: which one he is (a knight if not set), his name, colors and, for the naval aviator,
+   * his call sign (rewards/heroes.ts). Not set until the player meets him.
+   */
+  hero?: {
+    name: string;
+    livery: string;
+    cape: string;
+    hair: string;
+    skin: string;
+    kind?: Profession;
+    callSign?: string;
+  };
   progress?: Progress;
 }
 
@@ -151,7 +175,7 @@ export interface SaveFile {
 }
 
 export const SAVE_KEY = 'guitarknight.save';
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 const VERSION_1_KEY = 'strumlab.profiles';
 
 export function emptyProgress(): Progress {
@@ -178,6 +202,11 @@ const MIGRATIONS: Record<number, (save: SaveFile) => SaveFile> = {
       minutes: p.minutes ?? 0,
       progress: p.progress ? { ...emptyProgress(), ...p.progress } : undefined
     }))
+  }),
+  // 2 → 3 (Lance I, five heroes): the hero a player already has is a knight, with the quest so far.
+  2: (save) => ({
+    version: 3,
+    profiles: save.profiles.map((p) => (p.hero ? { ...p, hero: { ...p.hero, kind: p.hero.kind ?? 'knight' } } : p))
   })
 };
 

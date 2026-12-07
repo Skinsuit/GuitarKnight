@@ -1,5 +1,5 @@
 // Small building blocks for the low-poly 3D toys: boxes, balls, cylinders, cones and rings with flat,
-// chunky shading, each placed with a position, rotation and scale. Materials are shared by colour, so
+// chunky shading, each placed with a position, rotation and scale. Materials are shared by color, so
 // a whole toy uses only a handful. Works without a screen (the unit tests build every toy in Node).
 import {
   BoxGeometry,
@@ -18,7 +18,7 @@ import {
 type V3 = [number, number, number];
 
 const materials = new Map<string, MeshStandardMaterial>();
-/** A flat-shaded toy material in one colour (shared). */
+/** A flat-shaded toy material in one color (shared). */
 export function paint(color: number, rough = 0.6): MeshStandardMaterial {
   const key = `${color}:${rough}`;
   let m = materials.get(key);

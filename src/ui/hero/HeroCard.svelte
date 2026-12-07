@@ -1,26 +1,28 @@
 <script lang="ts">
-  // The hero card on the Quest screen: the knight with his mount, his name and rank, how much of his
-  // gear he has, the next rank, and the next items to earn (as silhouettes) with the lesson that earns
-  // each, which opens from here.
+  // The hero card on the Quest screen: the hero with his ride, his name and rank, how much of his gear he
+  // has, the next rank, and the next items to earn (as silhouettes) with the lesson that earns each,
+  // which opens from here.
   import type { Unit } from '../../content/curriculum/types';
+  import { HERO_KINDS, heroTitle, type Profession } from '../../rewards/heroes';
   import {
     KNIGHT_GEAR,
     KNIGHT_RANKS,
     earnedItems,
-    knightName,
-    lookOf,
     nextItems,
     rankIndex,
     cleared,
+    wornLook,
     type GearItem,
-    type KnightColours
+    type KnightColors
   } from '../../rewards/knight';
   import type { Progress } from '../../storage/saveData';
-  import KnightView from './KnightView.svelte';
+  import Hero from './Hero.svelte';
 
   interface Props {
+    kind: Profession;
     name: string;
-    colours: KnightColours;
+    colors: KnightColors;
+    callSign?: string;
     progress: Progress;
     units: Unit[];
     /** The lesson's title, where it is, and whether its world is open yet. */
@@ -28,52 +30,54 @@
     /** The lessons in course order (the next items are shown soonest first). */
     order: string[];
     onlesson: (id: string) => void;
-    onarmoury: () => void;
+    onarmory: () => void;
     onedit: () => void;
   }
-  let { name, colours, progress, units, lessonInfo, order, onlesson, onarmoury, onedit }: Props = $props();
+  let { kind, name, colors, callSign, progress, units, lessonInfo, order, onlesson, onarmory, onedit }: Props =
+    $props();
 
-  const look = $derived(lookOf(progress));
+  const H = $derived(HERO_KINDS[kind]);
+  const look = $derived(wornLook(progress));
   const rank = $derived(rankIndex(units, progress));
-  const got = $derived(earnedItems(progress).length);
+  const title = $derived(heroTitle(kind, name, rank, callSign));
+  const got = $derived(earnedItems(progress, kind).length);
   const coming = $derived(
-    nextItems(progress)
+    nextItems(progress, kind)
       .sort((a, b) => order.indexOf(a.lesson) - order.indexOf(b.lesson))
       .slice(0, 3)
   );
   /** The next rank, and the first world still to clear for it. */
   const nextRank = $derived.by(() => {
-    const r = KNIGHT_RANKS[rank + 1];
-    if (!r) return null;
+    if (!KNIGHT_RANKS[rank + 1]) return null;
     const worlds = new Set(KNIGHT_RANKS.map((k) => k.unit));
     const u = units.find((x) => worlds.has(x.id) && !cleared(x, progress));
-    return u ? { title: r.title, world: u.title } : null;
+    return u ? { title: H.ranks[rank + 1], world: u.title } : null;
   });
-  const title = (i: GearItem) => lessonInfo(i.lesson);
+  const lessonOf = (i: GearItem) => lessonInfo(i.lesson);
 </script>
 
 <div class="herocard">
-  <div class="knight">
-    <KnightView {look} {colours} size={220} label="{knightName(name)}, {KNIGHT_RANKS[rank].title}" />
+  <div class="knight" style="--home:{H.home.color}">
+    <Hero {kind} {look} {colors} {rank} {callSign} size={220} label="{title}, {H.ranks[rank]}" />
   </div>
   <div class="about">
-    <h2>{knightName(name)} <button class="link" onclick={onedit}>change</button></h2>
-    <p class="rank">🎖️ {KNIGHT_RANKS[rank].title}</p>
-    <p class="count">🛡️ {got} of {KNIGHT_GEAR.length} gear</p>
+    <h2>{title} <button class="link" onclick={onedit}>change</button></h2>
+    <p class="rank">🎖️ {H.ranks[rank]}</p>
+    <p class="count">{H.emoji} {got} of {KNIGHT_GEAR.length} gear</p>
     <div class="bar"><div style="width:{(got / KNIGHT_GEAR.length) * 100}%"></div></div>
     {#if nextRank}
       <p class="next">Next rank: <b>{nextRank.title}</b> — pass the {nextRank.world} checkpoint</p>
     {:else}
-      <p class="next">👑 Champion of the realm!</p>
+      <p class="next">{H.top}</p>
     {/if}
     {#if coming.length}
       <p class="lbl">Gear to earn next</p>
       <ul class="coming">
         {#each coming as item (item.lesson)}
-          {@const l = title(item)}
+          {@const l = lessonOf(item)}
           <li>
             <button class="item" disabled={!l.open} onclick={() => onlesson(item.lesson)}>
-              <span class="pic"><KnightView only={item} silhouette fit size={38} label={item.name} /></span>
+              <span class="pic"><Hero {kind} only={item} {callSign} silhouette fit size={38} label={item.name} /></span>
               <span class="txt">
                 <b>{item.name}</b>
                 <small>{l.open ? `Play “${l.title}” on your own` : `“${l.title}”, ${l.where} (not open yet)`}</small>
@@ -83,7 +87,7 @@
         {/each}
       </ul>
     {/if}
-    <button class="all" onclick={onarmoury}>🛡️ All his gear</button>
+    <button class="all" onclick={onarmory}>{H.emoji} All his gear · dress up</button>
   </div>
 </div>
 
@@ -101,7 +105,8 @@
     }
   }
   .knight {
-    background: radial-gradient(ellipse at 50% 70%, #2c303b, #14161c 70%);
+    background: radial-gradient(ellipse at 50% 70%, #2c303b, #14161c 70%); /* older browsers: no color-mix */
+    background: radial-gradient(ellipse at 50% 70%, color-mix(in srgb, var(--home) 28%, #2c303b), #14161c 70%);
     border-radius: 18px;
     padding: 6px;
   }

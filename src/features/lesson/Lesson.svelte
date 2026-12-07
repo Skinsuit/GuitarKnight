@@ -2,7 +2,7 @@
   // Runs one lesson (or a unit test, the warm-up, or a practice-room challenge): a list of steps,
   // shown one at a time.
   //
-  // After a step that practises a skill, the player rates how it went: clean, a few slips, or had to
+  // After a step that practices a skill, the player rates how it went: clean, a few slips, or had to
   // stop. The rating is recorded against the step's skills (learning/skillState.ts), which updates
   // mastery, the next review date and the adaptive tempo. A run that had to stop can be tried again a
   // little slower. A step starts at the player's comfortable tempo if this skill was a struggle last
@@ -113,7 +113,7 @@
   );
   const lastRung = $derived(step.type === 'ladder' ? step.rungs.length - 1 : 0);
 
-  // The skills this step practises; the first is the one its rating measures.
+  // The skills this step practices; the first is the one its rating measures.
   const skills = $derived(stepSkills(step, songs));
   // targets at the player's pace (the steps' tempos are paced by whoever starts the lesson)
   const pace = $derived(session.profile?.pace);
@@ -572,7 +572,7 @@
     flex-wrap: wrap;
     justify-content: center;
     flex: 0 1 auto;
-    margin: 0 auto; /* centred when it wraps under the words */
+    margin: 0 auto; /* centered when it wraps under the words */
   }
   figure {
     margin: 0;

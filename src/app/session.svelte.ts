@@ -1,4 +1,4 @@
-// Who is practising right now, shared by every screen. Set when a player is picked on the start screen.
+// Who is practicing right now, shared by every screen. Set when a player is picked on the start screen.
 import type { Profile } from '../storage/saveData';
 
 export const session = $state<{ profile: Profile | null }>({ profile: null });

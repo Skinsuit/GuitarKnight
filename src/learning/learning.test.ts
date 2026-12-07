@@ -8,7 +8,7 @@ import { completeChallenge, ladderRungs, masteryOf, partsFor, songChallenges } f
 import { buildReview, finishReview } from './review';
 import { recordRun, seedFromLessons } from './skillState';
 import { SKILL_MAP } from '../content/skillMap';
-import { analyseSong, hardestBars, keyChanges, songWorkout } from './songWorkout';
+import { analyzeSong, hardestBars, keyChanges, songWorkout } from './songWorkout';
 import { arrangement } from '../music/songFormat';
 
 const song = textToSong(
@@ -18,7 +18,7 @@ const hark = library.find((s) => s.title.startsWith('Hark'))!;
 
 describe('song workout', () => {
   it('finds every chord change, with how often it happens', () => {
-    const { chords, changes } = analyseSong(arrangement(song));
+    const { chords, changes } = analyzeSong(arrangement(song));
     expect(chords).toEqual(['G', 'C', 'D']);
     const gc = changes.find((c) => c.chords.includes('G') && c.chords.includes('C'))!;
     expect(gc.count).toBe(6); // 3 times each pass (G→C, C→G, G→C), and the verse is played twice
@@ -144,12 +144,12 @@ describe('warm-up review', () => {
     expect(tomorrow.skills).toContain('gym:5x2');
   });
 
-  it('keeps skills fresh when nothing is due, but not ones practised today', () => {
+  it('keeps skills fresh when nothing is due, but not ones practiced today', () => {
     const progress = emptyProgress();
     for (const t of [T0, T0 + DAY]) {
       for (const id of ['change:C|G', 'strum:4/Folk', 'change:D|G']) recordRun(progress, skill(id), 3, 80, t);
     }
-    expect(buildReview(progress, SKILL_MAP, T0 + DAY + 3600_000)).toBeNull(); // all practised today
+    expect(buildReview(progress, SKILL_MAP, T0 + DAY + 3600_000)).toBeNull(); // all practiced today
     const next = buildReview(progress, SKILL_MAP, T0 + 2 * DAY)!; // nothing due until the day after
     expect(next.due).toBe(0);
     expect(next.steps.length).toBe(3);
