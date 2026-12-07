@@ -4,11 +4,12 @@
   // the builds from the workshop, in gold, silver or bronze (learning/trophyCase.ts decides). Shown as
   // the 3D hall (TrophyHall.svelte), or as flat shelves on devices without 3D, set to 2D, or too slow.
   import BuildView from '../../ui/BuildView.svelte';
+  import { figureURL } from '../../ui/figureImage';
   import TrophyHall from './TrophyHall.svelte';
   import Party from './Party.svelte';
   import { toyName } from './names';
-  import { CHARACTERS } from '../../rewards/characters';
-  import { songChallenges, countDone } from '../../learning/mastery';
+  import { CHARACTERS, songCharacter } from '../../rewards/characters';
+  import { characterOf, songChallenges, countDone } from '../../learning/mastery';
   import { medalCount, trophyShelves, type Hero, type Trophy } from '../../learning/trophyCase';
   import { UNITS } from '../../content/curriculum';
   import { infoFor } from '../../content/skillMap';
@@ -34,7 +35,7 @@
       return {
         songId: id,
         title: song?.title ?? m.title,
-        character: m.character,
+        character: song ? characterOf(P, song) : songCharacter(id, m.character),
         done: challenges ? countDone(m, challenges) : Object.keys(m.done).length,
         total: challenges?.length ?? m.total ?? 1,
         mastered: !!m.mastered
@@ -99,7 +100,8 @@
             {#if t.kind === 'cup'}
               <span class="cup">{t.medal === 'gold' ? '🏆' : MEDAL_EMOJI[t.medal]}</span>
             {:else if t.kind === 'statue'}
-              <BuildView kind={t.character} size={120} ghost={false} />
+              <!-- a whole figure: one picture, decoded once, rather than dozens of shapes per statue -->
+              <img class="statue" src={figureURL(t.character)} alt="" width="156" height="120" />
             {:else}
               <BuildView kind={t.build} parts={t.parts} size={120} />
             {/if}
@@ -184,6 +186,9 @@
   }
   .item.bronze {
     border-color: #cd7f32;
+  }
+  .statue {
+    object-fit: cover;
   }
   .item small {
     opacity: 0.7;

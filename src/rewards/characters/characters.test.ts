@@ -1,0 +1,76 @@
+// Unit tests for the song characters: every companion belongs to a real song and no song has two, every
+// world drawn so far gives each of its songs a companion of its own, and a song's own companion takes
+// over from whatever the player picked before (keeping the parts built), while other songs keep the pick.
+import { describe, expect, it } from 'vitest';
+import { CHARACTERS, CHARACTER_PARTS, SONG_COMPANIONS, SPARE_CHARACTERS, songCharacter } from '.';
+import { infoFor } from '../../content/skillMap';
+import { library } from '../../content/songs';
+import { characterOf, defaultCharacter, masteryOf } from '../../learning/mastery';
+import type { Song } from '../../music/types';
+import { emptyProgress } from '../../storage/saveData';
+
+const byTitle = (title: string) => library.find((s) => s.title === title)!;
+const MARY = byTitle('Mary Had a Little Lamb');
+const TWINKLE = byTitle('Twinkle, Twinkle, Little Star');
+const JINGLE = byTitle('Jingle Bells');
+
+describe('song characters', () => {
+  it.each(Object.entries(CHARACTERS))('%s has 12 differently named parts', (_, figure) => {
+    expect(figure.parts).toHaveLength(CHARACTER_PARTS);
+    expect(new Set(figure.parts.map(([name]) => name)).size).toBe(CHARACTER_PARTS);
+  });
+
+  it('every companion belongs to a built-in song, and no song has two', () => {
+    const songs = Object.values(CHARACTERS).flatMap((f) => (f.song ? [f.song] : []));
+    expect(new Set(songs).size).toBe(songs.length);
+    for (const id of songs) expect(library.some((s) => s.id === id)).toBe(true);
+  });
+
+  it('every song Meadowvale plays first has a companion of its own', () => {
+    const meadowvale = library.filter((s) => infoFor(s).world === 0);
+    expect(meadowvale.length).toBeGreaterThanOrEqual(7);
+    for (const song of meadowvale) expect(SONG_COMPANIONS[song.id], song.title).toBeDefined();
+    expect(SONG_COMPANIONS[MARY.id]).toBe('lamb');
+  });
+
+  it('the Herald and the Angel keep their carols; the spare characters are real', () => {
+    expect(SONG_COMPANIONS[byTitle('Hark! The Herald Angels Sing').id]).toBe('herald');
+    expect(SONG_COMPANIONS[byTitle('Angels We Have Heard on High').id]).toBe('angel');
+    for (const k of SPARE_CHARACTERS) expect(CHARACTERS[k]).toBeDefined();
+  });
+});
+
+describe('which character a song builds', () => {
+  it('its own companion, even over an earlier pick', () => {
+    expect(songCharacter(MARY.id, 'herald')).toBe('lamb');
+    const p = emptyProgress();
+    p.mastery = { [MARY.id]: { title: MARY.title, character: 'herald', done: {} } };
+    expect(characterOf(p, MARY)).toBe('lamb');
+  });
+
+  it('without one: the pick, else the Minstrel, or the Snowman for a carol', () => {
+    const p = emptyProgress();
+    expect(characterOf(p, TWINKLE)).toBe('minstrel');
+    expect(defaultCharacter(JINGLE)).toBe('snowman');
+    p.mastery = { [TWINKLE.id]: { title: TWINKLE.title, character: 'angel', done: {} } };
+    expect(characterOf(p, TWINKLE)).toBe('angel');
+    // a pick that is no character at all falls back
+    expect(songCharacter(TWINKLE.id, 'dragon')).toBe('minstrel');
+  });
+
+  it("a player's own song builds the Minstrel, even a carol", () => {
+    const mine: Song = { ...JINGLE, id: 'mine-1', mine: true };
+    expect(defaultCharacter(mine)).toBe('minstrel');
+  });
+
+  it("the practice room rewrites an earlier pick to the song's own companion, keeping the parts built", () => {
+    const p = emptyProgress();
+    p.mastery = { [MARY.id]: { title: MARY.title, character: 'snowman', done: { chords0: 1, quiz: 2 } } };
+    const m = masteryOf(p, MARY);
+    expect(m.character).toBe('lamb');
+    expect(m.done).toEqual({ chords0: 1, quiz: 2 });
+    // other songs keep the pick
+    p.mastery[TWINKLE.id] = { title: TWINKLE.title, character: 'herald', done: {} };
+    expect(masteryOf(p, TWINKLE).character).toBe('herald');
+  });
+});

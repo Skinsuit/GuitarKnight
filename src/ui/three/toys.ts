@@ -1,67 +1,39 @@
-// The 3D toys: the four builds (robot, airplane, rocket, silly monster) and the four song characters
-// (Herald, Angel, Minstrel, Snowman), each made of the same 12 parts, in the same order, as the 2D
-// figures in rewards/ — so a player's progress shows the same pieces in 2D and 3D. Toys stand on
-// y = 0, about 2 units tall, facing +z. Each part is a Group, so it can fly in and snap on.
+// The 3D toys: the four builds (robot, airplane, rocket, silly monster) and the song characters, each
+// made of the same 12 parts, in the same order, as the 2D figures in rewards/ — so a player's progress
+// shows the same pieces in 2D and 3D. Toys stand on y = 0, about 2 units tall, facing +z. Each part is
+// a Group, so it can fly in and snap on. The first four characters are here; the companions drawn
+// world by world have a file each in companions/ (as in rewards/characters/).
 //
 // A statue is the same toy cast in gold, silver or bronze, merged into a single mesh so a shelf of
 // statues stays quick to draw.
 import { Group, Mesh, MeshStandardMaterial, type BufferGeometry, type Object3D } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { MEADOWVALE_TOYS } from './companions/meadowvale';
 import { ball, box, cone, cyl, gem, pair, ring, star } from './shapes';
-
-const INK = 0x14161c,
-  GOLD = 0xf2c14e,
-  SKIN = 0xf5cba7,
-  RED = 0xe4572e,
-  BLUE = 0x2e86ab,
-  GREEN = 0x3bb273,
-  GRAY = 0xaab7b8,
-  DGRAY = 0x5d6d7e,
-  WHITE = 0xecf0f1,
-  SNOW = 0xfdfefe,
-  LBLUE = 0x5dade2,
-  PURPLE = 0x7d3c98,
-  CRIMSON = 0xc0392b,
-  BROWN = 0x4a2f1b,
-  ORANGE = 0xd35400;
-const PI = Math.PI;
-
-/** A part: its name (as in the 2D figure) and its pieces. */
-function part(name: string, ...pieces: Object3D[]): Group {
-  const g = new Group();
-  g.name = name;
-  pieces.forEach((p) => g.add(p));
-  return g;
-}
-
-/** A little guitar, standing up, its body at the origin. */
-function guitar(x: number, y: number, z: number, tilt: number, size = 1, color = ORANGE): Group {
-  const g = new Group();
-  g.add(
-    ball(0.22, color, [0, 0, 0], [1, 1, 0.35]),
-    ball(0.17, color, [0, 0.24, 0], [1, 1, 0.35]),
-    cyl(0.06, 0.06, 0.02, INK, [0, 0.12, 0.08], [PI / 2, 0, 0]),
-    box(0.07, 0.62, 0.04, 0x8e5b2f, [0, 0.62, 0.02]),
-    box(0.11, 0.13, 0.05, INK, [0, 0.98, 0.02])
-  );
-  g.position.set(x, y, z);
-  g.rotation.set(0, 0, tilt);
-  g.scale.setScalar(size);
-  return g;
-}
-
-/** A person's head, face and neck, shared by the Herald and the Minstrel. */
-const head = () => part('Head', cyl(0.06, 0.06, 0.12, SKIN, [0, 1.3, 0]), ball(0.22, SKIN, [0, 1.52, 0]));
-const face = (name = 'Face') =>
-  part(
-    name,
-    ...pair((s) => ball(0.03, INK, [s * 0.08, 1.56, 0.2])),
-    ...pair((s) => ball(0.035, 0xf1948a, [s * 0.13, 1.48, 0.17], [1, 1, 0.5])),
-    ring(0.06, 0.013, INK, [0, 1.47, 0.2], [0, 0, PI], PI)
-  );
-const stage = () => part('Stage', cyl(0.75, 0.8, 0.08, 0x34495e, [0, 0.04, 0], undefined, 16));
-
-type Maker = () => Group[];
+import {
+  BLUE,
+  BROWN,
+  CRIMSON,
+  DGRAY,
+  GOLD,
+  GRAY,
+  GREEN,
+  INK,
+  LBLUE,
+  ORANGE,
+  PI,
+  PURPLE,
+  RED,
+  SKIN,
+  SNOW,
+  WHITE,
+  face,
+  guitar,
+  head,
+  part,
+  stage,
+  type Maker
+} from './toyKit';
 
 const MAKERS: Record<string, Maker> = {
   robot: () => [
@@ -289,7 +261,9 @@ const MAKERS: Record<string, Maker> = {
     ),
     part('Stick arms', ...pair((s) => cyl(0.025, 0.02, 0.62, 0x6e4b2a, [s * 0.56, 1.26, 0], [0, 0, s * 1.0]))),
     part('Guitar', guitar(0.0, 0.8, 0.42, -0.5, 0.8))
-  ]
+  ],
+
+  ...MEADOWVALE_TOYS
 };
 
 /** Every kind of toy. */

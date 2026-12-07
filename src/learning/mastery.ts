@@ -6,7 +6,7 @@
 import type { SongStep, Step } from '../content/curriculum/types';
 import { arrangement, levelCount, stars } from '../music/songFormat';
 import type { Arrangement, Song } from '../music/types';
-import { CHARACTERS, CHARACTER_PARTS } from '../rewards/characters';
+import { CHARACTERS, CHARACTER_PARTS, songCharacter } from '../rewards/characters';
 import type { Progress, SongMastery } from '../storage/saveData';
 import { songWorkout } from './songWorkout';
 
@@ -23,12 +23,17 @@ export interface Challenge {
   steps: Step[];
 }
 
-/** The character a song builds unless the player picks another. */
+/**
+ * The character a song builds unless the player picks another: its own companion (rewards/characters),
+ * or, until that is drawn, the Snowman for a carol and the Minstrel for the rest and for a player's own songs.
+ */
 export function defaultCharacter(song: Song): string {
-  if (/herald/i.test(song.title)) return 'herald';
-  if (/angel/i.test(song.title)) return 'angel';
-  if (song.tags?.includes('christmas')) return 'snowman';
-  return 'minstrel';
+  return songCharacter(song.id, undefined, !song.mine && song.tags?.includes('christmas') ? 'snowman' : 'minstrel');
+}
+
+/** The character a song builds for this player: its own companion, else the one he picked, else the default. */
+export function characterOf(progress: Progress | undefined, song: Song): string {
+  return songCharacter(song.id, progress?.mastery?.[song.id]?.character, defaultCharacter(song));
 }
 
 const round5 = (n: number) => Math.max(40, Math.round(n / 5) * 5);
@@ -239,6 +244,9 @@ export function masteryOf(progress: Progress, song: Song): SongMastery {
   progress.mastery ??= {};
   progress.mastery[song.id] ??= { title: song.title, character: defaultCharacter(song), done: {} };
   const m = progress.mastery[song.id]; // read back, so it's the live (reactive) record, not a copy
+  // a song's own companion, once drawn, takes over from an earlier pick (the parts built carry over)
+  const kind = characterOf(progress, song);
+  if (m.character !== kind) m.character = kind;
   // "Learn it" from before the practice room counts as the matching chord challenge
   Object.entries(progress.songs ?? {}).forEach(([k, t]) => {
     const at = k.lastIndexOf('@');

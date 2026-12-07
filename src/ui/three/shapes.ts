@@ -45,6 +45,10 @@ export const box = (w: number, h: number, d: number, color: number, pos: V3, rot
 export const ball = (r: number, color: number, pos: V3, scale?: V3, rot?: V3) =>
   place(new SphereGeometry(r, 10, 7), paint(color), pos, rot, scale);
 
+/** A small ball with few faces, for eyes, cheeks, buttons and notes: under a third of a ball's triangles. */
+export const dot = (r: number, color: number, pos: V3, scale?: V3, rot?: V3) =>
+  place(new SphereGeometry(r, 6, 4), paint(color), pos, rot, scale);
+
 /** A chunkier ball for big round shapes (an icosahedron). */
 export const gem = (r: number, color: number, pos: V3, scale?: V3) =>
   place(new IcosahedronGeometry(r, 1), paint(color, 0.5), pos, [0, 0, 0], scale);

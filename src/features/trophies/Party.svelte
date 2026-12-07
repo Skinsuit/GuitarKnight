@@ -2,8 +2,8 @@
   // The hero's party, at his home (the Trophies tab): the companions following him on the map, and the
   // ones waiting here. Tap "Send home" or "Bring along" to swap them (rewards/companions.ts).
   import { figureURL } from '../../ui/figureImage';
-  import { CHARACTERS } from '../../rewards/characters';
-  import { defaultCharacter } from '../../learning/mastery';
+  import { CHARACTERS, songCharacter } from '../../rewards/characters';
+  import { characterOf as characterFor } from '../../learning/mastery';
   import { allSongs } from '../../content/skillMap';
   import {
     PARTY_SIZE,
@@ -22,8 +22,7 @@
   const titleOf = (id: string) => songs.find((s) => s.id === id)?.title ?? progress.mastery?.[id]?.title ?? id;
   function characterOf(id: string): string {
     const song = songs.find((s) => s.id === id);
-    const c = progress.mastery?.[id]?.character ?? (song ? defaultCharacter(song) : 'minstrel');
-    return CHARACTERS[c] ? c : 'minstrel';
+    return song ? characterFor(progress, song) : songCharacter(id, progress.mastery?.[id]?.character);
   }
   const party = $derived(partyOf(progress));
   const waiting = $derived(atHome(progress));

@@ -1,7 +1,8 @@
 // End-to-end: Lance II, song companions. Mastering a song sends its character into the hero's party; the
 // party walks with him on the map, sits down when its song is due and gets back in step when it is
 // played; companions are swapped at his home; another hero recruits a mastered song's companion with one
-// clean play; and the party cheers at a checkpoint.
+// clean play; the party cheers at a checkpoint; and a song with a companion of its own (Companions II)
+// builds it, whatever was picked before.
 import { expect, test, type Page } from '@playwright/test';
 import { challenge, howWasIt, tap, watchErrors } from './helpers';
 
@@ -105,11 +106,13 @@ test('a companion whose song is due sits down and asks to play; playing it bring
     party: [TWINKLE, MARY],
     skills: { [`song:${TWINKLE}@0`]: record(NOW - DAY), [`song:${MARY}@0`]: record(NOW + DAY) }
   });
-  // on the map: two in the party, the Herald sitting with a music note; Hot Cross Buns' Minstrel waves
+  // on the map: two in the party, the Herald sitting with a music note; Hot Cross Buns' Baker waves (its
+  // own companion, though the old save picked the Minstrel)
   await expect(page.locator('.party .buddy')).toHaveCount(2);
   await expect(page.locator('.party .buddy.sitting')).toHaveCount(1);
   await expect(page.locator('.party .buddy.sitting .bubble')).toHaveText('♪');
   await expect(page.locator('g.waiting.ready')).toHaveCount(1);
+  await expect(page.locator('g.waiting.ready')).toHaveAttribute('data-character', 'baker');
   await page.locator('[aria-label="Side quest: Hot Cross Buns"]').click();
   await expect(page.locator('.sheet')).toContainText('ready to join you');
   await expect(page.locator('.sheet .go')).toContainText('Recruit');
@@ -156,7 +159,7 @@ test("companions are swapped at the hero's home, three at a time", async ({ page
 
   await party.locator('.buddy', { hasText: 'Herald' }).getByRole('button', { name: 'Send home' }).click();
   await expect(party.locator('.buddy.empty')).toHaveCount(1);
-  await party.locator('.buddy.home', { hasText: 'Snowman' }).getByRole('button', { name: 'Bring along' }).click();
+  await party.locator('.buddy.home', { hasText: 'Brother John' }).getByRole('button', { name: 'Bring along' }).click();
   await expect(party.locator('.buddy.home')).toHaveCount(1);
   await expect(party.locator('.buddy.home')).toContainText('Herald');
   expect((await saved(page)).party).toEqual([MARY, CROSS_BUNS, FRERE]);
@@ -178,16 +181,19 @@ test('another hero recruits a mastered song’s companion with one clean play-th
   await tap(page, /Songs/);
   await page.locator('.song', { hasText: 'Mary Had a Little Lamb' }).click();
   await tap(page, /Practice room/);
-  await expect(page.locator('.recruit')).toContainText('Your Angel is ready to join Leo!');
+  // Mary's own companion, the Lamb, takes over from the Angel the old save picked, and can't be swapped
+  await expect(page.locator('.recruit')).toContainText('Your Lamb is ready to join Leo!');
+  await expect(page.getByRole('button', { name: 'change character' })).toHaveCount(0);
   await page.locator('.recruit .go').click();
-  await expect(page.locator('h2').first()).toContainText('Recruit your Angel');
+  await expect(page.locator('h2').first()).toContainText('Recruit your Lamb');
   await playAll(page);
-  await expect(page.locator('.reward h2')).toHaveText('🤝 Angel recruited!');
-  await expect(page.locator('.reward')).toContainText("Your Angel joins Leo's party");
+  await expect(page.locator('.reward h2')).toHaveText('🤝 Lamb recruited!');
+  await expect(page.locator('.reward')).toContainText("Your Lamb joins Leo's party");
   const p = await saved(page);
   expect(p.party).toEqual([MARY]);
   expect(p.heroes.knight.party).toEqual([MARY]); // the knight keeps his own
   expect(p.log.at(-1).id).toBe(`room:${MARY}/recruit`);
+  expect(p.mastery[MARY].character).toBe('lamb');
   expect(errors).toEqual([]);
 });
 
