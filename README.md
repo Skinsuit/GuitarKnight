@@ -12,8 +12,8 @@ a 3D trophy hall of cups, statues and toys earned by mastery, and a notation edi
 offline and installs to a tablet's home screen.
 
 The version is named, not numbered: each big update is a knight's weapon, counted in Roman numerals
-(`src/app/version.ts`). The current one is **Lance IV**, the hero update with companions, drawn for
-their own songs in Meadowvale and the Whispering Woods.
+(`src/app/version.ts`). The current one is **Lance V**, the hero update with companions, drawn for
+their own songs in Meadowvale, the Whispering Woods and the Echo Caverns.
 
 Underneath is a learning engine: every skill the course teaches is tracked against a clear target,
 practice is rated (with microphone checks for timing and melody notes), reviews come back before

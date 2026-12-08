@@ -60,31 +60,52 @@ export const limb = (d: string, color: string, edge = shade(color, 0.75), w = 16
 export const head = (y = 56, skin = SKIN, cx = 100, r = 20) =>
   `<rect x="${cx - 7}" y="${y + r - 6}" width="14" height="8" fill="${skin}"/><circle cx="${cx}" cy="${y}" r="${r}" fill="${skin}"/>`;
 
-export type Mouth = 'smile' | 'grin' | 'small' | 'o';
+export type Mouth = 'smile' | 'grin' | 'small' | 'o' | 'grumpy' | 'flat';
 export interface FaceOptions {
   y?: number;
   cx?: number;
   mouth?: Mouth;
   /** Happy closed eyes (singing, playing, laughing). */
   closed?: boolean;
+  /** Eyelashes, flicked outward. */
+  lashes?: boolean;
+  /** Eyes looking sideways (+ to the viewer's right). */
+  look?: number;
+  /** How far each eye is from the middle. */
+  gap?: number;
   blush?: string;
 }
 
 /** Dot eyes (or happy closed ones), rosy cheeks and a mouth, for a head centered at (cx, y). */
-export function faceOf({ y = 56, cx = 100, mouth = 'smile', closed = false, blush = BLUSH }: FaceOptions = {}): string {
-  const eye = (x: number) =>
-    closed
+export function faceOf(options: FaceOptions = {}): string {
+  const {
+    y = 56,
+    cx = 100,
+    mouth = 'smile',
+    closed = false,
+    lashes = false,
+    look = 0,
+    gap = 7,
+    blush = BLUSH
+  } = options;
+  const eye = (x: number, side: number) =>
+    (closed
       ? `<path d="M${x - 3.5} ${y + 1} q3.5 -4 7 0" stroke="${INK}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`
-      : `<circle cx="${x}" cy="${y}" r="2.6" fill="${INK}"/>`;
+      : `<circle cx="${x + look}" cy="${y}" r="2.6" fill="${INK}"/>`) +
+    (lashes
+      ? `<path d="M${x + side * 2} ${y - 2} l${side * 3} -2.5" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`
+      : '');
   const cheek = (x: number) => `<circle cx="${x}" cy="${y + 7}" r="3" fill="${blush}" opacity=".7"/>`;
   const line = (d: string) => `<path d="${d}" stroke="${INK}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
   const mouths: Record<Mouth, string> = {
     smile: line(`M${cx - 7} ${y + 9} q7 6 14 0`),
     small: line(`M${cx - 4} ${y + 10} q4 3 8 0`),
     grin: `<path d="M${cx - 8} ${y + 8} q8 10 16 0 z" fill="#8e3b46" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`,
-    o: `<ellipse cx="${cx}" cy="${y + 11}" rx="3.5" ry="4.5" fill="#8e3b46"/>`
+    o: `<ellipse cx="${cx}" cy="${y + 11}" rx="3.5" ry="4.5" fill="#8e3b46"/>`,
+    grumpy: line(`M${cx - 6} ${y + 13} q6 -4 12 0`),
+    flat: line(`M${cx - 4} ${y + 11} h8`)
   };
-  return eye(cx - 7) + eye(cx + 7) + cheek(cx - 12) + cheek(cx + 12) + mouths[mouth];
+  return eye(cx - gap, -1) + eye(cx + gap, 1) + cheek(cx - gap - 5) + cheek(cx + gap + 5) + mouths[mouth];
 }
 
 /** The plain face: dot eyes, rosy cheeks and a smile. */
@@ -96,7 +117,10 @@ const POSES = {
   hip: [124, 84, 142, 104, 126, 120],
   up: [124, 84, 146, 74, 156, 52],
   out: [124, 84, 148, 98, 166, 92],
-  front: [124, 84, 136, 106, 116, 116]
+  front: [124, 84, 136, 106, 116, 116],
+  raise: [124, 84, 136, 62, 140, 38],
+  chest: [124, 84, 142, 102, 124, 100],
+  wave: [124, 84, 150, 86, 160, 62]
 } as const;
 export type Pose = keyof typeof POSES;
 type Side = 'l' | 'r';
@@ -116,14 +140,16 @@ export function hand(side: Side, pose: Pose): [number, number] {
 /** A hand at (x, y). */
 export const handAt = (x: number, y: number, skin = SKIN) => `<circle cx="${x}" cy="${y}" r="7" fill="${skin}"/>`;
 
-/** One arm in a sleeve of `color`, with its hand: `l` is the viewer's left, mirroring the poses. */
-export const arm = (side: Side, pose: Pose, color: string, skin = SKIN) =>
+/** One arm in a sleeve of `color` (w wide), with its hand: `l` is the viewer's left, mirroring the poses. */
+export const arm = (side: Side, pose: Pose, color: string, skin = SKIN, w = 16) =>
   limb(
     'M' +
       joints(side, pose)
         .map((p) => p.join(' '))
         .join(' L'),
-    color
+    color,
+    shade(color, 0.75),
+    w
   ) + handAt(...hand(side, pose), skin);
 
 /** Both arms. */
@@ -138,9 +164,21 @@ export const boots = (color: string, top = 170) =>
 export const shoes = (color: string) =>
   `<path d="M74 174 h22 v12 h-28 q0 -8 6 -12z" fill="${color}"/><path d="M104 174 h22 q6 4 6 12 h-28z" fill="${color}"/>`;
 
+/** Two plain legs (trousers, stockings) from `top` down to `bottom`; the right one can differ. */
+export const legs = (color: string, right = color, top = 138, bottom = 174) =>
+  `<rect x="80" y="${top}" width="16" height="${bottom - top}" fill="${color}"/><rect x="104" y="${top}" width="16" height="${bottom - top}" fill="${right}"/>`;
+
 /** A tunic, coat or shirt from the shoulders down to `bottom`, flaring out by `flare`. */
 export const tunic = (color: string, bottom = 144, flare = 6) =>
   `<path d="M76 76 L124 76 L${124 + flare} ${bottom} L${76 - flare} ${bottom} z" fill="${color}"/>`;
+
+/** A long dress or robe from the shoulders down to `hem`, flaring out by `flare` each side of the middle. */
+export const gown = (color: string, hem = 182, flare = 44) =>
+  `<path d="M80 76 L120 76 L${100 + flare} ${hem} L${100 - flare} ${hem} z" fill="${color}"/>`;
+
+/** A belt at y, with a buckle. */
+export const belt = (y = 118, color = '#4a2f1b', buckle = GOLD) =>
+  `<rect x="72" y="${y}" width="56" height="7" fill="${color}"/><rect x="96" y="${y - 1}" width="9" height="9" fill="${buckle}"/>`;
 
 /** Bands across a tunic of the same `bottom` and `flare`, starting at each of `ys`, h tall. */
 export function tunicStripes(ys: number[], h: number, color: string, bottom = 144, flare = 6): string {
@@ -153,5 +191,20 @@ export function tunicStripes(ys: number[], h: number, color: string, bottom = 14
     .join('');
 }
 
-/** Moves markup sideways (a whole person, to make room beside them). */
-export const move = (dx: number, svg: string) => `<g transform="translate(${dx} 0)">${svg}</g>`;
+/** Moves markup sideways (a whole person, to make room beside them), and down by dy. */
+export const move = (dx: number, svg: string, dy = 0) => `<g transform="translate(${dx} ${dy})">${svg}</g>`;
+
+/** The outline of an n-pointed star centered at (cx, cy), points R out and dips r out. */
+export function starPath(cx: number, cy: number, R: number, r: number, n = 5): string {
+  const pts: string[] = [];
+  for (let i = 0; i < n * 2; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / n,
+      d = i % 2 ? r : R;
+    pts.push(`${(cx + d * Math.cos(a)).toFixed(1)} ${(cy + d * Math.sin(a)).toFixed(1)}`);
+  }
+  return 'M' + pts.join(' L') + 'z';
+}
+
+/** A four-pointed twinkle at (x, y), s from the middle to each point. */
+export const sparkle = (x: number, y: number, s = 6, color = '#fff3b0') =>
+  `<path d="M${x} ${y - s} Q${x} ${y} ${x + s} ${y} Q${x} ${y} ${x} ${y + s} Q${x} ${y} ${x - s} ${y} Q${x} ${y} ${x} ${y - s}z" fill="${color}"/>`;

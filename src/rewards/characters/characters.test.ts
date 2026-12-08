@@ -13,6 +13,10 @@ const byTitle = (title: string) => library.find((s) => s.title === title)!;
 const MARY = byTitle('Mary Had a Little Lamb');
 const TWINKLE = byTitle('Twinkle, Twinkle, Little Star');
 const JINGLE = byTitle('Jingle Bells');
+// Built-in songs whose companion isn't drawn (as every song was before its world was): stand-ins, so the
+// tests hold as more worlds are drawn.
+const PLAIN: Song = { ...TWINKLE, id: 'a-song-with-no-companion-yet' };
+const CAROL: Song = { ...JINGLE, id: 'a-carol-with-no-companion-yet' };
 
 describe('song characters', () => {
   it.each(Object.entries(CHARACTERS))('%s has 12 differently named parts', (_, figure) => {
@@ -28,7 +32,8 @@ describe('song characters', () => {
 
   it.each([
     ['Meadowvale', 0, 7],
-    ['the Whispering Woods', 1, 8]
+    ['the Whispering Woods', 1, 8],
+    ['the Echo Caverns', 2, 4]
   ])('every song %s plays first has a companion of its own', (_, world, atLeast) => {
     const songs = library.filter((s) => infoFor(s).world === world);
     expect(songs.length).toBeGreaterThanOrEqual(atLeast);
@@ -39,6 +44,7 @@ describe('song characters', () => {
     expect(SONG_COMPANIONS[MARY.id]).toBe('lamb');
     expect(SONG_COMPANIONS[byTitle('Yankee Doodle').id]).toBe('yankeeDoodle');
     expect(SONG_COMPANIONS[byTitle('Auld Lang Syne').id]).toBe('bagpiper');
+    expect(SONG_COMPANIONS[TWINKLE.id]).toBe('littleStar');
   });
 
   it('the Herald and the Angel keep their carols; the spare characters are real', () => {
@@ -58,12 +64,12 @@ describe('which character a song builds', () => {
 
   it('without one: the pick, else the Minstrel, or the Snowman for a carol', () => {
     const p = emptyProgress();
-    expect(characterOf(p, TWINKLE)).toBe('minstrel');
-    expect(defaultCharacter(JINGLE)).toBe('snowman');
-    p.mastery = { [TWINKLE.id]: { title: TWINKLE.title, character: 'angel', done: {} } };
-    expect(characterOf(p, TWINKLE)).toBe('angel');
+    expect(characterOf(p, PLAIN)).toBe('minstrel');
+    expect(defaultCharacter(CAROL)).toBe('snowman');
+    p.mastery = { [PLAIN.id]: { title: PLAIN.title, character: 'angel', done: {} } };
+    expect(characterOf(p, PLAIN)).toBe('angel');
     // a pick that is no character at all falls back
-    expect(songCharacter(TWINKLE.id, 'dragon')).toBe('minstrel');
+    expect(songCharacter(PLAIN.id, 'dragon')).toBe('minstrel');
   });
 
   it("a player's own song builds the Minstrel, even a carol", () => {
@@ -78,7 +84,7 @@ describe('which character a song builds', () => {
     expect(m.character).toBe('lamb');
     expect(m.done).toEqual({ chords0: 1, quiz: 2 });
     // other songs keep the pick
-    p.mastery[TWINKLE.id] = { title: TWINKLE.title, character: 'herald', done: {} };
-    expect(masteryOf(p, TWINKLE).character).toBe('herald');
+    p.mastery[PLAIN.id] = { title: PLAIN.title, character: 'herald', done: {} };
+    expect(masteryOf(p, PLAIN).character).toBe('herald');
   });
 });
