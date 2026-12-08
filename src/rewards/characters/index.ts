@@ -10,12 +10,14 @@
 //   marsh.ts       the Moonlit Marsh's songs
 //   peaks.ts       the Ember Peaks' songs
 //   citadel.ts     the Cloud Citadel's songs
+//   frostfjord.ts  Frostfjord's songs
 //
 // A song with no companion drawn yet, and every song a player adds himself, builds one of the
 // SPARE_CHARACTERS instead (the Minstrel unless the player picks another).
 import { CAVERNS } from './caverns';
 import { CITADEL } from './citadel';
 import { FIRST } from './first';
+import { FROSTFJORD } from './frostfjord';
 import type { Figure } from './kit';
 import { MARSH } from './marsh';
 import { MEADOWVALE } from './meadowvale';
@@ -34,7 +36,8 @@ export const CHARACTERS: Record<string, Figure> = {
   ...CAVERNS,
   ...MARSH,
   ...PEAKS,
-  ...CITADEL
+  ...CITADEL,
+  ...FROSTFJORD
 };
 
 /** Song id → the character that is that song's own companion. */

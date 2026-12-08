@@ -10,6 +10,7 @@ import { Group, Mesh, MeshStandardMaterial, type BufferGeometry, type Object3D }
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CAVERNS_TOYS } from './companions/caverns';
 import { CITADEL_TOYS } from './companions/citadel';
+import { FROSTFJORD_TOYS } from './companions/frostfjord';
 import { MARSH_TOYS } from './companions/marsh';
 import { MEADOWVALE_TOYS } from './companions/meadowvale';
 import { PEAKS_TOYS } from './companions/peaks';
@@ -273,7 +274,8 @@ const MAKERS: Record<string, Maker> = {
   ...CAVERNS_TOYS,
   ...MARSH_TOYS,
   ...PEAKS_TOYS,
-  ...CITADEL_TOYS
+  ...CITADEL_TOYS,
+  ...FROSTFJORD_TOYS
 };
 
 /** Every kind of toy. */

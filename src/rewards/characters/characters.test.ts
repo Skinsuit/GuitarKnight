@@ -36,7 +36,8 @@ describe('song characters', () => {
     ['the Echo Caverns', 2, 4],
     ['the Moonlit Marsh', 3, 8],
     ['the Ember Peaks', 4, 5],
-    ['the Cloud Citadel', 5, 6]
+    ['the Cloud Citadel', 5, 6],
+    ['Frostfjord', 6, 6]
   ])('every song %s plays first has a companion of its own', (_, world, atLeast) => {
     const songs = library.filter((s) => infoFor(s).world === world);
     expect(songs.length).toBeGreaterThanOrEqual(atLeast);
