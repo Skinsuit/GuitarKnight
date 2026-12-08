@@ -12,7 +12,8 @@ a 3D trophy hall of cups, statues and toys earned by mastery, and a notation edi
 offline and installs to a tablet's home screen.
 
 The version is named, not numbered: each big update is a knight's weapon, counted in Roman numerals
-(`src/app/version.ts`). The current one is **Lance II**, the hero update with companions.
+(`src/app/version.ts`). The current one is **Lance III**, the hero update with companions, the first
+of them drawn for their own songs.
 
 Underneath is a learning engine: every skill the course teaches is tracked against a clear target,
 practice is rated (with microphone checks for timing and melody notes), reviews come back before

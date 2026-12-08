@@ -2,7 +2,7 @@
 // The file is generated: edit the content, then run `npm run docs`. A unit test fails if it is out of date.
 import { parseChordName, BARRE_LABEL } from '../music/chords';
 import { arrangement, levelCount, stars } from '../music/songFormat';
-import { CHARACTERS } from '../rewards/characters';
+import { CHARACTERS, SONG_COMPANIONS, SPARE_CHARACTERS } from '../rewards/characters';
 import { KNIGHT_GEAR, KNIGHT_RANKS, SLOTS, itemFor } from '../rewards/knight';
 import { HERO_KINDS, PROFESSIONS } from '../rewards/heroes';
 import { ALL_LESSONS, UNITS, WORLDS, WORLD_ORDER, type Step } from './curriculum';
@@ -78,11 +78,16 @@ export function buildCurriculumDoc(): string {
     '',
     'The **daily plan** on the Quest screen fits a warm-up (skills that are due or shaky, mixed by kind, at each skill’s working tempo, plus a minute of barre gym), extra practice on new skills that are not yet at their target, the next lesson and a song into the player’s daily minutes. A **placement check** lets a player who already plays skip what they know (📍).',
     '',
-    `Every song also has a **🏅 Practice room** (Songs tab): challenges made from the song — learn the chords, learn the tune, song quiz, tempo ladder, echo the tune, jump in, from memory, duet, each harder level, and a performance with applause. Each challenge builds that song's character (${Object.values(
-      CHARACTERS
+    `Every song also has a **🏅 Practice room** (Songs tab): challenges made from the song — learn the chords, learn the tune, song quiz, tempo ladder, echo the tune, jump in, from memory, duet, each harder level, and a performance with applause. Each challenge builds that song's character; finishing them all masters the song, puts the character in the player's 🏆 trophy room, and sends it to the hero as a companion. Songs with a companion of their own: ${library
+      .filter((song) => SONG_COMPANIONS[song.id])
+      .map((song) => `${song.title} (${CHARACTERS[SONG_COMPANIONS[song.id]].name})`)
+      .join(
+        ', '
+      )}. Until theirs are drawn, the other songs build the Minstrel (the Snowman for a carol), as do a player's own songs; for these the player can pick the ${SPARE_CHARACTERS.map(
+      (k) => CHARACTERS[k].name
     )
-      .map((c) => c.name.toLowerCase())
-      .join(', ')}); finishing them all masters the song and puts the character in the player's 🏆 trophy room.`,
+      .join(', ')
+      .replace(/, (?!.*, )/, ' or ')} instead.`,
     '',
     'Source of truth: `src/content/curriculum/` and `src/content/songs/`. This file is generated — run `npm run docs` after editing.',
     ''

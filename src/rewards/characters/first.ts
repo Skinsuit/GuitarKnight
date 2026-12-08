@@ -1,29 +1,14 @@
-// Song characters: each song has a character that is built one part at a time as the player
-// masters the song (see mastery.js). Same drawing format as builds.js: 12 SVG parts in a
-// 200 x 200 box, drawn in order.
-export const CHARACTER_PARTS = 12;
+// The first four song characters: the Herald and the Angel (the companions of their carols), the
+// Minstrel (for songs a player adds himself) and the Snowman. Any song without a companion of its own
+// can build one of these (see index.ts → SPARE_CHARACTERS).
+import { GOLD, INK, SKIN, face, notes, shadow, type Figure } from './kit';
 
-/** A buildable figure: a name, and its parts as [part name, SVG markup] in drawing order. */
-export interface Figure {
-  name: string;
-  emoji: string;
-  about?: string;
-  parts: [string, string][];
-}
-
-const SKIN = '#f5cba7',
-  INK = '#14161c',
-  GOLD = '#f2c14e';
-const shadow = '<ellipse cx="100" cy="188" rx="58" ry="8" fill="#000" opacity=".25"/>';
-const face = (y = 56): string =>
-  `<circle cx="93" cy="${y}" r="2.6" fill="${INK}"/><circle cx="107" cy="${y}" r="2.6" fill="${INK}"/><circle cx="88" cy="${y + 7}" r="3" fill="#f1948a" opacity=".7"/><circle cx="112" cy="${y + 7}" r="3" fill="#f1948a" opacity=".7"/><path d="M93 ${y + 9} q7 6 14 0" stroke="${INK}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
-const notes = `<text x="148" y="56" font-size="24" fill="${GOLD}">♪</text><text x="36" y="50" font-size="20" fill="${GOLD}">♫</text>`;
-
-export const CHARACTERS: Record<string, Figure> = {
+export const FIRST: Record<string, Figure> = {
   herald: {
     name: 'Herald',
     emoji: '🎺',
     about: 'Trumpets the good news',
+    song: 'hark-the-herald-angels-sing-felix-mendelssohn-1840-charles-wesley-1739',
     parts: [
       ['Stage', shadow],
       ['Cape', '<path d="M70 78 L56 168 L144 168 L130 78 z" fill="#7d3c98"/>'],
@@ -67,6 +52,7 @@ export const CHARACTERS: Record<string, Figure> = {
     name: 'Angel',
     emoji: '😇',
     about: 'Sings Gloria from the clouds',
+    song: 'angels-we-have-heard-on-high-traditional-french-carol-18th-century-james-chadwick-1862',
     parts: [
       [
         'Cloud',

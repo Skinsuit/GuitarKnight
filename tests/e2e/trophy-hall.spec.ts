@@ -53,11 +53,11 @@ test('the 3D hall: walk along the shelves and step up to a trophy', async ({ pag
   await expect(page.locator('.caption')).toContainText('Workshop');
   await expect(page.locator('.chips button')).toHaveText([/Robot/, /Rocket/]);
 
-  // walk back to Meadowvale, with its gold cup and the Herald statue
+  // walk back to Meadowvale, with its gold cup and the Lamb statue (Mary's own companion, over the old pick)
   await page.getByRole('button', { name: 'Meadowvale', exact: true }).click();
   await expect(page.locator('.caption')).toContainText('Meadowvale');
-  await expect(page.locator('.chips button')).toHaveText([/Gold Meadowvale cup/, /Herald statue/]);
-  await page.locator('.chips button', { hasText: 'Herald' }).click();
+  await expect(page.locator('.chips button')).toHaveText([/Gold Meadowvale cup/, /Lamb statue/]);
+  await page.locator('.chips button', { hasText: 'Lamb' }).click();
   await expect(page.locator('.picked')).toContainText('Gold · Song mastered');
   await page.getByRole('button', { name: 'Step back' }).click();
   await expect(page.locator('.picked')).toHaveCount(0);

@@ -7,7 +7,7 @@
   import Lesson from '../lesson/Lesson.svelte';
   import BuildView from '../../ui/BuildView.svelte';
   import ToyView from '../../ui/three/ToyView.svelte';
-  import { CHARACTERS, CHARACTER_PARTS } from '../../rewards/characters';
+  import { CHARACTERS, CHARACTER_PARTS, SONG_COMPANIONS, SPARE_CHARACTERS } from '../../rewards/characters';
   import {
     songChallenges,
     masteryOf,
@@ -163,9 +163,11 @@
       <p>
         <b>{CHARACTERS[m.character].emoji} Your {CHARACTERS[m.character].name}</b> · {parts}/{CHARACTER_PARTS} parts
       </p>
-      <button class="link" onclick={() => (view = { name: view.name === 'pick' ? 'room' : 'pick' })}>
-        change character
-      </button>
+      {#if !SONG_COMPANIONS[song.id]}
+        <button class="link" onclick={() => (view = { name: view.name === 'pick' ? 'room' : 'pick' })}>
+          change character
+        </button>
+      {/if}
     </div>
     <div class="info">
       <p class="lead">
@@ -193,7 +195,7 @@
 
   {#if view.name === 'pick'}
     <div class="picks">
-      {#each Object.entries(CHARACTERS) as [k, c]}
+      {#each SPARE_CHARACTERS.map((k) => [k, CHARACTERS[k]] as const) as [k, c]}
         <button
           class:sel={m.character === k}
           onclick={() => {

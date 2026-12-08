@@ -9,6 +9,7 @@
 //   npm run build && npx vite preview --port 4173 &
 //   node scripts/lowEndCheck.mjs                 # this build
 //   node scripts/lowEndCheck.mjs 4173 4174       # and another build served on 4174, for comparison
+//   MAP_ONLY=1 node scripts/lowEndCheck.mjs ...  # just the map and the Trophies tab
 import { readdirSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 
@@ -179,14 +180,15 @@ async function measureMap(browser, port) {
 
 const browser = await chromium.launch();
 const rows = [];
-for (const full of [false, true])
-  for (const port of ports)
-    for (const kind of port === ports[0] ? ['knight', 'rock', 'civil', 'naval', 'roman'] : ['knight'])
-      rows.push(await measure(browser, port, kind, full));
+if (!process.env.MAP_ONLY)
+  for (const full of [false, true])
+    for (const port of ports)
+      for (const kind of port === ports[0] ? ['knight', 'rock', 'civil', 'naval', 'roman'] : ['knight'])
+        rows.push(await measure(browser, port, kind, full));
 const maps = [];
 for (const port of ports) maps.push(await measureMap(browser, port));
 await browser.close();
 console.log(`CPU slowed ${RATE}×, graphics Flat, median of 5`);
-console.table(rows);
+if (rows.length) console.table(rows);
 console.log('A dozen songs mastered, a dozen under way (companions on the map and at home):');
 console.table(maps);

@@ -55,7 +55,7 @@
   import WorldMap, { type CompanionSpot, type MapRegion, type PartyMember } from './WorldMap.svelte';
   import { companionState, partyOf, wantsToPlay } from '../../rewards/companions';
   import { CHARACTERS, CHARACTER_PARTS } from '../../rewards/characters';
-  import { defaultCharacter, partsFor, songChallenges } from '../../learning/mastery';
+  import { characterOf as characterFor, partsFor, songChallenges } from '../../learning/mastery';
   import Atlas from './Atlas.svelte';
   import { atlasTilts } from '../../ui/three/stage';
   import { upNext, worldStates } from '../../learning/questProgress';
@@ -200,7 +200,7 @@
   );
   // Companions (rewards/companions.ts): each side quest's character at its spot on the map, as far as the
   // practice room has built it, and the ones following the hero (sitting down when their song is due).
-  const characterOf = (song: Song) => P.mastery?.[song.id]?.character ?? defaultCharacter(song);
+  const characterOf = (song: Song) => characterFor(P, song);
   function partsBuilt(song: Song): number {
     const m = P.mastery?.[song.id];
     if (!m) return 0;

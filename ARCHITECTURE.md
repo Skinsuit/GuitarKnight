@@ -21,7 +21,7 @@ ui/         shared drawing pieces: staff notation, chord boxes, reward figures, 
 content/    the course, the built-in songs and the course's skill map, as data
 learning/   the learning engine: skills, ratings, reviews, adaptive tempo, placement, mic-check scoring,
             the grown-ups' report; plus song workouts and practice-room challenges
-rewards/    the heroes' gear and ranks; the song characters (Herald, Angel, ...), companions, older builds
+rewards/    the heroes' gear and ranks; the song characters (characters/, a file per world), companions, older builds
 audio/      the synthesiser, the song player (backing band), microphone listening
 storage/    the save file and its upgrades; the player's own songs
 music/      pure music logic: notes, chords, the song format, levels, tab — no screens, no sound
@@ -61,6 +61,7 @@ be unit-tested thoroughly.
 | Change the placement check          | `src/learning/placement.ts` (deciding), `src/features/placement/`                |
 | Change a hero's gear or ranks       | `src/rewards/knight.ts` (lessons), `heroes.ts` (names); pictures `src/ui/hero/`  |
 | Change how companions join or ask   | `src/rewards/companions.ts`; on the map `WorldMap.svelte`; home `Party.svelte`   |
+| Draw a song's own companion         | `src/rewards/characters/<world>.ts` (2D), `src/ui/three/companions/<world>.ts`   |
 | Change the recital date             | `src/learning/countdown.ts` (`RECITAL_DATE`)                                     |
 | Change the microphone checks        | `src/learning/micChecks.ts` (scoring), `src/audio/onsets.ts`, `micListener.ts`   |
 | Change the grown-ups' page          | `src/learning/report.ts` (the numbers), `src/features/parents/`                  |
@@ -225,8 +226,18 @@ waving once the song is mastered. When one of a party member's song skills (`son
 stands back up. Mastery belongs to the player, companions to the hero (`companions` and `party` are
 hero fields): another hero recruits a mastered song's companion in its practice room with one clean
 play-through at the practice tempo (logged as `room:<song>/recruit`). At a checkpoint the party
-cheers. A companion is whichever character its song's practice room builds, kept by song id. Where
-many figures stand still (the map, the party, the home), each character is one picture
+cheers. A companion is whichever character its song's practice room builds, kept by song id.
+
+**Each song's own companion** (Companions II), from the song's words or story, is drawn world by
+world: a file per world in `rewards/characters/` (12 SVG parts) and the same 12 parts as a 3D toy in
+`ui/three/companions/` (the model tests check the names match and the triangles stay under 2,500). A
+figure names its song (`song`, the song id), and `SONG_COMPANIONS` maps songs to their companions.
+That is looked up whenever a song's character is needed (`characterOf` in `learning/mastery.ts`), so a
+song's own companion takes over from whatever a player picked before as soon as it is drawn, keeping
+the parts built, and drawing a world needs no save migration. Songs whose companion isn't drawn yet,
+and a player's own songs, build one of the `SPARE_CHARACTERS` (Minstrel, Herald, Angel, Snowman),
+which the practice room lets the player pick; it offers no choice for a song with its own. Where
+many figures stand still (the map, the party, the home, the flat trophy room's statues), each character is one picture
 (`ui/figureImage.ts`: its parts as an SVG data URL, decoded once), not a few dozen shapes; only the
 parts built so far are drawn as shapes, over the faint picture. On the map, the hero's hop and the
 ring round the stone up next animate in their own layers (`translate`, an HTML ring), since animating
