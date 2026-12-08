@@ -5,19 +5,21 @@
 //
 //   first.ts       the Herald and the Angel (their carols), the Minstrel and the Snowman
 //   meadowvale.ts  Meadowvale's songs
+//   woods.ts       the Whispering Woods' songs
 //
 // A song with no companion drawn yet, and every song a player adds himself, builds one of the
 // SPARE_CHARACTERS instead (the Minstrel unless the player picks another).
 import { FIRST } from './first';
 import type { Figure } from './kit';
 import { MEADOWVALE } from './meadowvale';
+import { WOODS } from './woods';
 
 export type { Figure } from './kit';
 
 /** Every figure has this many parts. */
 export const CHARACTER_PARTS = 12;
 
-export const CHARACTERS: Record<string, Figure> = { ...FIRST, ...MEADOWVALE };
+export const CHARACTERS: Record<string, Figure> = { ...FIRST, ...MEADOWVALE, ...WOODS };
 
 /** Song id → the character that is that song's own companion. */
 export const SONG_COMPANIONS: Readonly<Record<string, string>> = Object.fromEntries(

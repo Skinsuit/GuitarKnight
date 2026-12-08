@@ -61,15 +61,16 @@ export const cyl = (rTop: number, rBottom: number, h: number, color: number, pos
 export const cone = (r: number, h: number, color: number, pos: V3, rot?: V3, sides = 10) =>
   place(new ConeGeometry(r, h, sides), paint(color), pos, rot);
 
-/** A ring (torus), lying flat unless rotated. */
+/** A ring (torus), lying flat unless rotated; a small one (a smile, a closed eye) can use fewer segments. */
 export const ring = (
   r: number,
   tube: number,
   color: number,
   pos: V3,
   rot: V3 = [Math.PI / 2, 0, 0],
-  arc = Math.PI * 2
-) => place(new TorusGeometry(r, tube, 6, 16, arc), paint(color), pos, rot);
+  arc = Math.PI * 2,
+  segments: [radial: number, tubular: number] = [6, 16]
+) => place(new TorusGeometry(r, tube, segments[0], segments[1], arc), paint(color), pos, rot);
 
 /** A little star (a flattened octahedron). */
 export const star = (r: number, color: number, pos: V3) =>

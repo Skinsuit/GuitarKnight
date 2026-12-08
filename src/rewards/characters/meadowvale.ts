@@ -1,27 +1,5 @@
 // Meadowvale's companions, one for each song the world plays first, taken from the song's words or story.
-import { BLUSH, GOLD, INK, SKIN, face, shadow, type Figure } from './kit';
-
-const WOOL = '#fdfefe',
-  WOOL_EDGE = '#cfd8dc';
-
-/** A puffy cloud of circles ([cx, cy, r] each) with a soft outline: wool, a chef's hat, a cloud. */
-function puff(circles: [number, number, number][], fill = WOOL, edge = WOOL_EDGE): string {
-  const ring = circles.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r + 2}"/>`).join('');
-  const body = circles.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('');
-  return `<g fill="${edge}">${ring}</g><g fill="${fill}">${body}</g>`;
-}
-
-/** A neck and a round head, centered at (100, y). */
-const head = (y = 56) =>
-  `<rect x="93" y="${y + 14}" width="14" height="8" fill="${SKIN}"/><circle cx="100" cy="${y}" r="20" fill="${SKIN}"/>`;
-
-/** Music notes rising from (x, y). */
-const song = (x: number, y: number, color = GOLD) =>
-  `<g fill="${color}"><text x="${x}" y="${y}" font-size="22">♪</text><text x="${x + 18}" y="${y - 18}" font-size="18">♫</text><text x="${x - 6}" y="${y - 34}" font-size="16">♪</text></g>`;
-
-/** A thick stroked path with a darker outline (a sleeve, a strap). */
-const limb = (d: string, color: string, edge: string, w = 16) =>
-  `<path d="${d}" stroke="${edge}" stroke-width="${w + 4}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="${color}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+import { BLUSH, EDGE, GOLD, INK, SKIN, WHITE, face, head, limb, puff, shadow, song, type Figure } from './kit';
 
 export const MEADOWVALE: Record<string, Figure> = {
   lamb: {
@@ -60,7 +38,7 @@ export const MEADOWVALE: Record<string, Figure> = {
       ],
       [
         'Curls',
-        `<g stroke="${WOOL_EDGE}" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M98 112 a5 5 0 1 1 8 4"/><path d="M122 104 a5 5 0 1 1 8 4"/><path d="M134 126 a5 5 0 1 1 8 4"/><path d="M110 132 a5 5 0 1 1 8 4"/><path d="M86 128 a5 5 0 1 1 8 4"/></g>`
+        `<g stroke="${EDGE}" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M98 112 a5 5 0 1 1 8 4"/><path d="M122 104 a5 5 0 1 1 8 4"/><path d="M134 126 a5 5 0 1 1 8 4"/><path d="M110 132 a5 5 0 1 1 8 4"/><path d="M86 128 a5 5 0 1 1 8 4"/></g>`
       ],
       ['Tail', puff([[160, 108, 9]])],
       ['Head', '<ellipse cx="66" cy="88" rx="19" ry="21" fill="#f2d7c0"/>'],
@@ -108,7 +86,7 @@ export const MEADOWVALE: Record<string, Figure> = {
       ],
       [
         'Baker’s whites',
-        `<path d="M74 76 L126 76 L132 146 L68 146 z" fill="${WOOL}" stroke="${WOOL_EDGE}" stroke-width="2"/>`
+        `<path d="M74 76 L126 76 L132 146 L68 146 z" fill="${WHITE}" stroke="${EDGE}" stroke-width="2"/>`
       ],
       [
         'Apron',
@@ -116,23 +94,21 @@ export const MEADOWVALE: Record<string, Figure> = {
       ],
       [
         'Neckerchief',
-        `<path d="M88 76 L112 76 L100 92 z" fill="#c0392b"/><g fill="${WOOL_EDGE}"><circle cx="90" cy="96" r="2.5"/><circle cx="110" cy="96" r="2.5"/></g>`
+        `<path d="M88 76 L112 76 L100 92 z" fill="#c0392b"/><g fill="${EDGE}"><circle cx="90" cy="96" r="2.5"/><circle cx="110" cy="96" r="2.5"/></g>`
       ],
       [
         'Arms',
-        `${limb('M76 84 L60 104 L74 120', WOOL, WOOL_EDGE)}<circle cx="76" cy="121" r="7" fill="${SKIN}"/>${limb('M126 84 L146 74 L156 54', WOOL, WOOL_EDGE)}<circle cx="157" cy="50" r="7" fill="${SKIN}"/>`
+        `${limb('M76 84 L60 104 L74 120', WHITE, EDGE)}<circle cx="76" cy="121" r="7" fill="${SKIN}"/>${limb('M126 84 L146 74 L156 54', WHITE, EDGE)}<circle cx="157" cy="50" r="7" fill="${SKIN}"/>`
       ],
       ['Head', head()],
       ['Face', `${face()}<path d="M88 66 q6 -6 12 -1 q6 -5 12 1 q-6 5 -12 1 q-6 4 -12 -1z" fill="#6e4b2a"/>`],
       [
         'Chef’s hat',
-        `<rect x="80" y="34" width="40" height="11" rx="2" fill="${WOOL}" stroke="${WOOL_EDGE}" stroke-width="2"/>${puff(
-          [
-            [86, 26, 11],
-            [100, 18, 14],
-            [114, 26, 11]
-          ]
-        )}`
+        `<rect x="80" y="34" width="40" height="11" rx="2" fill="${WHITE}" stroke="${EDGE}" stroke-width="2"/>${puff([
+          [86, 26, 11],
+          [100, 18, 14],
+          [114, 26, 11]
+        ])}`
       ],
       ['Baking tray', '<rect x="124" y="40" width="66" height="7" rx="3" fill="#a0522d"/>'],
       [
