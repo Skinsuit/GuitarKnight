@@ -222,17 +222,27 @@
     void tick().then(() => avatarEl?.scrollIntoView({ block: 'center' }));
   });
 
-  // Animations only run in worlds on screen.
+  // Animations only run in worlds on screen, and the characters waiting at a world's side quests are
+  // drawn once it first comes near the screen: each different character is a picture the browser has to
+  // build (a little SVG document of its own), so the worlds far off screen don't hold up opening the map.
   let sections: HTMLElement[] = $state([]);
   let watcher = $state.raw<IntersectionObserver | null>(null);
+  const canWatch = typeof IntersectionObserver !== 'undefined';
+  let near: boolean[] = $state([]);
+  const drawn = (r: number) => !canWatch || near[r];
   // The zoom-out button floats over the map while it is on screen.
   let mapEl = $state<HTMLElement | null>(null);
   let onScreen = $state(false);
   onMount(() => {
     let seen: IntersectionObserver | undefined;
-    if (typeof IntersectionObserver !== 'undefined') {
+    if (canWatch) {
       watcher = new IntersectionObserver(
-        (entries) => entries.forEach((e) => e.target.classList.toggle('paused', !e.isIntersecting)),
+        (entries) =>
+          entries.forEach((e) => {
+            e.target.classList.toggle('paused', !e.isIntersecting);
+            const r = sections.indexOf(e.target as HTMLElement);
+            if (e.isIntersecting && r >= 0 && !near[r]) near[r] = true;
+          }),
         { rootMargin: '200px' }
       );
       seen = new IntersectionObserver(([e]) => (onScreen = e.isIntersecting));
@@ -378,7 +388,7 @@
               <text x={sign.x} y={sign.y + 2} text-anchor="middle" font-size="22">
                 {spot && (spot.state === 'party' || spot.state === 'home') ? '🤝' : '🎵'}
               </text>
-              {#if spot && spot.state !== 'party' && spot.state !== 'home'}
+              {#if spot && spot.state !== 'party' && spot.state !== 'home' && drawn(r)}
                 <!-- its character waits beside the sign, on the path's side: an outline until the practice
                      room builds it, whole (and waving) once the song is mastered. The sign and the
                      character are one place to tap. -->

@@ -245,7 +245,9 @@ player's own) builds one of the `SPARE_CHARACTERS` (Minstrel, Herald, Angel, Sno
 which the practice room lets the player pick; it offers no choice for a song with its own. Where
 many figures stand still (the map, the party, the home, the flat trophy room's statues), each character is one picture
 (`ui/figureImage.ts`: its parts as an SVG data URL, decoded once), not a few dozen shapes; only the
-parts built so far are drawn as shapes, over the faint picture. On the map, the hero's hop and the
+parts built so far are drawn as shapes, over the faint picture. Each different character is a picture
+the browser builds as a little SVG document of its own, so the map draws a world's waiting characters
+only once that world first comes near the screen. On the map, the hero's hop and the
 ring around the stone up next animate in their own layers (`translate`, an HTML ring), since animating
 anything inside the map's drawing, or its layout, repaints the whole map every frame.
 
