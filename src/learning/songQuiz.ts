@@ -138,8 +138,10 @@ export function songQuiz(song: Song, level = 0, count = 6, random: () => number 
         seq.filter((_, j) => j >= 2 && seq[j - 2].label === ctx[0] && seq[j - 1].label === ctx[1]).map((x) => x.first)
       );
       if (followers.size > 1) return null; // the same two bars lead to different chords: no fair answer
+      // name the part only when all three bars are in it (two bars can end the part before)
+      const where = seq[k - 2].sec === seq[k].sec ? `In ${partRef(seq[k].sec)}, after` : 'After';
       return choice('next', seq[k].first, m.chords, {
-        prompt: `In ${partRef(seq[k].sec)}, after these two bars, which chord comes next?`,
+        prompt: `${where} these two bars, which chord comes next?`,
         show: { type: 'bars', bars: [...ctx, '?'] }
       });
     },

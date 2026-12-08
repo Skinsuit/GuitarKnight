@@ -1,6 +1,5 @@
 // Frostfjord's companions, one for each song the world plays first, taken from the song's words or story.
 import {
-  EDGE,
   GOLD,
   INK,
   SKIN,

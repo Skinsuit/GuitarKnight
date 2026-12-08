@@ -1,6 +1,6 @@
 // Frostfjord's companions as 3D toys: the same 12 parts, in the same order, as their 2D figures in
 // rewards/characters/frostfjord.ts.
-import { ball, box, cone, cyl, dot, gem, pair, ring, star, starSlab } from '../shapes';
+import { ball, box, cone, cyl, dot, pair, ring, star, starSlab } from '../shapes';
 import { GOLD, INK, PI, SKIN, SNOW, aim, arm, head, part, rod, span, stage, type Maker } from '../toyKit';
 import { arc, face, gown, hairCap, handOf, legs, lerp, plank, pose, shoes, torso, type V3 } from './body';
 

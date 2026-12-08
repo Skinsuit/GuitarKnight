@@ -2,24 +2,7 @@
 // in rewards/characters/citadel.ts.
 import { ball, box, cone, cyl, dot, gem, pair, ring } from '../shapes';
 import { GOLD, INK, PI, SNOW, arm, head, music, part, rod, stage, type Maker } from '../toyKit';
-import {
-  MOUTH,
-  arc,
-  arms,
-  brimHat,
-  face,
-  hairCap,
-  handOf,
-  headIn,
-  legs,
-  lerp,
-  plank,
-  pose,
-  shoes,
-  straps,
-  torso,
-  type V3
-} from './body';
+import { MOUTH, arc, face, hairCap, headIn, legs, lerp, plank, pose, shoes, straps, torso, type V3 } from './body';
 
 const DEEP_SKIN = 0x8a5434,
   DEEP_BLUSH = 0xd4776a,

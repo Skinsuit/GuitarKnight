@@ -1,13 +1,10 @@
 // The Echo Caverns' companions, one for each song the world plays first, taken from the song's words or
 // story.
 import {
-  EDGE,
   GOLD,
   INK,
-  SKIN,
   WHITE,
   arm,
-  arms,
   boots,
   faceOf,
   handAt,
@@ -16,7 +13,6 @@ import {
   move,
   puff,
   shadow,
-  shoes,
   song,
   sparkle,
   starPath,
