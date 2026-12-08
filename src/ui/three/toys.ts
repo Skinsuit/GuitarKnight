@@ -9,6 +9,7 @@
 import { Group, Mesh, MeshStandardMaterial, type BufferGeometry, type Object3D } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { MEADOWVALE_TOYS } from './companions/meadowvale';
+import { WOODS_TOYS } from './companions/woods';
 import { ball, box, cone, cyl, gem, pair, ring, star } from './shapes';
 import {
   BLUE,
@@ -263,7 +264,8 @@ const MAKERS: Record<string, Maker> = {
     part('Guitar', guitar(0.0, 0.8, 0.42, -0.5, 0.8))
   ],
 
-  ...MEADOWVALE_TOYS
+  ...MEADOWVALE_TOYS,
+  ...WOODS_TOYS
 };
 
 /** Every kind of toy. */

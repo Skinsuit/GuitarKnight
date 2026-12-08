@@ -22,7 +22,7 @@ describe('version', () => {
     ]);
   });
 
-  it('is the hero update, Lance III', () => {
-    expect(VERSION).toBe('Lance III');
+  it('is the hero update, Lance IV', () => {
+    expect(VERSION).toBe('Lance IV');
   });
 });

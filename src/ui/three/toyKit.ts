@@ -1,7 +1,7 @@
 // The kit for the 3D toys: colors, and the pieces several toys share (a part, a person's head and face,
 // a stage, a little guitar, music notes). Toys stand on y = 0, about 2 units tall, facing +z; a 2D
 // figure's 200 × 200 box maps to it at about 87 px a unit, with x = 100 and the shadow (y = 188) at 0.
-import { Group, type Object3D } from 'three';
+import { Group, Vector3, type Mesh, type Object3D } from 'three';
 import { ball, box, cyl, dot, pair, ring } from './shapes';
 
 export const INK = 0x14161c,
@@ -66,3 +66,32 @@ export const music = (at: readonly (readonly [number, number])[], color = GOLD):
     dot(0.05, color, [x, y, 0], [1.2, 0.9, 0.6]),
     box(0.012, 0.16, 0.012, color, [x + 0.05, y + 0.08, 0])
   ]);
+
+type V3 = [number, number, number];
+
+const UP = new Vector3(0, 1, 0);
+/** Places a mesh halfway from a to b with its up axis pointing from a to b (a rod, a feather, an oar blade). */
+export function aim<T extends Object3D>(mesh: T, a: V3, b: V3): T {
+  const d = new Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize();
+  mesh.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
+  mesh.quaternion.setFromUnitVectors(UP, d);
+  return mesh;
+}
+
+/** The distance from a to b. */
+export const span = (a: V3, b: V3) => Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+
+/** A rod (a thin six-sided cylinder) from point a to point b: an arm, a leg, an oar, a pole. */
+export const rod = (a: V3, b: V3, r: number, color: number, sides = 6): Mesh =>
+  aim(cyl(r, r, span(a, b), color, [0, 0, 0], undefined, sides), a, b);
+
+/** An arm in a sleeve of `color` through its joints (shoulder, elbow, wrist), ending in a hand. */
+export function arm(joints: V3[], color: number, hand = SKIN, r = 0.075): Object3D[] {
+  const out: Object3D[] = [];
+  joints.forEach((j, i) => {
+    if (i) out.push(rod(joints[i - 1], j, r, color));
+    if (i && i < joints.length - 1) out.push(dot(r, color, j));
+  });
+  out.push(dot(0.08, hand, joints[joints.length - 1]));
+  return out;
+}

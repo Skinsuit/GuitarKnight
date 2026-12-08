@@ -26,11 +26,19 @@ describe('song characters', () => {
     for (const id of songs) expect(library.some((s) => s.id === id)).toBe(true);
   });
 
-  it('every song Meadowvale plays first has a companion of its own', () => {
-    const meadowvale = library.filter((s) => infoFor(s).world === 0);
-    expect(meadowvale.length).toBeGreaterThanOrEqual(7);
-    for (const song of meadowvale) expect(SONG_COMPANIONS[song.id], song.title).toBeDefined();
+  it.each([
+    ['Meadowvale', 0, 7],
+    ['the Whispering Woods', 1, 8]
+  ])('every song %s plays first has a companion of its own', (_, world, atLeast) => {
+    const songs = library.filter((s) => infoFor(s).world === world);
+    expect(songs.length).toBeGreaterThanOrEqual(atLeast);
+    for (const song of songs) expect(SONG_COMPANIONS[song.id], song.title).toBeDefined();
+  });
+
+  it('companions come from their songs: the lamb is Mary’s, the feather in his cap Yankee Doodle’s', () => {
     expect(SONG_COMPANIONS[MARY.id]).toBe('lamb');
+    expect(SONG_COMPANIONS[byTitle('Yankee Doodle').id]).toBe('yankeeDoodle');
+    expect(SONG_COMPANIONS[byTitle('Auld Lang Syne').id]).toBe('bagpiper');
   });
 
   it('the Herald and the Angel keep their carols; the spare characters are real', () => {

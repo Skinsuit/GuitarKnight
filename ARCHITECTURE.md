@@ -230,8 +230,11 @@ cheers. A companion is whichever character its song's practice room builds, kept
 
 **Each song's own companion** (Companions II), from the song's words or story, is drawn world by
 world: a file per world in `rewards/characters/` (12 SVG parts) and the same 12 parts as a 3D toy in
-`ui/three/companions/` (the model tests check the names match and the triangles stay under 2,500). A
-figure names its song (`song`, the song id), and `SONG_COMPANIONS` maps songs to their companions.
+`ui/three/companions/` (the model tests check the names match and the triangles stay under 2,500).
+Meadowvale's (Lance III) and the Whispering Woods' (Lance IV) are drawn so far. People share one body:
+the 2D kit (`rewards/characters/kit.ts`) has its arm poses, shoes, tunics and faces, and the toy kit
+(`ui/three/toyKit.ts`) builds arms and poles as rods between points (`rod`, `arm`), so a pose drawn
+in 2D can be copied into the toy. A figure names its song (`song`, the song id), and `SONG_COMPANIONS` maps songs to their companions.
 That is looked up whenever a song's character is needed (`characterOf` in `learning/mastery.ts`), so a
 song's own companion takes over from whatever a player picked before as soon as it is drawn, keeping
 the parts built, and drawing a world needs no save migration. Songs whose companion isn't drawn yet,
