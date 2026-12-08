@@ -54,7 +54,7 @@ const g=(t:string,inner:string,x?:string)=>`<g transform="${t}"${x?' '+x:''}>${i
 const tx=(x:number,y:number,s:number,f:string,t:string,ex?:string)=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" text-anchor="middle" font-family="Fredoka,Nunito Sans,system-ui,sans-serif" font-weight="700"${ex?' '+ex:''}>${t}</text>`;
 const hx=(s:string)=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
 const mix=(a:string,b:string,t:number)=>'#'+hx(a).map((v,i)=>Math.round(v+(hx(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');
-const dk=(a:string,t=.3)=>mix(a,'#000000',t), lt=(a:string,t=.3)=>mix(a,'#ffffff',t);
+const dk=(a:string,t=.3)=>mix(a,'#000000',t);
 const starD=(cx:number,cy:number,R:number,q=.45)=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?R*q:R;d+=(i?'L':'M')+(cx+rr*Math.cos(a)).toFixed(1)+' '+(cy+rr*Math.sin(a)).toFixed(1)+' ';}return d+'Z';};
 const burst=(cx:number,cy:number,R:number,col:string)=>{let d='';for(let i=0;i<12;i++){const a=i*Math.PI/6;d+=`M${(cx+R*.35*Math.cos(a)).toFixed(1)} ${(cy+R*.35*Math.sin(a)).toFixed(1)} L${(cx+R*Math.cos(a)).toFixed(1)} ${(cy+R*Math.sin(a)).toFixed(1)} `;}return ln(d,col,1.6)+c(cx,cy,R*.2,'#fff');};
 
@@ -314,7 +314,6 @@ function drawRoman(h:Ctx):string{
   const {C,L,R,has,whole}=h,u=h.uid; let s='';
   const BRZ='#c58b3a',BRZ_L='#e7b46a',BRZ_D='#8a5a1e',IRON='#a3acb7',IRON_D='#5f6873',LTH='#8b5a2b',LTH_D='#5e3a1a',CREAM='#efe6d8',PLUME='#c1121f',WOODR='#a8743f';
   const body=h.only?(h.only.slot==='body'?h.only.level:-1):L.body;
-  const hd=h.only?(h.only.slot==='head'?h.only.level:-1):L.head;
   if(whole) s+=B.shadow(L.ride>=2?150:100,L.ride>=2?88:42);
   // ride: mule, horse, chariots
   if(has('ride',[2],2)) s+=ln('M150 168 Q142 182 146 200','#5c4e40',3)+r(158,180,7,40,3,'#6b5a4a')+r(170,182,7,38,3,'#7d6b5a')+r(196,182,7,38,3,'#6b5a4a')+r(208,180,7,40,3,'#7d6b5a')+ln('M157 220 h9 M169 220 h9 M195 220 h9 M207 220 h9',INK,4)+e(186,174,36,20,'#7d6b5a')+ln('M208 166 Q214 150 220 140','#7d6b5a',16)+p('M214 134 Q222 126 230 134 L236 150 Q236 156 228 154 Q220 150 216 142 Z','#7d6b5a','#5c4e40',1.2)+e(232,151,5,4,'#b8a898')+p('M216 134 l-5 -20 l8 16 Z M222 132 l2 -20 l4 19 Z','#7d6b5a','#5c4e40',1)+c(224,140,2,INK)+ln('M206 160 Q212 146 218 134','#3d3329',3)+r(164,160,24,24,3,'#c8a165','#8b7a55',1)+r(198,162,14,18,3,'#c8a165','#8b7a55',1)+e(186,153,18,6,C.cape)+c(204,154,5,'#9a9a9a','#666',1)+ln('M176 150 L196 150','#5e3a1a',2);

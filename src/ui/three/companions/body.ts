@@ -1,9 +1,10 @@
 // The toy body that people share, for the companions' toys: shoes, legs and a torso up to the shoulders
-// at y ≈ 1.29 (arms hang from about (±0.3, 1.2), see the kit's `arm`), the kit's head, and a face with
-// a choice of mouth. Also small helpers for placing pieces along a line.
+// at y ≈ 1.29 (arms hang from about (±0.3, 1.2), see the kit's `arm` and the poses below), the kit's
+// head, and a face with a choice of mouth; gowns, hair and hats. Also small helpers for placing pieces
+// along a line.
 import type { Group, Object3D } from 'three';
 import { ball, box, cyl, dot, pair, ring } from '../shapes';
-import { INK, PI, SKIN, aim, part, span } from '../toyKit';
+import { INK, PI, SKIN, aim, arm, part, span } from '../toyKit';
 
 export type V3 = [number, number, number];
 
@@ -67,3 +68,74 @@ export const straps = (color: number, x = 0.15, w = 0.05, bottom = 0.61) =>
   [0.165, -0.165].flatMap((z) =>
     pair((s) => box(w, 1.29 - bottom, 0.02, color, [s * x, (1.29 + bottom) / 2, z + Math.sign(z) * 0.005]))
   );
+
+/**
+ * Arm poses, as the right arm's joints (shoulder, elbow, hand); the left arm is the mirror image.
+ * down: hanging; hip: hand on the hip; chest: hands meeting in front of the chest; front: holding
+ * something at the waist; raise: waving up high; out: holding something out to the side.
+ */
+const POSES = {
+  down: [
+    [0.3, 1.2, 0],
+    [0.36, 0.95, 0.04],
+    [0.36, 0.74, 0.08]
+  ],
+  hip: [
+    [0.3, 1.2, 0],
+    [0.46, 0.97, 0],
+    [0.3, 0.8, 0.08]
+  ],
+  chest: [
+    [0.3, 1.2, 0],
+    [0.38, 0.96, 0.14],
+    [0.08, 1.02, 0.3]
+  ],
+  front: [
+    [0.3, 1.2, 0],
+    [0.38, 0.96, 0.12],
+    [0.22, 0.86, 0.32]
+  ],
+  raise: [
+    [0.3, 1.2, 0],
+    [0.5, 1.34, 0.02],
+    [0.6, 1.62, 0.04]
+  ],
+  out: [
+    [0.3, 1.2, 0],
+    [0.55, 1.03, 0.05],
+    [0.8, 1.12, 0.05]
+  ]
+} satisfies Record<string, V3[]>;
+export type Pose = keyof typeof POSES;
+
+/** A pose's joints for the right (s = 1) or left (s = -1) arm. */
+export const pose = (p: Pose, s: 1 | -1): V3[] => POSES[p].map(([x, y, z]) => [s * x, y, z]);
+/** Where a pose puts the hand. */
+export const handOf = (p: Pose, s: 1 | -1): V3 => pose(p, s)[2];
+/** Both arms, in sleeves of one color. */
+export const arms = (left: Pose, right: Pose, sleeve: number, hand = SKIN, r?: number) => [
+  ...arm(pose(left, -1), sleeve, hand, r),
+  ...arm(pose(right, 1), sleeve, hand, r)
+];
+
+/** A long skirt or gown, flaring from `top` (at the waist) down to the hem. */
+export const gown = (color: number, top = 0.95, hem = 0.1, rTop = 0.24, rBottom = 0.52) =>
+  cyl(rTop, rBottom, top - hem, color, [0, (top + hem) / 2, 0], undefined, 14);
+
+/** Hair over the top and back of the kit's head, leaving the face clear. */
+export const hairCap = (color: number) => ball(0.24, color, [0, 1.58, -0.06]);
+
+/** A hat: a brim of radius `brim` at height y and a crown on it (rTop, rBottom, h). */
+export const brimHat = (
+  color: number,
+  y: number,
+  brim: number,
+  rTop: number,
+  rBottom: number,
+  h: number,
+  band?: number
+) => [
+  cyl(brim, brim, 0.03, color, [0, y, 0], undefined, 14),
+  cyl(rTop, rBottom, h, color, [0, y + h / 2, 0], undefined, 12),
+  ...(band === undefined ? [] : [cyl(rBottom + 0.005, rBottom + 0.005, 0.05, band, [0, y + 0.04, 0], undefined, 12)])
+];
