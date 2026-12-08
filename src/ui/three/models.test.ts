@@ -27,11 +27,11 @@ describe('toys', () => {
 });
 
 describe('trophies', () => {
-  it('a statue is the whole toy as one metal mesh', () => {
-    const s = statue('herald', 'gold');
+  it.each(Object.keys(FIGURES))('%s becomes a statue: the whole toy as one metal mesh', (kind) => {
+    const s = statue(kind, 'gold');
     expect(s).toBeInstanceOf(Mesh);
     expect(s.children).toHaveLength(0);
-    expect(triangles(s)).toBe(triangles(toy('herald').group));
+    expect(triangles(s)).toBe(triangles(toy(kind).group));
   });
 
   it('a cup is one mesh, about a unit tall, in its metal', () => {

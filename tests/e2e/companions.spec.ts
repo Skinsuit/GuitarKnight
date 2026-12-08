@@ -106,8 +106,8 @@ test('a companion whose song is due sits down and asks to play; playing it bring
     party: [TWINKLE, MARY],
     skills: { [`song:${TWINKLE}@0`]: record(NOW - DAY), [`song:${MARY}@0`]: record(NOW + DAY) }
   });
-  // on the map: two in the party, the Herald sitting with a music note; Hot Cross Buns' Baker waves (its
-  // own companion, though the old save picked the Minstrel)
+  // on the map: two in the party, Twinkle's Little Star sitting with a music note (its own companion,
+  // though the old save picked the Herald); Hot Cross Buns' Baker waves (though the save picked the Minstrel)
   await expect(page.locator('.party .buddy')).toHaveCount(2);
   await expect(page.locator('.party .buddy.sitting')).toHaveCount(1);
   await expect(page.locator('.party .buddy.sitting .bubble')).toHaveText('♪');
@@ -119,7 +119,7 @@ test('a companion whose song is due sits down and asks to play; playing it bring
   await page.locator('.sheet .close').click();
 
   await page.locator('.party .buddy.sitting').dispatchEvent('click');
-  await expect(page.locator('.sheet')).toContainText('Your Herald sat down');
+  await expect(page.locator('.sheet')).toContainText('Your Little Star sat down');
   await page.locator('.sheet .close').click();
 
   // the quest screen asks too
@@ -157,11 +157,11 @@ test("companions are swapped at the hero's home, three at a time", async ({ page
   await expect(party.locator('.buddy.home button')).toHaveText('Party full');
   await expect(party.locator('.buddy.home button')).toBeDisabled();
 
-  await party.locator('.buddy', { hasText: 'Herald' }).getByRole('button', { name: 'Send home' }).click();
+  await party.locator('.buddy', { hasText: 'Little Star' }).getByRole('button', { name: 'Send home' }).click();
   await expect(party.locator('.buddy.empty')).toHaveCount(1);
   await party.locator('.buddy.home', { hasText: 'Brother John' }).getByRole('button', { name: 'Bring along' }).click();
   await expect(party.locator('.buddy.home')).toHaveCount(1);
-  await expect(party.locator('.buddy.home')).toContainText('Herald');
+  await expect(party.locator('.buddy.home')).toContainText('Little Star');
   expect((await saved(page)).party).toEqual([MARY, CROSS_BUNS, FRERE]);
   expect(errors).toEqual([]);
 });

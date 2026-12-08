@@ -8,6 +8,7 @@
 // statues stays quick to draw.
 import { Group, Mesh, MeshStandardMaterial, type BufferGeometry, type Object3D } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { CAVERNS_TOYS } from './companions/caverns';
 import { MEADOWVALE_TOYS } from './companions/meadowvale';
 import { WOODS_TOYS } from './companions/woods';
 import { ball, box, cone, cyl, gem, pair, ring, star } from './shapes';
@@ -265,7 +266,8 @@ const MAKERS: Record<string, Maker> = {
   ],
 
   ...MEADOWVALE_TOYS,
-  ...WOODS_TOYS
+  ...WOODS_TOYS,
+  ...CAVERNS_TOYS
 };
 
 /** Every kind of toy. */
