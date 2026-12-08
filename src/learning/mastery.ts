@@ -104,7 +104,7 @@ export function songChallenges(song: Song): Challenge[] {
     'start',
     '🧠',
     'Song quiz',
-    'Six quick questions about this song: chords, notes and parts. New questions every time.',
+    'Six quick questions about this song: its chords, strum, parts and tune, some to answer by ear. New questions every time.',
     [{ type: 'quiz', ...ref, title: 'Song quiz', pass: 5, goal: 'Get 5 out of 6 right.' }]
   );
 

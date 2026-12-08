@@ -20,9 +20,9 @@ ui/         shared drawing pieces: staff notation, chord boxes, reward figures, 
             stage, toys and trophies (ui/three)
 content/    the course, the built-in songs and the course's skill map, as data
 learning/   the learning engine: skills, ratings, reviews, adaptive tempo, placement, mic-check scoring,
-            the grown-ups' report; plus song workouts and practice-room challenges
+            the grown-ups' report; plus song workouts, practice-room challenges and the song quiz
 rewards/    the heroes' gear and ranks; the song characters (characters/, a file per world), companions, older builds
-audio/      the synthesiser, the song player (backing band), microphone listening
+audio/      the synthesizer, the song player (backing band), the quiz's short clips, microphone listening
 storage/    the save file and its upgrades; the player's own songs
 music/      pure music logic: notes, chords, the song format, levels, tab — no screens, no sound
 ```
@@ -48,6 +48,7 @@ be unit-tested thoroughly.
 | Change the backing band             | `src/audio/songPlayer.ts` (timing), `src/audio/synth.ts` (instruments)           |
 | Change what's saved, or its format  | `src/storage/saveData.ts` (add a migration step)                                 |
 | Change practice-room challenges     | `src/learning/mastery.ts`                                                        |
+| Change the song quiz's questions    | `src/learning/songQuiz.ts`, shown in `src/features/practice/SongQuiz.svelte`     |
 | Change what counts as a skill       | `src/learning/skills.ts` (ids, names, targets)                                   |
 | Change review timing or tempo steps | `src/learning/skillState.ts`                                                     |
 | Change how the warm-up is picked    | `src/learning/review.ts`                                                         |
