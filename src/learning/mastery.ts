@@ -24,8 +24,8 @@ export interface Challenge {
 }
 
 /**
- * The character a song builds unless the player picks another: its own companion (rewards/characters),
- * or, until that is drawn, the Snowman for a carol and the Minstrel for the rest and for a player's own songs.
+ * The character a song builds unless the player picks another: its own companion (rewards/characters);
+ * a song without one (a player's own) builds the Minstrel, or the Snowman if it is a built-in carol.
  */
 export function defaultCharacter(song: Song): string {
   return songCharacter(song.id, undefined, !song.mine && song.tags?.includes('christmas') ? 'snowman' : 'minstrel');

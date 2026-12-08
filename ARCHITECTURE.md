@@ -229,23 +229,24 @@ hero fields): another hero recruits a mastered song's companion in its practice 
 play-through at the practice tempo (logged as `room:<song>/recruit`). At a checkpoint the party
 cheers. A companion is whichever character its song's practice room builds, kept by song id.
 
-**Each song's own companion** (Companions II), from the song's words or story, is drawn world by
-world: a file per world in `rewards/characters/` (12 SVG parts) and the same 12 parts as a 3D toy in
-`ui/three/companions/` (the model tests check the names match and the triangles stay under 2,500).
-Meadowvale's (Lance III), the Whispering Woods' (Lance IV) and the Echo Caverns' (Lance V) are drawn so
-far. People share one body: the 2D kit (`rewards/characters/kit.ts`) has its arm poses, shoes, tunics,
-gowns and faces, and the toys' body (`ui/three/companions/body.ts`, with `rod` and `arm` from
-`ui/three/toyKit.ts`) builds limbs and poles as rods between points, so a pose drawn in 2D can be copied
-into the toy. A figure names its song (`song`, the song id), and `SONG_COMPANIONS` maps songs to their companions.
+**Each song's own companion** (Companions II), from the song's words or story, has a file per world
+in `rewards/characters/` (12 SVG parts, `free.ts` for the songs no world plays) and the same 12 parts
+as a 3D toy in `ui/three/companions/` (the model tests check the names match and the triangles stay
+under 2,500). Every built-in song has one: Meadowvale's came in Lance III, the Whispering Woods' in
+Lance IV, the Echo Caverns' in Lance V and the rest in Lance VI. People share one body: the 2D kit
+(`rewards/characters/kit.ts`) has its arm poses, shoes, tunics, gowns and faces, and the toys' body
+(`ui/three/companions/body.ts`, with `rod` and `arm` from `ui/three/toyKit.ts`) builds limbs and poles
+as rods between points, with the same arm poses, so a pose drawn in 2D can be copied into the toy. A
+figure names its song (`song`, the song id), and `SONG_COMPANIONS` maps songs to their companions.
 That is looked up whenever a song's character is needed (`characterOf` in `learning/mastery.ts`), so a
-song's own companion takes over from whatever a player picked before as soon as it is drawn, keeping
-the parts built, and drawing a world needs no save migration. Songs whose companion isn't drawn yet,
-and a player's own songs, build one of the `SPARE_CHARACTERS` (Minstrel, Herald, Angel, Snowman),
+song's own companion takes over from whatever a player picked before, keeping the parts built, and a
+song added to the library later gets its companion with no save migration. A song without one (a
+player's own) builds one of the `SPARE_CHARACTERS` (Minstrel, Herald, Angel, Snowman),
 which the practice room lets the player pick; it offers no choice for a song with its own. Where
 many figures stand still (the map, the party, the home, the flat trophy room's statues), each character is one picture
 (`ui/figureImage.ts`: its parts as an SVG data URL, decoded once), not a few dozen shapes; only the
 parts built so far are drawn as shapes, over the faint picture. On the map, the hero's hop and the
-ring round the stone up next animate in their own layers (`translate`, an HTML ring), since animating
+ring around the stone up next animate in their own layers (`translate`, an HTML ring), since animating
 anything inside the map's drawing, or its layout, repaints the whole map every frame.
 
 A **checkpoint** passes only when every part is rated clean at its own tempo; otherwise the player sees

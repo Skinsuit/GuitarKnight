@@ -1,7 +1,7 @@
 // Song characters: each song has a character that is built one part at a time as the player masters
 // the song (learning/mastery.ts), and joins the hero's party as a companion once it is mastered
-// (rewards/companions.ts). Every built-in song is getting a companion of its own, taken from its words
-// or story, drawn world by world; one file per world:
+// (rewards/companions.ts). Every built-in song has a companion of its own, taken from its words or
+// story; one file per world:
 //
 //   first.ts       the Herald and the Angel (their carols), the Minstrel and the Snowman
 //   meadowvale.ts  Meadowvale's songs
@@ -11,12 +11,16 @@
 //   peaks.ts       the Ember Peaks' songs
 //   citadel.ts     the Cloud Citadel's songs
 //   frostfjord.ts  Frostfjord's songs
+//   castle.ts      the Knight's Castle's songs
+//   free.ts        songs no world plays (free play)
 //
 // A song with no companion drawn yet, and every song a player adds himself, builds one of the
 // SPARE_CHARACTERS instead (the Minstrel unless the player picks another).
+import { CASTLE } from './castle';
 import { CAVERNS } from './caverns';
 import { CITADEL } from './citadel';
 import { FIRST } from './first';
+import { FREE } from './free';
 import { FROSTFJORD } from './frostfjord';
 import type { Figure } from './kit';
 import { MARSH } from './marsh';
@@ -37,7 +41,9 @@ export const CHARACTERS: Record<string, Figure> = {
   ...MARSH,
   ...PEAKS,
   ...CITADEL,
-  ...FROSTFJORD
+  ...FROSTFJORD,
+  ...CASTLE,
+  ...FREE
 };
 
 /** Song id → the character that is that song's own companion. */

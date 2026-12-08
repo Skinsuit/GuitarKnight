@@ -1,15 +1,17 @@
 // The 3D toys: the four builds (robot, airplane, rocket, silly monster) and the song characters, each
 // made of the same 12 parts, in the same order, as the 2D figures in rewards/ — so a player's progress
 // shows the same pieces in 2D and 3D. Toys stand on y = 0, about 2 units tall, facing +z. Each part is
-// a Group, so it can fly in and snap on. The first four characters are here; the companions drawn
-// world by world have a file each in companions/ (as in rewards/characters/).
+// a Group, so it can fly in and snap on. The first four characters are here; the songs' own companions
+// have a file per world in companions/ (as in rewards/characters/).
 //
 // A statue is the same toy cast in gold, silver or bronze, merged into a single mesh so a shelf of
 // statues stays quick to draw.
 import { Group, Mesh, MeshStandardMaterial, type BufferGeometry, type Object3D } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { CASTLE_TOYS } from './companions/castle';
 import { CAVERNS_TOYS } from './companions/caverns';
 import { CITADEL_TOYS } from './companions/citadel';
+import { FREE_TOYS } from './companions/free';
 import { FROSTFJORD_TOYS } from './companions/frostfjord';
 import { MARSH_TOYS } from './companions/marsh';
 import { MEADOWVALE_TOYS } from './companions/meadowvale';
@@ -275,7 +277,9 @@ const MAKERS: Record<string, Maker> = {
   ...MARSH_TOYS,
   ...PEAKS_TOYS,
   ...CITADEL_TOYS,
-  ...FROSTFJORD_TOYS
+  ...FROSTFJORD_TOYS,
+  ...CASTLE_TOYS,
+  ...FREE_TOYS
 };
 
 /** Every kind of toy. */

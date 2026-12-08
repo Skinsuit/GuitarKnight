@@ -1,9 +1,8 @@
 // Unit tests for the song characters: every companion belongs to a real song and no song has two, every
-// world drawn so far gives each of its songs a companion of its own, and a song's own companion takes
-// over from whatever the player picked before (keeping the parts built), while other songs keep the pick.
+// built-in song has a companion of its own, and a song's own companion takes over from whatever the
+// player picked before (keeping the parts built), while other songs keep the pick.
 import { describe, expect, it } from 'vitest';
 import { CHARACTERS, CHARACTER_PARTS, SONG_COMPANIONS, SPARE_CHARACTERS, songCharacter } from '.';
-import { infoFor } from '../../content/skillMap';
 import { library } from '../../content/songs';
 import { characterOf, defaultCharacter, masteryOf } from '../../learning/mastery';
 import type { Song } from '../../music/types';
@@ -13,8 +12,8 @@ const byTitle = (title: string) => library.find((s) => s.title === title)!;
 const MARY = byTitle('Mary Had a Little Lamb');
 const TWINKLE = byTitle('Twinkle, Twinkle, Little Star');
 const JINGLE = byTitle('Jingle Bells');
-// Built-in songs whose companion isn't drawn (as every song was before its world was): stand-ins, so the
-// tests hold as more worlds are drawn.
+// Songs with no companion of their own (as a song added to the library would be until it is drawn):
+// stand-ins, to test the fallbacks.
 const PLAIN: Song = { ...TWINKLE, id: 'a-song-with-no-companion-yet' };
 const CAROL: Song = { ...JINGLE, id: 'a-carol-with-no-companion-yet' };
 
@@ -30,18 +29,9 @@ describe('song characters', () => {
     for (const id of songs) expect(library.some((s) => s.id === id)).toBe(true);
   });
 
-  it.each([
-    ['Meadowvale', 0, 7],
-    ['the Whispering Woods', 1, 8],
-    ['the Echo Caverns', 2, 4],
-    ['the Moonlit Marsh', 3, 8],
-    ['the Ember Peaks', 4, 5],
-    ['the Cloud Citadel', 5, 6],
-    ['Frostfjord', 6, 6]
-  ])('every song %s plays first has a companion of its own', (_, world, atLeast) => {
-    const songs = library.filter((s) => infoFor(s).world === world);
-    expect(songs.length).toBeGreaterThanOrEqual(atLeast);
-    for (const song of songs) expect(SONG_COMPANIONS[song.id], song.title).toBeDefined();
+  it('every built-in song, in every world and in free play, has a companion of its own', () => {
+    for (const song of library) expect(SONG_COMPANIONS[song.id], song.title).toBeDefined();
+    expect(Object.keys(SONG_COMPANIONS)).toHaveLength(library.length);
   });
 
   it('companions come from their songs: the lamb is Mary’s, the feather in his cap Yankee Doodle’s', () => {
