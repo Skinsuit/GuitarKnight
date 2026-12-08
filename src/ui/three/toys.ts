@@ -11,6 +11,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { CAVERNS_TOYS } from './companions/caverns';
 import { MARSH_TOYS } from './companions/marsh';
 import { MEADOWVALE_TOYS } from './companions/meadowvale';
+import { PEAKS_TOYS } from './companions/peaks';
 import { WOODS_TOYS } from './companions/woods';
 import { ball, box, cone, cyl, gem, pair, ring, star } from './shapes';
 import {
@@ -269,7 +270,8 @@ const MAKERS: Record<string, Maker> = {
   ...MEADOWVALE_TOYS,
   ...WOODS_TOYS,
   ...CAVERNS_TOYS,
-  ...MARSH_TOYS
+  ...MARSH_TOYS,
+  ...PEAKS_TOYS
 };
 
 /** Every kind of toy. */
