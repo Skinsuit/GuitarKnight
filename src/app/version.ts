@@ -3,12 +3,12 @@
 // are counted in Roman numerals: Lance I, Lance II, … Lance is the hero update: Lance I brought the five
 // heroes, Lance II their companions, Lance III the first companions of their own (Meadowvale's), Lance IV
 // the Whispering Woods' companions, Lance V the Echo Caverns', Lance VI everyone else's (so every song has
-// its own) and a song quiz about what the lessons teach.
+// its own) and a song quiz about what the lessons teach, Lance VII backup files.
 
 /** The big update: a knight's weapon. */
 export const WEAPON = 'Lance';
 /** Which update within it (1 → "I"). */
-export const RELEASE = 6;
+export const RELEASE = 7;
 
 /** 1 → "I", 4 → "IV", 9 → "IX", 14 → "XIV" (1–3999). */
 export function roman(n: number): string {

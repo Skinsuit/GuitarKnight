@@ -8,13 +8,15 @@ one new thing per lesson (watch, play with help, play on your own, then use it i
 song library with a backing band, sheet music and tab, a tuner, a
 rhythm trainer, an ear-training game, practice rooms that build a character for each song mastered
 (it joins the hero's party, walks with him on the map, and sits down when its song is due for review),
-a 3D trophy hall of cups, statues and toys earned by mastery, and a notation editor for writing songs. Everything stays on the device; it works
+a 3D trophy hall of cups, statues and toys earned by mastery, and a notation editor for writing songs. Everything stays on the device (a grown-up can save it to a
+backup file and restore it from one); it works
 offline and installs to a tablet's home screen.
 
 The version is named, not numbered: each big update is a knight's weapon, counted in Roman numerals
-(`src/app/version.ts`). The current one is **Lance VI**, the hero update with companions: every song
-now has one of its own, taken from its words or story, and the song quiz asks about what the lessons
-teach (chord boxes, strums, parts, the tune in tab, and chords to name by ear).
+(`src/app/version.ts`). The current one is **Lance VII**, the hero update with companions: every song
+has one of its own, taken from its words or story, the song quiz asks about what the lessons teach
+(chord boxes, strums, parts, the tune in tab, and chords to name by ear), and the grown-ups' page saves
+every player's progress to a backup file and restores it.
 
 Underneath is a learning engine: every skill the course teaches is tracked against a clear target,
 practice is rated (with microphone checks for timing and melody notes), reviews come back before

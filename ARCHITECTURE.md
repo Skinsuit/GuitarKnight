@@ -23,7 +23,7 @@ learning/   the learning engine: skills, ratings, reviews, adaptive tempo, place
             the grown-ups' report; plus song workouts, practice-room challenges and the song quiz
 rewards/    the heroes' gear and ranks; the song characters (characters/, a file per world), companions, older builds
 audio/      the synthesizer, the song player (backing band), the quiz's short clips, microphone listening
-storage/    the save file and its upgrades; the player's own songs
+storage/    the save file and its upgrades; the player's own songs; backup files
 music/      pure music logic: notes, chords, the song format, levels, tab — no screens, no sound
 ```
 
@@ -47,6 +47,7 @@ be unit-tested thoroughly.
 | Change how a chord box looks        | `src/ui/ChordDiagram.svelte`                                                     |
 | Change the backing band             | `src/audio/songPlayer.ts` (timing), `src/audio/synth.ts` (instruments)           |
 | Change what's saved, or its format  | `src/storage/saveData.ts` (add a migration step)                                 |
+| Change backup files                 | `src/storage/backup.ts`, saved and restored on the grown-ups' page               |
 | Change practice-room challenges     | `src/learning/mastery.ts`                                                        |
 | Change the song quiz's questions    | `src/learning/songQuiz.ts`, shown in `src/features/practice/SongQuiz.svelte`     |
 | Change what counts as a skill       | `src/learning/skills.ts` (ids, names, targets)                                   |
@@ -383,6 +384,13 @@ version 4, Lance II, sent songs already mastered to every hero as companions), a
 seeded from those lessons (`seedFromLessons`).
 
 Svelte's reactive state wraps the profiles, and `App.svelte` saves after every change.
+
+**Backup files** (`src/storage/backup.ts`) hold the save as written, with its version, and the
+player's own songs, as one JSON file (`{ kind: "guitarknight-backup", savedAt, app, save, songs }`).
+The grown-ups' page saves one as a download and restores one from a file: reading it checks it is a
+backup, refuses one from a newer app, and upgrades an older one through the same `MIGRATIONS`. After a
+confirmation naming its date and players, a restore writes the save and songs, keeps what they
+replaced under `guitarknight.beforeRestore`, and reloads the app.
 
 ## Checks
 
