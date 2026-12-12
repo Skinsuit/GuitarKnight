@@ -6,6 +6,10 @@
   // The tune-up card (learning/tuneUp.ts) reads the lesson log: where the course is too hard, too easy
   // or unclear for this player, and a pace worth trying. "Copy tune-up report" puts all of it, for every
   // player, on the clipboard as plain text, for a grown-up to send back so the course can be tuned.
+  //
+  // Backup (storage/backup.ts): every player's progress and their own songs saved as one file, and read
+  // back in from one, so nothing is lost if this device's data goes away. A restore replaces what is
+  // here, so it asks first, then reloads the app with the restored save.
   import { ALL_LESSONS, UNITS } from '../../content/curriculum';
   import { library } from '../../content/songs';
   import { tuneUp, tuneUpText } from '../../learning/tuneUp';
@@ -17,6 +21,17 @@
   import { KIND_LABEL, type SkillKind } from '../../learning/skills';
   import { STATUS_LABEL, type SkillStatus } from '../../learning/skillState';
   import type { Profile } from '../../storage/saveData';
+  import { loadMySongs } from '../../storage/mySongs';
+  import {
+    backupAge,
+    backupFileName,
+    lastBackup,
+    makeBackup,
+    noteBackup,
+    readBackup,
+    restoreBackup,
+    type ReadBackup
+  } from '../../storage/backup';
   import { VERSION } from '../../app/version';
   import { HERO_KINDS, PROFESSIONS } from '../../rewards/heroes';
   import { heroKindOf, heroProgress, lessonsDoneByAnyHero, rankIndex } from '../../rewards/knight';
@@ -123,6 +138,53 @@
       copied = 'show'; // no clipboard here: show the text to select by hand
     }
   }
+
+  let backedUp = $state(lastBackup());
+  let pending = $state<ReadBackup | null>(null);
+  let backupNote = $state('');
+  function saveBackup() {
+    const now = new Date();
+    const file = makeBackup($state.snapshot(profiles), loadMySongs(), VERSION, now);
+    const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 1)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = backupFileName(now);
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    noteBackup(now);
+    backedUp = now;
+    backupNote = `Saved ${a.download}. Keep it somewhere safe, like your Files or email.`;
+  }
+  async function pickBackup(e: Event) {
+    const input = e.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    try {
+      pending = readBackup(await file.text());
+      backupNote = '';
+    } catch (err) {
+      pending = null;
+      backupNote = (err as Error).message;
+    }
+  }
+  function confirmRestore() {
+    if (!pending) return;
+    try {
+      restoreBackup(pending);
+    } catch {
+      backupNote = 'This device wouldn’t store the backup (its storage may be full or blocked). Nothing was changed.';
+      pending = null;
+      return;
+    }
+    location.reload();
+  }
+  const when = (d: Date) =>
+    isNaN(d.getTime())
+      ? 'an unknown date'
+      : d.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
 </script>
 
 <div class="page">
@@ -314,6 +376,36 @@
     {#if copied === 'show'}
       <textarea readonly rows="8" onfocus={(e) => e.currentTarget.select()}>{reportText}</textarea>
     {/if}
+  </section>
+
+  <section class="card backup">
+    <h3>💾 Backup</h3>
+    <p>
+      Save every player's progress and their own songs as a file, and keep it somewhere safe. If this device's data is
+      ever lost, restore it here. Last backup: <b>{backupAge(backedUp)}</b>.
+    </p>
+    <div class="copy">
+      <button onclick={saveBackup}>💾 Save a backup</button>
+      <label class="restore">
+        📂 Restore from a backup
+        <input type="file" accept=".json,application/json" onchange={pickBackup} />
+      </label>
+    </div>
+    {#if pending}
+      <div class="confirm" role="alert">
+        <p>
+          This backup is from <b>{when(pending.savedAt)}</b>{pending.app ? ` (${pending.app})` : ''}, with
+          {pending.profiles.map((p) => p.name).join(' and ')}{pending.songs.length
+            ? ` and ${pending.songs.length} ${pending.songs.length === 1 ? 'song' : 'songs'} of their own`
+            : ''}. Restoring it replaces everything on this device now.
+        </p>
+        <div class="copy">
+          <button class="danger" onclick={confirmRestore}>Replace with this backup</button>
+          <button onclick={() => (pending = null)}>Cancel</button>
+        </div>
+      </div>
+    {/if}
+    {#if backupNote}<p class="note" role="status">{backupNote}</p>{/if}
   </section>
 
   <div class="choice device">
@@ -592,6 +684,44 @@
     color: inherit;
     border-radius: 10px;
     font-size: 0.8rem;
+  }
+  .backup p {
+    margin: 4px 0 8px;
+  }
+  .restore {
+    position: relative;
+    font: 700 13.3333px Arial;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 2px solid #f2c14e;
+    color: #f2c14e;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .restore input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+  .restore:focus-within {
+    outline: 2px solid #fff;
+  }
+  .confirm {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border: 2px solid #e4572e;
+    border-radius: 12px;
+    background: #2a1a17;
+  }
+  .copy button.danger {
+    border-color: #e4572e;
+    color: #fff;
+    background: #e4572e;
+  }
+  .backup .note {
+    opacity: 0.85;
+    margin-bottom: 0;
   }
   .facts {
     opacity: 0.7;
